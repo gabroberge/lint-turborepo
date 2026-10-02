@@ -1,5 +1,11 @@
 # @gabroberge/oxlint-estree
 
+## 0.1.1
+
+### Patch Changes
+
+- [`b5fe2e2`](https://github.com/gabroberge/lint-turborepo/commit/b5fe2e2d716288f48d6ebccbf6491e11429e8699) Thanks [@gabroberge](https://github.com/gabroberge)! - Document the ESTree helpers for names, ranges, shapes, and traversal.
+
 ## 0.1.0
 
 ### Minor Changes

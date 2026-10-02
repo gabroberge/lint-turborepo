@@ -1,5 +1,11 @@
 # @gabroberge/typescript-ast
 
+## 0.1.1
+
+### Patch Changes
+
+- [`b5fe2e2`](https://github.com/gabroberge/lint-turborepo/commit/b5fe2e2d716288f48d6ebccbf6491e11429e8699) Thanks [@gabroberge](https://github.com/gabroberge)! - Document the TypeScript AST helpers for classes, modifiers, and source parsing.
+
 ## 0.1.0
 
 ### Minor Changes

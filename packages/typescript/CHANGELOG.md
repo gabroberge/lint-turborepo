@@ -1,5 +1,14 @@
 # @gabroberge/eslint-plugin-typescript
 
+## 0.1.1
+
+### Patch Changes
+
+- [`b5fe2e2`](https://github.com/gabroberge/lint-turborepo/commit/b5fe2e2d716288f48d6ebccbf6491e11429e8699) Thanks [@gabroberge](https://github.com/gabroberge)! - Document the TypeScript plugin rules and how to enable the recommended config.
+- Updated dependencies [[`b5fe2e2`](https://github.com/gabroberge/lint-turborepo/commit/b5fe2e2d716288f48d6ebccbf6491e11429e8699), [`b5fe2e2`](https://github.com/gabroberge/lint-turborepo/commit/b5fe2e2d716288f48d6ebccbf6491e11429e8699)]:
+    - @gabroberge/oxlint-estree@0.1.1
+    - @gabroberge/oxlint-plugin@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes
