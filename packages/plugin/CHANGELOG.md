@@ -1,5 +1,11 @@
 # @gabroberge/oxlint-plugin
 
+## 0.1.2
+
+### Patch Changes
+
+- [`7182299`](https://github.com/gabroberge/lint-turborepo/commit/718229972b3a2d100e46c7bf28400c2dedb7a0ae) Thanks [@gabroberge](https://github.com/gabroberge)! - Add npm keywords for the Oxlint plugin helpers.
+
 ## 0.1.1
 
 ### Patch Changes

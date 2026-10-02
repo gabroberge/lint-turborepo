@@ -1,5 +1,14 @@
 # @gabroberge/eslint-plugin-angular
 
+## 0.1.1
+
+### Patch Changes
+
+- [`7182299`](https://github.com/gabroberge/lint-turborepo/commit/718229972b3a2d100e46c7bf28400c2dedb7a0ae) Thanks [@gabroberge](https://github.com/gabroberge)! - Add npm keywords for the Angular plugin.
+- Updated dependencies [[`7182299`](https://github.com/gabroberge/lint-turborepo/commit/718229972b3a2d100e46c7bf28400c2dedb7a0ae), [`7182299`](https://github.com/gabroberge/lint-turborepo/commit/718229972b3a2d100e46c7bf28400c2dedb7a0ae)]:
+    - @gabroberge/oxlint-estree@0.1.2
+    - @gabroberge/oxlint-plugin@0.1.2
+
 ## 0.1.0
 
 ### Minor Changes
