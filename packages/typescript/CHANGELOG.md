@@ -1,5 +1,11 @@
 # @gabroberge/eslint-plugin-typescript
 
+## 0.1.3
+
+### Patch Changes
+
+- [`cdb34a4`](https://github.com/gabroberge/lint-turborepo/commit/cdb34a432ac8bc37789e411e5eb3581a49e79cbf) Thanks [@gabroberge](https://github.com/gabroberge)! - Republish so dependencies on `@gabroberge/oxlint-estree` and `@gabroberge/oxlint-plugin` are semver ranges on npm instead of `workspace:*`.
+
 ## 0.1.2
 
 ### Patch Changes
