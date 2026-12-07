@@ -1,13 +1,11 @@
-import { endOf, startOf } from "@gabroberge/oxlint-estree";
+import { endOf, startOf, type StaticStringElement } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
-
-import type { PathElement } from "./static-path-elements";
 
 export function reconstructArray(
 	fileText: string,
 	array: ESTree.ArrayExpression,
-	original: readonly PathElement[],
-	sorted: readonly PathElement[]
+	original: readonly StaticStringElement[],
+	sorted: readonly StaticStringElement[]
 ): string {
 	const first = original[0];
 	const second = original[1];

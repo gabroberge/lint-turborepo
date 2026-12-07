@@ -24,18 +24,19 @@ traverse(program, (child) => {
 
 ### Names
 
-| Export                     | Role                                                              |
-| -------------------------- | ----------------------------------------------------------------- |
-| `bindsName`                | Whether a binding introduces a name                               |
-| `decoratorTarget`          | The callee of `@X()`, or `X` itself for `@X`                      |
-| `exportedName`             | The exported name of a specifier                                  |
-| `identifierName`           | The text of an identifier                                         |
-| `namespacedIdentifierName` | `B` for `B` or `ns.B` (non-computed, one level), otherwise `null` |
-| `staticKey`                | A static property key                                             |
-| `staticMemberName`         | The property a member access reads, if static                     |
-| `staticString`             | A string literal or expression-free template                      |
-| `staticTextMatches`        | Whether static text equals a value                                |
-| `typeReferenceName`        | The name of a type reference                                      |
+| Export                                         | Role                                                                |
+| ---------------------------------------------- | ------------------------------------------------------------------- |
+| `bindsName`                                    | Whether a binding introduces a name                                 |
+| `decoratorTarget`                              | The callee of `@X()`, or `X` itself for `@X`                        |
+| `exportedName`                                 | The exported name of a specifier                                    |
+| `identifierName`                               | The text of an identifier                                           |
+| `namespacedIdentifierName`                     | `B` for `B` or `ns.B` (non-computed, one level), otherwise `null`   |
+| `staticKey`                                    | A static property key                                               |
+| `staticMemberName`                             | The property a member access reads, if static                       |
+| `staticString`                                 | A string literal or expression-free template                        |
+| `staticStringElements` / `StaticStringElement` | Every element of an array literal with its static string, or `null` |
+| `staticTextMatches`                            | Whether static text equals a value                                  |
+| `typeReferenceName`                            | The name of a type reference                                        |
 
 ### Ranges and unwrap
 

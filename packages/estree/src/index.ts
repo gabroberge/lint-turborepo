@@ -24,6 +24,8 @@ export { namespacedIdentifierName } from "./name/namespaced-identifier-name";
 export { staticKey } from "./name/static-key";
 export { staticMemberName } from "./name/static-member-name";
 export { staticString } from "./name/static-string";
+export type { StaticStringElement } from "./name/static-string-elements";
+export { staticStringElements } from "./name/static-string-elements";
 export { staticTextMatches } from "./name/static-text-matches";
 export { typeReferenceName } from "./name/type-reference-name";
 export { endOf } from "./range/end-of";

@@ -1,10 +1,9 @@
+import type { StaticStringElement } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
-import type { PathElement } from "../path-array/static-path-elements";
-
-export function pathElement(path: string, start: number, end: number): PathElement {
+export function pathElement(path: string, start: number, end: number): StaticStringElement {
 	return {
 		element: { range: [start, end], type: "Literal", value: path } as ESTree.StringLiteral,
-		path
+		value: path
 	};
 }
