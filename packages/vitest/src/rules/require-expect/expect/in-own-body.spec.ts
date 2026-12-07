@@ -1,35 +1,35 @@
-import { identifier } from "@gabroberge/oxlint-testing";
+import { arrowFunctionExpression, blockStatement, expressionStatement, identifier } from "@gabroberge/oxlint-testing";
+import type { ESTree } from "@oxlint/plugins";
 import { describe, expect, it } from "vitest";
 
-import { arrow } from "../testing/arrow";
-import { block } from "../testing/block";
 import { expectCall } from "../testing/expect-call";
-import { expressionStatement } from "../testing/expression-statement";
 import { expectInOwnBody } from "./in-own-body";
 
 describe(expectInOwnBody, () => {
 	it("should find expect in the callback body", () => {
 		expect.assertions(1);
 
-		expect(expectInOwnBody(arrow(block(expressionStatement(expectCall()))))).toBe(true);
+		const body = blockStatement([expressionStatement(expectCall())]);
+
+		expect(expectInOwnBody(arrowFunctionExpression(body))).toBe(true);
 	});
 
 	it("should find expect in an expression-body arrow", () => {
 		expect.assertions(1);
 
-		expect(expectInOwnBody(arrow(expectCall()))).toBe(true);
+		expect(expectInOwnBody(arrowFunctionExpression(expectCall()))).toBe(true);
 	});
 
 	it("should find expect inside ordinary control flow", () => {
 		expect.assertions(1);
 
 		const branch = {
-			consequent: block(expressionStatement(expectCall())),
+			consequent: blockStatement([expressionStatement(expectCall())]),
 			test: identifier("ok"),
 			type: "IfStatement"
-		};
+		} as unknown as ESTree.Statement;
 
-		expect(expectInOwnBody(arrow(block(branch)))).toBe(true);
+		expect(expectInOwnBody(arrowFunctionExpression(blockStatement([branch])))).toBe(true);
 	});
 
 	it("should find expect in a default parameter of the callback", () => {
@@ -39,17 +39,17 @@ describe(expectInOwnBody, () => {
 			left: identifier("value"),
 			right: expectCall(),
 			type: "AssignmentPattern"
-		};
+		} as unknown as ESTree.ParamPattern;
 
-		expect(expectInOwnBody(arrow(block(), [param]))).toBe(true);
+		expect(expectInOwnBody(arrowFunctionExpression(undefined, { params: [param] }))).toBe(true);
 	});
 
 	it("should ignore expect inside a nested arrow", () => {
 		expect.assertions(1);
 
-		const nested = arrow(block(expressionStatement(expectCall())));
+		const nested = arrowFunctionExpression(blockStatement([expressionStatement(expectCall())]));
 
-		expect(expectInOwnBody(arrow(block(expressionStatement(nested))))).toBe(false);
+		expect(expectInOwnBody(arrowFunctionExpression(blockStatement([expressionStatement(nested)])))).toBe(false);
 	});
 
 	it("should ignore expect inside a nested function declaration", () => {
@@ -57,19 +57,19 @@ describe(expectInOwnBody, () => {
 
 		const nested = {
 			async: false,
-			body: block(expressionStatement(expectCall())),
+			body: blockStatement([expressionStatement(expectCall())]),
 			generator: false,
 			id: identifier("assertAccount"),
 			params: [],
 			type: "FunctionDeclaration"
-		};
+		} as unknown as ESTree.Statement;
 
-		expect(expectInOwnBody(arrow(block(nested)))).toBe(false);
+		expect(expectInOwnBody(arrowFunctionExpression(blockStatement([nested])))).toBe(false);
 	});
 
 	it("should ignore an empty body", () => {
 		expect.assertions(1);
 
-		expect(expectInOwnBody(arrow(block()))).toBe(false);
+		expect(expectInOwnBody(arrowFunctionExpression())).toBe(false);
 	});
 });

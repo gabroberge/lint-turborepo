@@ -1,6 +1,14 @@
 import type { ESTree } from "@oxlint/plugins";
 
-/** A bare named `ImportSpecifier` node importing `name`, a value import unless `importKind` says `type`. */
-export function importSpecifier(name: string, importKind: ESTree.ImportOrExportKind = "value"): ESTree.ImportSpecifier {
-	return { imported: { name }, importKind, type: "ImportSpecifier" } as unknown as ESTree.ImportSpecifier;
+import { identifier } from "./identifier";
+
+/** A bare named `ImportSpecifier` node: a value import of `name` under the same local name, unless `overrides` says otherwise. */
+export function importSpecifier(name: string, overrides: Partial<ESTree.ImportSpecifier> = {}): ESTree.ImportSpecifier {
+	return {
+		imported: identifier(name),
+		importKind: "value",
+		local: identifier(name),
+		type: "ImportSpecifier",
+		...overrides
+	} as unknown as ESTree.ImportSpecifier;
 }

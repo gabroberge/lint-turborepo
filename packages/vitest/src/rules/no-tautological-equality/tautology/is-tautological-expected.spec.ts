@@ -1,12 +1,21 @@
-import { identifier } from "@gabroberge/oxlint-testing";
+import {
+	arrayExpression,
+	identifier,
+	memberExpression,
+	numericLiteral,
+	objectExpression,
+	property,
+	spreadElement,
+	stringLiteral
+} from "@gabroberge/oxlint-testing";
+import type { ESTree } from "@oxlint/plugins";
 import { describe, expect, it } from "vitest";
 
-import { arraySpread } from "../testing/array-spread";
-import { member } from "../testing/member";
-import { numeric } from "../testing/numeric";
-import { objectSpread } from "../testing/object-spread";
-import { objectSpreadPlus } from "../testing/object-spread-plus";
 import { isTautologicalExpected } from "./is-tautological-expected";
+
+function objectSpread(argument: ESTree.Expression): ESTree.ObjectExpression {
+	return objectExpression([spreadElement(argument)]);
+}
 
 describe(isTautologicalExpected, () => {
 	describe("identical safe expressions", () => {
@@ -23,7 +32,7 @@ describe(isTautologicalExpected, () => {
 		it("should treat the same member path as tautological", () => {
 			expect.assertions(1);
 
-			const path = member("result", "data");
+			const path = memberExpression(identifier("result"), identifier("data"));
 
 			expect(isTautologicalExpected("toEqual", path, path)).toBe(true);
 		});
@@ -49,7 +58,7 @@ describe(isTautologicalExpected, () => {
 
 			const items = identifier("items");
 
-			expect(isTautologicalExpected("toEqual", items, arraySpread(items))).toBe(true);
+			expect(isTautologicalExpected("toEqual", items, arrayExpression([spreadElement(items)]))).toBe(true);
 		});
 
 		it("should ignore a sole spread for toBe", () => {
@@ -65,13 +74,18 @@ describe(isTautologicalExpected, () => {
 
 			const dto = identifier("dto");
 
-			expect(isTautologicalExpected("toEqual", dto, objectSpreadPlus(dto))).toBe(false);
+			const expected = objectExpression([
+				spreadElement(dto),
+				property(identifier("status"), stringLiteral("active"))
+			]);
+
+			expect(isTautologicalExpected("toEqual", dto, expected)).toBe(false);
 		});
 
 		it("should ignore spreading a literal", () => {
 			expect.assertions(1);
 
-			const one = numeric(1);
+			const one = numericLiteral(1);
 
 			expect(isTautologicalExpected("toEqual", one, objectSpread(one))).toBe(false);
 		});

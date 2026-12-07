@@ -1,9 +1,6 @@
-import { identifier } from "@gabroberge/oxlint-testing";
+import { arrayExpression, identifier, spreadElement, stringLiteral } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { arrayExpression } from "../testing/array-expression";
-import { spread } from "../testing/spread";
-import { stringLiteral } from "../testing/string-literal";
 import { parsePaths } from "./parse-paths";
 
 describe(parsePaths, () => {
@@ -44,7 +41,7 @@ describe(parsePaths, () => {
 		it.each([
 			{ argument: arrayExpression([]), name: "empty" },
 			{ argument: arrayExpression([null]), name: "hole" },
-			{ argument: arrayExpression([spread(identifier("paths"))]), name: "spread" }
+			{ argument: arrayExpression([spreadElement(identifier("paths"))]), name: "spread" }
 		])("returns dynamic for an $name array", ({ argument }) => {
 			expect.assertions(1);
 

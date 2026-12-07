@@ -7,8 +7,8 @@ describe(inlineTypeSpecifiers, () => {
 	it("keeps the specifiers marked with an inline type", () => {
 		expect.assertions(1);
 
-		const typeA = importSpecifier("A", "type");
-		const typeC = importSpecifier("C", "type");
+		const typeA = importSpecifier("A", { importKind: "type" });
+		const typeC = importSpecifier("C", { importKind: "type" });
 
 		expect(
 			inlineTypeSpecifiers(importDeclaration([importDefaultSpecifier(), typeA, importSpecifier("B"), typeC]))

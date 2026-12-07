@@ -1,8 +1,8 @@
+import { arrowFunctionExpression } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { callback } from "../testing/callback";
-import { describeCall } from "../testing/describe-call";
-import { itCall } from "../testing/it-call";
+import { describeCall } from "../../../testing/describe-call";
+import { itCall } from "../../../testing/it-call";
 import { createOutermostSuite } from "./outermost-suite";
 
 describe(createOutermostSuite, () => {
@@ -18,7 +18,7 @@ describe(createOutermostSuite, () => {
 		expect.assertions(1);
 
 		const suite = createOutermostSuite();
-		const body = callback();
+		const body = arrowFunctionExpression();
 		suite.note(describeCall(body));
 		suite.enterFunction(body);
 
@@ -29,8 +29,8 @@ describe(createOutermostSuite, () => {
 		expect.assertions(1);
 
 		const suite = createOutermostSuite();
-		const outer = callback();
-		const inner = callback();
+		const outer = arrowFunctionExpression();
+		const inner = arrowFunctionExpression();
 		suite.note(describeCall(outer));
 		suite.enterFunction(outer);
 		suite.note(describeCall(inner));
@@ -43,8 +43,8 @@ describe(createOutermostSuite, () => {
 		expect.assertions(1);
 
 		const suite = createOutermostSuite();
-		const outer = callback();
-		const inner = callback();
+		const outer = arrowFunctionExpression();
+		const inner = arrowFunctionExpression();
 		suite.note(describeCall(outer));
 		suite.enterFunction(outer);
 		suite.note(describeCall(inner));
@@ -58,8 +58,8 @@ describe(createOutermostSuite, () => {
 		expect.assertions(2);
 
 		const suite = createOutermostSuite();
-		const first = callback();
-		const second = callback();
+		const first = arrowFunctionExpression();
+		const second = arrowFunctionExpression();
 		suite.note(describeCall(first));
 		suite.enterFunction(first);
 		suite.exitFunction(first);
@@ -74,7 +74,7 @@ describe(createOutermostSuite, () => {
 		expect.assertions(1);
 
 		const suite = createOutermostSuite();
-		const helper = callback();
+		const helper = arrowFunctionExpression();
 		suite.enterFunction(helper);
 
 		expect(suite.outermost()).toBeNull();
@@ -84,7 +84,7 @@ describe(createOutermostSuite, () => {
 		expect.assertions(1);
 
 		const suite = createOutermostSuite();
-		const body = callback();
+		const body = arrowFunctionExpression();
 		suite.note(itCall(body));
 		suite.enterFunction(body);
 

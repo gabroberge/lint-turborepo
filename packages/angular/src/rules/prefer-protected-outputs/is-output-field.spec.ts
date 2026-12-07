@@ -1,39 +1,48 @@
-import { identifier } from "@gabroberge/oxlint-testing";
+import {
+	callExpression,
+	identifier,
+	propertyDefinition,
+	tsTypeAnnotation,
+	tsTypeReference
+} from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { call } from "../../testing/call";
-import { propertyDefinition } from "../../testing/property-definition";
-import { typeAnnotation } from "../../testing/type-annotation";
 import { isOutputField } from "./is-output-field";
+
+const key = identifier("field");
+
+const outputCall = callExpression(identifier("output"));
 
 describe(isOutputField, () => {
 	it("should recognize an output() initializer", () => {
 		expect.assertions(1);
 
-		expect(isOutputField(propertyDefinition({ value: call("output") }))).toBe(true);
+		expect(isOutputField(propertyDefinition(key, { value: outputCall }))).toBe(true);
 	});
 
 	it("should recognize an OutputEmitterRef annotation", () => {
 		expect.assertions(1);
 
-		expect(isOutputField(propertyDefinition({ typeAnnotation: typeAnnotation("OutputEmitterRef") }))).toBe(true);
+		const typeAnnotation = tsTypeAnnotation(tsTypeReference("OutputEmitterRef"));
+
+		expect(isOutputField(propertyDefinition(key, { typeAnnotation }))).toBe(true);
 	});
 
 	it("should recognize a public output field", () => {
 		expect.assertions(1);
 
-		expect(isOutputField(propertyDefinition({ accessibility: "public", value: call("output") }))).toBe(true);
+		expect(isOutputField(propertyDefinition(key, { accessibility: "public", value: outputCall }))).toBe(true);
 	});
 
 	it("should reject a protected output field", () => {
 		expect.assertions(1);
 
-		expect(isOutputField(propertyDefinition({ accessibility: "protected", value: call("output") }))).toBe(false);
+		expect(isOutputField(propertyDefinition(key, { accessibility: "protected", value: outputCall }))).toBe(false);
 	});
 
 	it("should reject an unrelated field", () => {
 		expect.assertions(1);
 
-		expect(isOutputField(propertyDefinition({ value: identifier("value") }))).toBe(false);
+		expect(isOutputField(propertyDefinition(key, { value: identifier("value") }))).toBe(false);
 	});
 });

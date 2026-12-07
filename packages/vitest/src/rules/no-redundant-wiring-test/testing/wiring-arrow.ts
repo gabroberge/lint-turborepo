@@ -1,10 +1,8 @@
-import type { FunctionNode } from "@gabroberge/oxlint-estree";
+import { arrowFunctionExpression, blockStatement, expressionStatement } from "@gabroberge/oxlint-testing";
+import type { ESTree } from "@oxlint/plugins";
 
-import { arrow } from "./arrow";
-import { block } from "./block";
 import { expectDefined } from "./expect-defined";
-import { expressionStatement } from "./expression-statement";
 
-export function wiringArrow(): FunctionNode {
-	return arrow(block(expressionStatement(expectDefined())));
+export function wiringArrow(): ESTree.ArrowFunctionExpression {
+	return arrowFunctionExpression(blockStatement([expressionStatement(expectDefined())]));
 }

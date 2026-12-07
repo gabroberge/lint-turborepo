@@ -1,7 +1,6 @@
+import { callExpression, expressionStatement, identifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { expressionStatement } from "../testing/expression-statement";
-import { identifierCall } from "../testing/identifier-call";
 import { createOwningStatement } from "./owning-statement";
 
 describe(createOwningStatement, () => {
@@ -9,7 +8,7 @@ describe(createOwningStatement, () => {
 		expect.assertions(1);
 
 		const statements = createOwningStatement();
-		const call = identifierCall("it");
+		const call = callExpression(identifier("it"));
 		const statement = expressionStatement(call);
 		statements.visitors.ExpressionStatement?.(statement);
 
@@ -20,8 +19,8 @@ describe(createOwningStatement, () => {
 		expect.assertions(1);
 
 		const statements = createOwningStatement();
-		const inner = identifierCall("it");
-		const statement = expressionStatement(identifierCall("wrapper"));
+		const inner = callExpression(identifier("it"));
+		const statement = expressionStatement(callExpression(identifier("wrapper")));
 		statements.visitors.ExpressionStatement?.(statement);
 
 		expect(statements.of(inner)).toBeNull();
@@ -31,7 +30,7 @@ describe(createOwningStatement, () => {
 		expect.assertions(1);
 
 		const statements = createOwningStatement();
-		const call = identifierCall("it");
+		const call = callExpression(identifier("it"));
 		const statement = expressionStatement(call);
 		statements.visitors.ExpressionStatement?.(statement);
 		statements.visitors["ExpressionStatement:exit"]?.(statement);

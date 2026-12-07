@@ -1,8 +1,7 @@
-import { identifier } from "@gabroberge/oxlint-testing";
+import { identifier, memberExpression } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { bindings } from "../testing/bindings";
-import { member } from "../testing/member";
 import { resolveDecorator } from "./resolve-decorator";
 
 describe(resolveDecorator, () => {
@@ -15,13 +14,15 @@ describe(resolveDecorator, () => {
 	it("resolves a namespaced member", () => {
 		expect.assertions(1);
 
-		expect(resolveDecorator(member("nest", "Get"), bindings())).toStrictEqual({ method: "GET", type: "method" });
+		const decorator = memberExpression(identifier("nest"), identifier("Get"));
+
+		expect(resolveDecorator(decorator, bindings())).toStrictEqual({ method: "GET", type: "method" });
 	});
 
 	it("rejects a member on a non-namespace binding", () => {
 		expect.assertions(1);
 
-		expect(resolveDecorator(member("Get", "name"), bindings())).toBeNull();
+		expect(resolveDecorator(memberExpression(identifier("Get"), identifier("name")), bindings())).toBeNull();
 	});
 
 	it("rejects an unknown identifier", () => {

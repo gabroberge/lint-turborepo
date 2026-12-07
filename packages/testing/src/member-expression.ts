@@ -1,16 +1,22 @@
 import type { ESTree } from "@oxlint/plugins";
 
-/** A bare, non-optional `MemberExpression` node: `object.property`, or `object[property]` when `computed`. */
+export interface MemberExpressionOverrides {
+	computed?: boolean;
+	optional?: boolean;
+}
+
+/** A bare `MemberExpression` node: `object.property`; `overrides` makes it computed (`object[property]`) or optional (`object?.property`). */
 export function memberExpression(
 	object: ESTree.Expression,
 	property: ESTree.Expression | ESTree.IdentifierName,
-	computed = false
+	overrides: MemberExpressionOverrides = {}
 ): ESTree.MemberExpression {
 	return {
-		computed,
+		computed: false,
 		object,
 		optional: false,
 		property,
-		type: "MemberExpression"
+		type: "MemberExpression",
+		...overrides
 	} as unknown as ESTree.MemberExpression;
 }

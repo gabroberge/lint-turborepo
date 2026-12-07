@@ -1,7 +1,7 @@
+import { arrowFunctionExpression } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { arrowFunction } from "../testing/arrow-function";
-import { describeCall } from "../testing/describe-call";
+import { describeCall } from "../../../testing/describe-call";
 import { createComparisonScope } from "./comparison-scope";
 
 describe(createComparisonScope, () => {
@@ -34,7 +34,7 @@ describe(createComparisonScope, () => {
 			expect.assertions(3);
 
 			const scope = createComparisonScope();
-			const body = arrowFunction();
+			const body = arrowFunctionExpression();
 			scope.rememberDescribe(describeCall(body));
 			scope.isLaterCopy("body");
 			scope.enterFunction(body);
@@ -53,8 +53,8 @@ describe(createComparisonScope, () => {
 			expect.assertions(2);
 
 			const scope = createComparisonScope();
-			const first = arrowFunction();
-			const second = arrowFunction();
+			const first = arrowFunctionExpression();
+			const second = arrowFunctionExpression();
 			scope.rememberDescribe(describeCall(first));
 			scope.enterFunction(first);
 			scope.isLaterCopy("body");
@@ -75,8 +75,8 @@ describe(createComparisonScope, () => {
 			expect.assertions(3);
 
 			const scope = createComparisonScope();
-			const outer = arrowFunction();
-			const inner = arrowFunction();
+			const outer = arrowFunctionExpression();
+			const inner = arrowFunctionExpression();
 			scope.rememberDescribe(describeCall(outer));
 			scope.enterFunction(outer);
 			scope.isLaterCopy("body");
@@ -100,7 +100,7 @@ describe(createComparisonScope, () => {
 			expect.assertions(2);
 
 			const scope = createComparisonScope();
-			const helper = arrowFunction();
+			const helper = arrowFunctionExpression();
 			scope.isLaterCopy("body");
 			scope.enterFunction(helper);
 

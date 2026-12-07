@@ -52,7 +52,7 @@ describe(isTableCall, () => {
 			["it.skipIf", access(identifier("it"), "skipIf")],
 			["the call that receives the title", callExpression(access(identifier("it"), "each"), [table])],
 			["a tagged template table", taggedTemplateExpression(access(identifier("it"), "each"))],
-			["a computed each access", memberExpression(identifier("it"), stringLiteral("each"), true)],
+			["a computed each access", memberExpression(identifier("it"), stringLiteral("each"), { computed: true })],
 			["an unknown object", access(identifier("cases"), "each")],
 			["a non-test method named for", access(identifier("rows"), "for")]
 		])("returns false for %s", (_, callee) => {

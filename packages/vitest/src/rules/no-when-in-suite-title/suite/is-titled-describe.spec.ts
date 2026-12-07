@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { describeCall } from "../testing/describe-call";
+import { describeCall } from "../../../testing/describe-call";
+import { itCall } from "../../../testing/it-call";
 import { describeModifierCall } from "../testing/describe-modifier-call";
-import { itCall } from "../testing/it-call";
 import { isTitledDescribe } from "./is-titled-describe";
 
 describe(isTitledDescribe, () => {
