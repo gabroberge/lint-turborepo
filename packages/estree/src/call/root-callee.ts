@@ -1,9 +1,11 @@
-import { unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
+import { unwrapExpression } from "../unwrap/unwrap-expression";
+
 /**
- * The innermost callee after stripping member access, nested calls, and
- * transparent wrappers (`expect(x).toBe`, `expect.assertions`, `(expect)`).
+ * The node a callee starts from, past member access, nested calls, and
+ * transparent wrappers: `service` for `service.run`, `service(x).run`, or
+ * `(service)`. A computed member is walked like any other.
  */
 export function rootCallee(callee: ESTree.Node): ESTree.Node {
 	let current: ESTree.Node = callee;

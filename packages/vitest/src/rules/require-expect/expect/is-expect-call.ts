@@ -1,7 +1,7 @@
+import { rootCallee } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { isExpectCallee } from "../../../test-call";
-import { rootCallee } from "./root-callee";
 
 /**
  * True for a call whose root callee identifier is `expect`

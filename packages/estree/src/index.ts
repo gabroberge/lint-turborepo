@@ -3,6 +3,7 @@ export { callbackCall } from "./call/callback-call";
 export { callsInChain } from "./call/calls-in-chain";
 export { expressionArgument } from "./call/expression-argument";
 export { lastFunctionArgument } from "./call/last-function-argument";
+export { rootCallee } from "./call/root-callee";
 export { endOfLineComments } from "./comment/end-of-line-comments";
 export { hasLineDirective } from "./comment/has-line-directive";
 export { keepLineBreak } from "./comment/keep-line-break";

@@ -107,6 +107,7 @@ traverse(program, (child) => {
 | `callOfArgument`                  | The call that receives a node as an argument, through transparent wrappers         |
 | `callbackCall`                    | The call that receives a function, when a given strategy picks it as the callback  |
 | `callsInChain`                    | The calls of a method chain, outermost first                                       |
+| `rootCallee`                      | The node a callee starts from, past member access, nested calls and wrappers       |
 | `expressionArgument`              | A call argument as an expression, or `null` when it is missing or spread           |
 | `lastFunctionArgument`            | The last function written inline as an argument of a call, or `null`               |
 | `containsNodeType`                | Whether a subtree contains a node type                                             |
