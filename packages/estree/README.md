@@ -74,6 +74,15 @@ traverse(program, (child) => {
 | `isSideEffectFree`                              | An expression that does not run code                   |
 | `sameLiteral` / `sameSafeShape`                 | Literal or shape equality that is safe to compare      |
 
+### Statements and scope
+
+| Export               | Role                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| `statementList`      | The statements a node holds directly: a program, block, static block, module or case |
+| `followingStatement` | The statement right after another in its statement list, if any                      |
+| `soleStatement`      | The only statement of a branch, with or without braces, or `null`                    |
+| `isReadWithin`       | Whether a scope variable is read anywhere inside a node                              |
+
 ### Walk
 
 | Export                            | Role                                                                               |
