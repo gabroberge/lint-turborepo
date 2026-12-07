@@ -1,15 +1,12 @@
 {
 	"$schema": "./node_modules/fallow/schema.json",
+	// Accepted import cycles live apart from the analysis settings.
+	"extends": "./config/fallow/circular-dependencies.jsonc",
 	// Package entry points (`src/index.ts` via each `package.json` `main`), specs, and the
 	// tsdown, vitest, eslint, lint-staged and commitlint configs are detected by Fallow's
 	// plugins. Only the tooling it cannot see needs listing here.
 	// `@softarc/eslint-plugin-sheriff` loads `sheriff.config.ts` by convention, not by import.
 	"supportEntry": ["sheriff.config.ts"],
-	"rules": {
-		// The estree shape and static-value helpers and the test-matrix class resolution are
-		// mutually recursive across one-function files by design. Report cycles without failing.
-		"circular-dependencies": "warn"
-	},
 	"duplicates": {
 		// Label clone groups in shared and rule-local test helpers as `test`, so they read
 		// apart from production clones. Specs stay excluded by Fallow's default ignores.

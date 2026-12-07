@@ -28,7 +28,7 @@ The commands exit with code 1 when they report a finding whose rule is set to `e
 Non-obvious settings:
 
 - `supportEntry: ["sheriff.config.ts"]`. Sheriff loads its config by convention, so nothing imports it.
-- `rules["circular-dependencies"]: "warn"`. Some helpers are mutually recursive by design and live one function per file, for example the `oxlint-estree` shape and static-value helpers and the class resolution of `no-inherited-property-test-matrix`. Their import cycles are reported but do not fail the run. Do not restructure them only to break a cycle.
+- `extends: "./config/fallow/circular-dependencies.jsonc"` adds the accepted import cycles, kept apart from the analysis settings. See [Accepted import cycles](#accepted-import-cycles).
 - `duplicates.tests.patterns` marks `packages/testing/**` and `packages/*/src/**/testing/**` as test code. Clone groups there are labelled `test`, so they read apart from production clones. Specs are excluded from duplication by Fallow's defaults. Their describe/it/expect repetition is expected and not worth reporting.
 
 Duplication keeps the defaults: `mild` mode, 50 tokens, 5 lines.
@@ -38,6 +38,18 @@ Settings deliberately left at their defaults:
 - `production` mode. Its built-in `**/test/**` pattern also matches production folders such as `packages/vitest/src/test-call/test/` and `src/rules/*/test/`. It then reports those imports as unused.
 - `test-only-exports`. It has the same problem: it reports exports used by those `test/` folders.
 - `includeEntryExports`. The plugins and helper packages are published, so their entry exports are public API.
+
+## Accepted import cycles
+
+Some helpers are mutually recursive by design, and the repo keeps one function per file, so the recursion becomes an import cycle:
+
+- `oxlint-estree` `shape/`: `isSideEffectFree` and `isSideEffectFreeProperty`, and `sameSafeShape`, `sameMemberShape` and `sameMemberProperty`, recurse into nested expressions.
+- `oxlint-estree` `static-value/`: `staticValueKey` recurses into array elements and object property values.
+- `no-inherited-property-test-matrix`: `locate/` follows default exports, re-exports and imports from module to module, and `ownership/` walks up the heritage chain.
+
+A cycle is unsafe in ESM when a module reads an imported binding while it is evaluating, before the module that exports it has finished evaluating. That happens with a top-level value computed from a function in the cycle, or a class that extends a class from the cycle. These modules only declare functions: the mutual calls happen while linting, after every module has evaluated. Do not restructure them only to satisfy Fallow.
+
+`circular-dependencies` stays at `error`, and each accepted cycle is listed with its exact files in `circularDependencies.allow` of `config/fallow/circular-dependencies.jsonc`. Its paths are relative to the project root, like every path in `allow`, not to that file. Any other cycle fails `fallow dead-code`, including one that shares files with an accepted cycle. When a recursive group gains or loses a file, update its entries, and only after checking that the new modules still evaluate nothing from the cycle. An entry that no longer matches a cycle only prints a note, without failing, so remove stale entries by hand.
 
 ## Finding test-helper duplication
 
@@ -60,11 +72,10 @@ These findings are not debt:
 
 ## CI recommendation
 
-`fallow dead-code` can become a blocking check once it reports no errors. It is precise here and covers unused files, exports and dependencies, unlisted dependencies and unresolved imports. Its exit code already ignores import cycles, because `circular-dependencies` is set to `warn`. Unused dev dependencies are also `warn` by default. Set `unused-dev-dependencies` to `error` in `rules` if the check should enforce them too.
+`fallow dead-code` can become a blocking check once it reports no errors. It is precise here and covers unused files, exports and dependencies, unlisted dependencies, unresolved imports and import cycles outside the accepted list. Unused dev dependencies are also `warn` by default. Set `unused-dev-dependencies` to `error` in `rules` if the check should enforce them too.
 
 These should stay advisory:
 
-- Import cycles, through the `warn` severity above or `fallow architecture --cycles`.
 - `fallow dupes`. Clone groups need judgment. Run it on changed code (`fallow audit --base dev`) or on demand.
 - `fallow health`. The thresholds are not calibrated for this repo, and spec `describe()` blocks dominate the size findings.
 - The low-threshold helper search, `semantic` mode, and the opt-in rules (`test-only-exports`, `private-type-leaks`).
