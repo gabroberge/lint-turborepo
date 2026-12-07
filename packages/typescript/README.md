@@ -24,6 +24,7 @@ export default [typescript.configs.recommended];
 {
 	"jsPlugins": ["@gabroberge/eslint-plugin-typescript"],
 	"rules": {
+		"typescript/prefer-top-level-type-imports": "error",
 		"typescript/require-array-species": "warn",
 		"typescript/sort-exports": "error"
 	}
@@ -39,10 +40,13 @@ export default [typescript.configs.recommended];
 
 ## Rules
 
-| Rule                               | Recommended | Fix | Default | What it reports                                                                                          |
-| ---------------------------------- | ----------- | --- | ------- | -------------------------------------------------------------------------------------------------------- |
-| `typescript/require-array-species` | yes         |     | warn    | An `Array` subclass that does not declare `Symbol.species`                                               |
-| `typescript/sort-exports`          | yes         | yes | error   | Consecutive `export … from` statements that are not sorted by module path, then by the names they export |
+| Rule                                       | Recommended | Fix | Default | What it reports                                                                                          |
+| ------------------------------------------ | ----------- | --- | ------- | -------------------------------------------------------------------------------------------------------- |
+| `typescript/prefer-top-level-type-imports` | yes         | yes | error   | An import with inline `type` specifiers, such as `import { type A } from "x"`                            |
+| `typescript/require-array-species`         | yes         |     | warn    | An `Array` subclass that does not declare `Symbol.species`                                               |
+| `typescript/sort-exports`                  | yes         | yes | error   | Consecutive `export … from` statements that are not sorted by module path, then by the names they export |
+
+`prefer-top-level-type-imports` is the `prefer-top-level` style of import-x's `consistent-type-specifier-style`, with no other style. When every named specifier is an inline type, the fix writes `import type { … }`. When the import also has values or a default, the fix keeps those and adds an `import type` on the next line, with the same import attributes. It does not merge that line with an existing `import type` from the same module. `export { type A } from "x"` is not checked.
 
 `require-array-species` only recognizes a direct `Array` identifier, including `Array<T>`. Returning `Array` or `this` from `[Symbol.species]` are both acceptable.
 
