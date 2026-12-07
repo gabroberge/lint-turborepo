@@ -5,7 +5,12 @@ import { NestFactory } from "@nestjs/core";
 import { buildController } from "./build-controller";
 import type { Entry } from "./entry";
 
-export async function boot(entries: Entry[]): Promise<{ app: INestApplication; baseUrl: string }> {
+export interface BootedApp {
+	app: INestApplication;
+	baseUrl: string;
+}
+
+export async function boot(entries: Entry[]): Promise<BootedApp> {
 	const controller = buildController(entries);
 
 	class ProbeModule {
