@@ -1,7 +1,7 @@
+import { lines } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { preferImmutableResourceRule } from "./prefer-immutable-resource";
-import { lines } from "./testing/lines";
 import { lint } from "./testing/lint";
 
 const preferImmutableResource = {

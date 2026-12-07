@@ -1,8 +1,8 @@
+import { lines } from "@gabroberge/oxlint-testing";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { expectedOutput, lintRuleCase, projectMessages } from "../../rule-case";
-import { lines } from "../../testing/lines";
 import { noInheritedPropertyTestMatrixRule } from "./no-inherited-property-test-matrix";
 import { inherited } from "./testing/inherited";
 import { oneSubclass } from "./testing/one-subclass";
