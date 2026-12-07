@@ -1,6 +1,6 @@
 # Fallow
 
-[Fallow](https://fallow.tools/docs/) analyzes the whole monorepo graph for dead code, dependency hygiene, import cycles, duplication and complexity. It runs locally only. It is not part of the turbo pipelines or CI.
+[Fallow](https://fallow.tools/docs/) analyzes the whole monorepo graph for dead code, dependency hygiene, import cycles, duplication and complexity. It runs from the root scripts and in CI, outside the turbo pipelines. See [CI](#ci).
 
 ## Run it
 
@@ -13,7 +13,7 @@ bun run fallow:health      # complexity and maintainability
 
 Extra flags go after `--`, for example `bun run fallow:dupes -- --mode semantic` or `bun run fallow:dead-code -- --trace-dependency oxlint`. `fallow explain <issue-type>` describes a finding.
 
-The commands exit with code 1 when they report a finding whose rule is set to `error`. Findings set to `warn` are printed without changing the exit code. The cache in `.fallow/` ignores itself.
+The commands exit with code 1 when they report a finding whose rule is set to `error`. Findings set to `warn` are printed without changing the exit code. `fallow dupes` exits 0 even when it reports clone groups, unless it gets `--fail-on-issues`. The cache in `.fallow/` ignores itself.
 
 ## Configuration
 
@@ -30,6 +30,8 @@ Non-obvious settings:
 - `supportEntry: ["sheriff.config.ts"]`. Sheriff loads its config by convention, so nothing imports it.
 - `extends: "./config/fallow/circular-dependencies.jsonc"` adds the accepted import cycles, kept apart from the analysis settings. See [Accepted import cycles](#accepted-import-cycles).
 - `duplicates.tests.patterns` marks `packages/testing/**` and `packages/*/src/**/testing/**` as test code. Clone groups there are labelled `test`, so they read apart from production clones. Specs are excluded from duplication by Fallow's defaults. Their describe/it/expect repetition is expected and not worth reporting.
+- `health.thresholdOverrides` lifts the function size limit for `packages/**/*.spec.ts`. A spec's outer `describe()` callback holds the whole suite, so its length is not a unit size. Complexity thresholds still apply to specs. Fallow has no unlimited value: `maxUnitSize: 0` would report every function.
+- `health.thresholdOverrides` also caps six functions at their current cognitive complexity, each with its reason. They are single walks over a chain, a list or a string, and splitting them would only scatter the walk. A change that makes one of them more complex fails the check. Lower a ceiling when a function gets simpler, and remove the entry when it falls under the default threshold.
 
 Duplication keeps the defaults: `mild` mode, 50 tokens, 5 lines.
 
@@ -38,6 +40,18 @@ Settings deliberately left at their defaults:
 - `production` mode. Its built-in `**/test/**` pattern also matches production folders such as `packages/vitest/src/test-call/test/` and `src/rules/*/test/`. It then reports those imports as unused.
 - `test-only-exports`. It has the same problem: it reports exports used by those `test/` folders.
 - `includeEntryExports`. The plugins and helper packages are published, so their entry exports are public API.
+
+## Coverage
+
+`fallow health` scores each function's change risk (CRAP) from its complexity and test coverage. Without a coverage file, it estimates coverage from which tests import which modules. To measure it:
+
+```bash
+bunx turbo run build
+bun run test:coverage
+bun run fallow:health -- --coverage coverage/coverage-final.json
+```
+
+`test:coverage` runs every package's Vitest config as a project of one root run (`vitest.coverage.config.ts`) and writes a single `coverage/coverage-final.json`. The package `test` scripts and the turbo pipeline are unchanged. Package tests import other packages through their built output, so a source file counts as covered only by the specs of its own package. A shared helper needs its own unit tests to count as covered.
 
 ## Accepted import cycles
 
@@ -74,14 +88,19 @@ These findings are not debt:
 - Rule definition objects (`create`, `meta`, `defaultSeverity`) and visitor maps match across rules, in `semantic` mode and in near-miss runs.
 - Rule visitors that recognize a call, filter it and report it share their shape.
 - Each package's `tsdown.config.ts` and `vitest.config.ts` match below the default thresholds.
-- In `fallow health`, rule specs' outer `describe()` blocks dominate the large-function findings.
 
-## CI recommendation
+## CI
 
-`fallow dead-code` can become a blocking check once it reports no errors. It is precise here and covers unused files, exports and dependencies, unlisted dependencies, unresolved imports and import cycles outside the accepted list. Unused dev dependencies are also `warn` by default. Set `unused-dev-dependencies` to `error` in `rules` if the check should enforce them too.
+The CI workflow runs each analysis as its own job, after `oxfmt` and alongside `packages`. The jobs do not depend on each other, so each one reports its findings even when another fails. All three block the workflow.
 
-These should stay advisory:
+| Job                | Command                                                            |
+| ------------------ | ------------------------------------------------------------------ |
+| `fallow-dead-code` | `bun run fallow:dead-code`                                         |
+| `fallow-dupes`     | `bun run fallow:dupes -- --fail-on-issues`                         |
+| `fallow-health`    | `bun run fallow:health -- --coverage coverage/coverage-final.json` |
 
-- `fallow dupes`. Clone groups need judgment. Run it on changed code (`fallow audit --base dev`) or on demand.
-- `fallow health`. The thresholds are not calibrated for this repo, and spec `describe()` blocks dominate the size findings.
-- The deeper duplication audits and the opt-in rules (`test-only-exports`, `private-type-leaks`).
+- `fallow dead-code` fails on any finding whose rule is `error`. Unused dev dependencies stay `warn` by default. It reads the sources directly and needs no build.
+- `fallow dupes` exits 0 when it finds clone groups, so the job passes `--fail-on-issues`. The default thresholds apply, and any clone group fails the job.
+- `fallow health` fails on any function above the complexity or CRAP thresholds, after the overrides in `.fallowrc.jsonc`. The job builds the packages and runs `test:coverage` first, so CRAP scores use measured coverage. See [Coverage](#coverage). It fetches the full Git history for hotspots and refactoring targets.
+
+The deeper duplication audits and the opt-in rules (`test-only-exports`, `private-type-leaks`) stay out of CI.

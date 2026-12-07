@@ -66,3 +66,50 @@ jobs:
 
             - name: Build, lint, test, and typecheck
               run: bunx turbo run build lint test typecheck --affected
+
+    # The three Fallow jobs are independent, so each one reports even when another fails.
+    # Dead code and duplication read the sources directly and need no build.
+    fallow-dead-code:
+        needs: oxfmt
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: ./.github/actions/setup-bun-with-cache
+
+            - name: Fallow dead code
+              run: bun run fallow:dead-code
+
+    fallow-dupes:
+        needs: oxfmt
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: ./.github/actions/setup-bun-with-cache
+
+            # fallow dupes exits 0 on clone groups unless asked to fail.
+            - name: Fallow duplication
+              run: bun run fallow:dupes -- --fail-on-issues
+
+    fallow-health:
+        needs: oxfmt
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  # Hotspots and refactoring targets read the Git history.
+                  fetch-depth: 0
+
+            - uses: ./.github/actions/setup-bun-with-cache
+
+            # Package tests import other packages through their built output.
+            - name: Build
+              run: bunx turbo run build
+
+            - name: Coverage
+              run: bun run test:coverage
+
+            # Measured coverage for CRAP scores; without it Fallow estimates coverage.
+            - name: Fallow health
+              run: bun run fallow:health -- --coverage coverage/coverage-final.json
