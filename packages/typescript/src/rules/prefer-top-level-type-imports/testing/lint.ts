@@ -19,6 +19,9 @@ export function lint(code: string): { messages: Linter.LintMessage[]; output: st
 				},
 				sourceType: "module"
 			},
+			linterOptions: {
+				reportUnusedDisableDirectives: "off"
+			},
 			plugins: {
 				typescript: {
 					rules: {
