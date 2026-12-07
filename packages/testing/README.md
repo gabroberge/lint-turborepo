@@ -22,6 +22,12 @@ Test helpers shared by the lint plugin packages. Private: it is not published, a
 | `objectExpression`          | A bare `ObjectExpression` node                                                              |
 | `property`                  | A bare plain `key: value` `Property` node, with overrides for computed, method, or accessor |
 | `spreadElement`             | A bare `SpreadElement` node                                                                 |
+| `objectPattern`             | A bare `ObjectPattern` node, `{ … }` on the binding side                                    |
+| `bindingProperty`           | A bare `Property` node of an object pattern, binding a key to a pattern                     |
+| `arrayPattern`              | A bare `ArrayPattern` node; `null` elements are holes                                       |
+| `assignmentPattern`         | A bare `AssignmentPattern` node, a binding with a default                                   |
+| `restElement`               | A bare binding `RestElement` node                                                           |
+| `thisExpression`            | A bare `ThisExpression` node                                                                |
 | `unaryExpression`           | A bare prefix `UnaryExpression` node                                                        |
 | `tsAsExpression`            | A bare `TSAsExpression` node without its type annotation                                    |
 | `tsInstantiationExpression` | A bare `TSInstantiationExpression` node without type arguments                              |
