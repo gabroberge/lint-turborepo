@@ -1,8 +1,7 @@
 import { lines } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { expectedOutput, lintRuleCase, projectMessages } from "../../rule-case";
-import { noSpyOnOutsideBeforeEachRule } from "./no-spy-on-outside-before-each";
+import { lint } from "./testing/lint";
 
 const spyOnOutsideBeforeEach = { messageId: "spyOnOutsideBeforeEach" as const };
 
@@ -134,20 +133,18 @@ describe("no-spy-on-outside-before-each", () => {
 	it.each(ruleCases.invalid)("$name", (testCase) => {
 		expect.assertions(2);
 
-		const result = lintRuleCase(noSpyOnOutsideBeforeEachRule, "no-spy-on-outside-before-each", testCase);
+		const result = lint(testCase.code);
 
-		expect(projectMessages(noSpyOnOutsideBeforeEachRule, result.messages, testCase.errors)).toStrictEqual(
-			testCase.errors
-		);
-		expect(result.output).toBe(expectedOutput(testCase));
+		expect(result.messages).toMatchObject(testCase.errors);
+		expect(result.output).toBe(testCase.code);
 	});
 
 	it.each(ruleCases.valid)("$name", (testCase) => {
 		expect.assertions(2);
 
-		const result = lintRuleCase(noSpyOnOutsideBeforeEachRule, "no-spy-on-outside-before-each", testCase);
+		const result = lint(testCase.code);
 
-		expect(projectMessages(noSpyOnOutsideBeforeEachRule, result.messages, [])).toStrictEqual([]);
-		expect(result.output).toBe(expectedOutput(testCase));
+		expect(result.messages).toStrictEqual([]);
+		expect(result.output).toBe(testCase.code);
 	});
 });

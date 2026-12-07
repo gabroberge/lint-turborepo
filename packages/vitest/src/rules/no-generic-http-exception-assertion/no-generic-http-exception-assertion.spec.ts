@@ -1,8 +1,7 @@
 import { lines } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { expectedOutput, lintRuleCase, projectMessages } from "../../rule-case";
-import { noGenericHttpExceptionAssertionRule } from "./no-generic-http-exception-assertion";
+import { lint } from "./testing/lint";
 
 const SPECIFIC = "useSpecificException";
 const VALIDATION = "useValidationError";
@@ -323,28 +322,18 @@ describe("no-generic-http-exception-assertion", () => {
 	it.each(ruleCases.invalid)("$name", (testCase) => {
 		expect.assertions(2);
 
-		const result = lintRuleCase(
-			noGenericHttpExceptionAssertionRule,
-			"no-generic-http-exception-assertion",
-			testCase
-		);
+		const result = lint(testCase.code, testCase.options, testCase.filename);
 
-		expect(projectMessages(noGenericHttpExceptionAssertionRule, result.messages, testCase.errors)).toStrictEqual(
-			testCase.errors
-		);
-		expect(result.output).toBe(expectedOutput(testCase));
+		expect(result.messages).toMatchObject(testCase.errors);
+		expect(result.output).toBe(testCase.code);
 	});
 
 	it.each(ruleCases.valid)("$name", (testCase) => {
 		expect.assertions(2);
 
-		const result = lintRuleCase(
-			noGenericHttpExceptionAssertionRule,
-			"no-generic-http-exception-assertion",
-			testCase
-		);
+		const result = lint(testCase.code, testCase.options, testCase.filename);
 
-		expect(projectMessages(noGenericHttpExceptionAssertionRule, result.messages, [])).toStrictEqual([]);
-		expect(result.output).toBe(expectedOutput(testCase));
+		expect(result.messages).toStrictEqual([]);
+		expect(result.output).toBe(testCase.code);
 	});
 });

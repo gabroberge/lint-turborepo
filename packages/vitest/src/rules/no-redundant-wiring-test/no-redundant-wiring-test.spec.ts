@@ -1,8 +1,8 @@
 import { lines } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { expectedOutput, lintRuleCase, projectMessages } from "../../rule-case";
 import { noRedundantWiringTestRule } from "./no-redundant-wiring-test";
+import { lint } from "./testing/lint";
 
 const redundantWiringTest = {
 	messageId: "redundantWiringTest" as const
@@ -519,20 +519,18 @@ describe("no-redundant-wiring-test", () => {
 	it.each(ruleCases.invalid)("$name", (testCase) => {
 		expect.assertions(2);
 
-		const result = lintRuleCase(noRedundantWiringTestRule, "no-redundant-wiring-test", testCase);
+		const result = lint(testCase.code);
 
-		expect(projectMessages(noRedundantWiringTestRule, result.messages, testCase.errors)).toStrictEqual(
-			testCase.errors
-		);
-		expect(result.output).toBe(expectedOutput(testCase));
+		expect(result.messages).toMatchObject(testCase.errors);
+		expect(result.output).toBe(testCase.output ?? testCase.code);
 	});
 
 	it.each(ruleCases.valid)("$name", (testCase) => {
 		expect.assertions(2);
 
-		const result = lintRuleCase(noRedundantWiringTestRule, "no-redundant-wiring-test", testCase);
+		const result = lint(testCase.code);
 
-		expect(projectMessages(noRedundantWiringTestRule, result.messages, [])).toStrictEqual([]);
-		expect(result.output).toBe(expectedOutput(testCase));
+		expect(result.messages).toStrictEqual([]);
+		expect(result.output).toBe(testCase.code);
 	});
 });
