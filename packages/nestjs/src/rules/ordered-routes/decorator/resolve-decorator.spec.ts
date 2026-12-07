@@ -1,7 +1,7 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { bindings } from "../testing/bindings";
-import { identifier } from "../testing/identifier";
 import { member } from "../testing/member";
 import { resolveDecorator } from "./resolve-decorator";
 

@@ -1,7 +1,7 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { arrayExpression } from "../testing/array-expression";
-import { identifier } from "../testing/identifier";
 import { spread } from "../testing/spread";
 import { stringLiteral } from "../testing/string-literal";
 import { parsePaths } from "./parse-paths";

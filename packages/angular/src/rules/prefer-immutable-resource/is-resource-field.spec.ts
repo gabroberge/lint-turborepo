@@ -1,7 +1,7 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { call } from "../../testing/call";
-import { identifier } from "../../testing/identifier";
 import { member } from "../../testing/member";
 import { parenthesized } from "../../testing/parenthesized";
 import { parenthesizedTypeAnnotation } from "../../testing/parenthesized-type-annotation";

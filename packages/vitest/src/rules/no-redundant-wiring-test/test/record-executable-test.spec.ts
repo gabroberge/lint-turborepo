@@ -1,3 +1,4 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { arrow } from "../testing/arrow";
@@ -5,7 +6,6 @@ import { block } from "../testing/block";
 import { call } from "../testing/call";
 import { expressionStatement } from "../testing/expression-statement";
 import { functionNode } from "../testing/function-node";
-import { identifier } from "../testing/identifier";
 import { member } from "../testing/member";
 import { title } from "../testing/title";
 import { wiringArrow } from "../testing/wiring-arrow";

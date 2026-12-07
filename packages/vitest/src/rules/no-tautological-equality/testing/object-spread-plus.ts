@@ -1,6 +1,5 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import type { ESTree } from "@oxlint/plugins";
-
-import { identifier } from "./identifier";
 
 export function objectSpreadPlus(argument: ESTree.Expression): ESTree.ObjectExpression {
 	return {

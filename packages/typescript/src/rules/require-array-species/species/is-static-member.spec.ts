@@ -1,6 +1,6 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { identifier } from "../testing/identifier";
 import { member } from "../testing/member";
 import { methodDefinition } from "../testing/method-definition";
 import { propertyDefinition } from "../testing/property-definition";
