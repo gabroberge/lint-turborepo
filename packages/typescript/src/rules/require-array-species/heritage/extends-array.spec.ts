@@ -1,10 +1,12 @@
-import { identifier } from "@gabroberge/oxlint-testing";
+import {
+	identifier,
+	memberExpression,
+	parenthesizedExpression,
+	tsAsExpression,
+	tsInstantiationExpression
+} from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { asExpression } from "../testing/as-expression";
-import { instantiation } from "../testing/instantiation";
-import { member } from "../testing/member";
-import { parenthesized } from "../testing/parenthesized";
 import { extendsArray } from "./extends-array";
 
 describe(extendsArray, () => {
@@ -17,19 +19,19 @@ describe(extendsArray, () => {
 	it("should recognize Array<T> instantiation", () => {
 		expect.assertions(1);
 
-		expect(extendsArray(instantiation(identifier("Array")))).toBe(true);
+		expect(extendsArray(tsInstantiationExpression(identifier("Array")))).toBe(true);
 	});
 
 	it("should recognize a parenthesized Array identifier", () => {
 		expect.assertions(1);
 
-		expect(extendsArray(parenthesized(identifier("Array")))).toBe(true);
+		expect(extendsArray(parenthesizedExpression(identifier("Array")))).toBe(true);
 	});
 
 	it("should recognize Array after a type assertion", () => {
 		expect.assertions(1);
 
-		expect(extendsArray(asExpression(identifier("Array")))).toBe(true);
+		expect(extendsArray(tsAsExpression(identifier("Array")))).toBe(true);
 	});
 
 	it("should reject a different identifier", () => {
@@ -47,6 +49,6 @@ describe(extendsArray, () => {
 	it("should reject a member access such as globalThis.Array", () => {
 		expect.assertions(1);
 
-		expect(extendsArray(member("globalThis", "Array"))).toBe(false);
+		expect(extendsArray(memberExpression(identifier("globalThis"), identifier("Array")))).toBe(false);
 	});
 });

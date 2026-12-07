@@ -1,9 +1,12 @@
-import { identifier } from "@gabroberge/oxlint-testing";
-import type { ESTree } from "@oxlint/plugins";
+import {
+	identifier,
+	parenthesizedExpression,
+	stringLiteral,
+	templateLiteral,
+	tsAsExpression
+} from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { templateTitle } from "../testing/template-title";
-import { title } from "../testing/title";
 import { titleContainsIf } from "./contains-if";
 
 describe(titleContainsIf, () => {
@@ -11,7 +14,7 @@ describe(titleContainsIf, () => {
 		it.each(["if", "If", "IF", "iF"])("should match %s as a token", (word) => {
 			expect.assertions(1);
 
-			expect(titleContainsIf(title(`returns false ${word} the value is invalid`))).toBe(true);
+			expect(titleContainsIf(stringLiteral(`returns false ${word} the value is invalid`))).toBe(true);
 		});
 	});
 
@@ -19,7 +22,7 @@ describe(titleContainsIf, () => {
 		it.each(["diff", "verify", "iff"])("should ignore %s", (word) => {
 			expect.assertions(1);
 
-			expect(titleContainsIf(title(`should ${word} the result`))).toBe(false);
+			expect(titleContainsIf(stringLiteral(`should ${word} the result`))).toBe(false);
 		});
 	});
 
@@ -27,13 +30,15 @@ describe(titleContainsIf, () => {
 		it("should match a static cooked segment", () => {
 			expect.assertions(1);
 
-			expect(titleContainsIf(templateTitle("returns false if the value is invalid"))).toBe(true);
+			const title = "returns false if the value is invalid";
+
+			expect(titleContainsIf(templateLiteral(title, title))).toBe(true);
 		});
 
 		it("should ignore a token that exists only in an interpolation", () => {
 			expect.assertions(1);
 
-			expect(titleContainsIf(templateTitle("accepts ", [identifier("name")]))).toBe(false);
+			expect(titleContainsIf(templateLiteral("accepts ", "accepts ", [identifier("name")]))).toBe(false);
 		});
 	});
 
@@ -41,10 +46,7 @@ describe(titleContainsIf, () => {
 		it("should match a parenthesized literal", () => {
 			expect.assertions(1);
 
-			const parenthesized = {
-				expression: title("returns false if the value is invalid"),
-				type: "ParenthesizedExpression"
-			} as ESTree.ParenthesizedExpression;
+			const parenthesized = parenthesizedExpression(stringLiteral("returns false if the value is invalid"));
 
 			expect(titleContainsIf(parenthesized)).toBe(true);
 		});
@@ -52,10 +54,7 @@ describe(titleContainsIf, () => {
 		it("should match an as-const literal", () => {
 			expect.assertions(1);
 
-			const asConstLiteral = {
-				expression: title("returns false if the value is invalid"),
-				type: "TSAsExpression"
-			} as ESTree.TSAsExpression;
+			const asConstLiteral = tsAsExpression(stringLiteral("returns false if the value is invalid"));
 
 			expect(titleContainsIf(asConstLiteral)).toBe(true);
 		});

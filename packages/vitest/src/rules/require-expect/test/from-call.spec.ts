@@ -1,18 +1,24 @@
-import { identifier } from "@gabroberge/oxlint-testing";
+import {
+	arrowFunctionExpression,
+	callExpression,
+	identifier,
+	memberExpression,
+	stringLiteral
+} from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { arrow } from "../testing/arrow";
-import { call } from "../testing/call";
-import { member } from "../testing/member";
-import { title } from "../testing/title";
 import { executableTestFromCall } from "./from-call";
+
+function itMember(name: string): ReturnType<typeof memberExpression> {
+	return memberExpression(identifier("it"), identifier(name));
+}
 
 describe(executableTestFromCall, () => {
 	it("should return the inline it callback", () => {
 		expect.assertions(1);
 
-		const callback = arrow();
-		const node = call(identifier("it"), [title("creates the transaction"), callback]);
+		const callback = arrowFunctionExpression();
+		const node = callExpression(identifier("it"), [stringLiteral("creates the transaction"), callback]);
 
 		expect(executableTestFromCall(node)).toStrictEqual({ callback, callee: "it", node });
 	});
@@ -20,8 +26,8 @@ describe(executableTestFromCall, () => {
 	it("should return the inline test callback", () => {
 		expect.assertions(1);
 
-		const callback = arrow();
-		const node = call(identifier("test"), [title("creates the transaction"), callback]);
+		const callback = arrowFunctionExpression();
+		const node = callExpression(identifier("test"), [stringLiteral("creates the transaction"), callback]);
 
 		expect(executableTestFromCall(node)).toStrictEqual({ callback, callee: "test", node });
 	});
@@ -29,8 +35,8 @@ describe(executableTestFromCall, () => {
 	it("should accept the call that receives an each callback", () => {
 		expect.assertions(1);
 
-		const callback = arrow();
-		const node = call(call(member(identifier("it"), "each"), []), [title("handles %s"), callback]);
+		const callback = arrowFunctionExpression();
+		const node = callExpression(callExpression(itMember("each")), [stringLiteral("handles %s"), callback]);
 
 		expect(executableTestFromCall(node)).toStrictEqual({ callback, callee: "it", node });
 	});
@@ -38,24 +44,28 @@ describe(executableTestFromCall, () => {
 	it("should ignore it.todo even with a callback", () => {
 		expect.assertions(1);
 
-		expect(executableTestFromCall(call(member(identifier("it"), "todo"), [title("pending"), arrow()]))).toBeNull();
+		const node = callExpression(itMember("todo"), [stringLiteral("pending"), arrowFunctionExpression()]);
+
+		expect(executableTestFromCall(node)).toBeNull();
 	});
 
 	it("should ignore a factory call", () => {
 		expect.assertions(1);
 
-		expect(executableTestFromCall(call(member(identifier("it"), "each"), []))).toBeNull();
+		expect(executableTestFromCall(callExpression(itMember("each")))).toBeNull();
 	});
 
 	it("should ignore a call with no callback", () => {
 		expect.assertions(1);
 
-		expect(executableTestFromCall(call(member(identifier("it"), "skip"), [title("pending")]))).toBeNull();
+		expect(executableTestFromCall(callExpression(itMember("skip"), [stringLiteral("pending")]))).toBeNull();
 	});
 
 	it("should ignore a callback passed by identifier", () => {
 		expect.assertions(1);
 
-		expect(executableTestFromCall(call(identifier("it"), [title("title"), identifier("myTest")]))).toBeNull();
+		const node = callExpression(identifier("it"), [stringLiteral("title"), identifier("myTest")]);
+
+		expect(executableTestFromCall(node)).toBeNull();
 	});
 });

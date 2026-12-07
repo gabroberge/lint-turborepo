@@ -1,9 +1,7 @@
+import { arrowFunctionExpression, blockStatement, identifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { arrow } from "../testing/arrow";
-import { block } from "../testing/block";
 import { factoryCall } from "../testing/factory-call";
-import { identifier } from "../testing/identifier";
 import { testCall } from "../testing/test-call";
 import { testCallWithArgument } from "../testing/test-call-with-argument";
 import { unknownCall } from "../testing/unknown-call";
@@ -14,8 +12,8 @@ describe(comparableBodyFromCall, () => {
 		it("returns the callback body", () => {
 			expect.assertions(1);
 
-			const body = block();
-			const node = testCall("it", arrow(body));
+			const body = blockStatement();
+			const node = testCall("it", arrowFunctionExpression(body));
 
 			expect(comparableBodyFromCall(node)).toBe(body);
 		});
@@ -25,9 +23,9 @@ describe(comparableBodyFromCall, () => {
 		it("returns the callback body", () => {
 			expect.assertions(1);
 
-			const body = block();
+			const body = blockStatement();
 
-			expect(comparableBodyFromCall(testCall("test", arrow(body)))).toBe(body);
+			expect(comparableBodyFromCall(testCall("test", arrowFunctionExpression(body)))).toBe(body);
 		});
 	});
 
@@ -37,7 +35,7 @@ describe(comparableBodyFromCall, () => {
 
 			const body = identifier("value");
 
-			expect(comparableBodyFromCall(testCall("it", arrow(body)))).toBe(body);
+			expect(comparableBodyFromCall(testCall("it", arrowFunctionExpression(body)))).toBe(body);
 		});
 	});
 
@@ -45,9 +43,9 @@ describe(comparableBodyFromCall, () => {
 		it("returns the callback body", () => {
 			expect.assertions(1);
 
-			const body = block();
+			const body = blockStatement();
 
-			expect(comparableBodyFromCall(testCall("it", arrow(body), "skip"))).toBe(body);
+			expect(comparableBodyFromCall(testCall("it", arrowFunctionExpression(body), "skip"))).toBe(body);
 		});
 	});
 

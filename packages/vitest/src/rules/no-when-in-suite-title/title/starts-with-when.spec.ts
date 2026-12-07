@@ -1,8 +1,6 @@
-import { identifier } from "@gabroberge/oxlint-testing";
+import { identifier, stringLiteral, templateLiteral } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { stringLiteral } from "../testing/string-literal";
-import { template } from "../testing/template";
 import { startsWithWhen } from "./starts-with-when";
 
 describe(startsWithWhen, () => {
@@ -69,7 +67,9 @@ describe(startsWithWhen, () => {
 			it("returns true", () => {
 				expect.assertions(1);
 
-				expect(startsWithWhen(template("when the account is missing"))).toBe(true);
+				expect(
+					startsWithWhen(templateLiteral("when the account is missing", "when the account is missing"))
+				).toBe(true);
 			});
 		});
 
@@ -77,7 +77,7 @@ describe(startsWithWhen, () => {
 			it("returns true", () => {
 				expect.assertions(1);
 
-				expect(startsWithWhen(template("when ", [identifier("reason")]))).toBe(true);
+				expect(startsWithWhen(templateLiteral("when ", "when ", [identifier("reason")]))).toBe(true);
 			});
 		});
 
@@ -85,7 +85,7 @@ describe(startsWithWhen, () => {
 			it("returns false", () => {
 				expect.assertions(1);
 
-				expect(startsWithWhen(template("", [identifier("name")]))).toBe(false);
+				expect(startsWithWhen(templateLiteral("", "", [identifier("name")]))).toBe(false);
 			});
 		});
 
@@ -93,7 +93,7 @@ describe(startsWithWhen, () => {
 			it("returns false", () => {
 				expect.assertions(1);
 
-				expect(startsWithWhen(template(null))).toBe(false);
+				expect(startsWithWhen(templateLiteral(null, ""))).toBe(false);
 			});
 		});
 	});

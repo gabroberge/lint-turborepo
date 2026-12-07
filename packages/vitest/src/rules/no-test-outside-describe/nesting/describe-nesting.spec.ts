@@ -1,8 +1,8 @@
+import { arrowFunctionExpression } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { callback } from "../testing/callback";
-import { describeCall } from "../testing/describe-call";
-import { itCall } from "../testing/it-call";
+import { describeCall } from "../../../testing/describe-call";
+import { itCall } from "../../../testing/it-call";
 import { createDescribeNesting } from "./describe-nesting";
 
 describe(createDescribeNesting, () => {
@@ -22,7 +22,7 @@ describe(createDescribeNesting, () => {
 				expect.assertions(1);
 
 				const nesting = createDescribeNesting();
-				const suite = callback();
+				const suite = arrowFunctionExpression();
 				nesting.note(describeCall(suite));
 				nesting.enter(suite);
 
@@ -35,8 +35,8 @@ describe(createDescribeNesting, () => {
 				expect.assertions(1);
 
 				const nesting = createDescribeNesting();
-				const suite = callback();
-				const nested = callback();
+				const suite = arrowFunctionExpression();
+				const nested = arrowFunctionExpression();
 				nesting.note(describeCall(suite));
 				nesting.enter(suite);
 				nesting.note(describeCall(nested));
@@ -51,9 +51,9 @@ describe(createDescribeNesting, () => {
 				expect.assertions(1);
 
 				const nesting = createDescribeNesting();
-				const suite = callback();
-				const subject = callback();
-				const scenario = callback();
+				const suite = arrowFunctionExpression();
+				const subject = arrowFunctionExpression();
+				const scenario = arrowFunctionExpression();
 				nesting.note(describeCall(suite));
 				nesting.enter(suite);
 				nesting.note(describeCall(subject));
@@ -70,7 +70,7 @@ describe(createDescribeNesting, () => {
 				expect.assertions(1);
 
 				const nesting = createDescribeNesting();
-				const helper = callback();
+				const helper = arrowFunctionExpression();
 				nesting.enter(helper);
 
 				expect(nesting.isBelowSuite()).toBe(false);
@@ -82,9 +82,9 @@ describe(createDescribeNesting, () => {
 				expect.assertions(1);
 
 				const nesting = createDescribeNesting();
-				const suite = callback();
-				const nested = callback();
-				const helper = callback();
+				const suite = arrowFunctionExpression();
+				const nested = arrowFunctionExpression();
+				const helper = arrowFunctionExpression();
 				nesting.note(describeCall(suite));
 				nesting.enter(suite);
 				nesting.note(describeCall(nested));
@@ -100,8 +100,8 @@ describe(createDescribeNesting, () => {
 				expect.assertions(1);
 
 				const nesting = createDescribeNesting();
-				const suite = callback();
-				const nested = callback();
+				const suite = arrowFunctionExpression();
+				const nested = arrowFunctionExpression();
 				nesting.note(describeCall(suite));
 				nesting.enter(suite);
 				nesting.note(describeCall(nested));
@@ -119,7 +119,7 @@ describe(createDescribeNesting, () => {
 				expect.assertions(1);
 
 				const nesting = createDescribeNesting();
-				const body = callback();
+				const body = arrowFunctionExpression();
 				nesting.note(itCall(body));
 				nesting.enter(body);
 

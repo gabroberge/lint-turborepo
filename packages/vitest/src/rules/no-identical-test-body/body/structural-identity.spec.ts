@@ -1,6 +1,6 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { identifier } from "../testing/identifier";
 import { authoredTree } from "./authored-tree";
 import { structuralIdentity } from "./structural-identity";
 

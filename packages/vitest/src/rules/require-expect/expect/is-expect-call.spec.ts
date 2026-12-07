@@ -1,44 +1,46 @@
-import { identifier } from "@gabroberge/oxlint-testing";
+import { callExpression, identifier, memberExpression, parenthesizedExpression } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { call } from "../testing/call";
-import { member } from "../testing/member";
 import { isExpectCall } from "./is-expect-call";
 
 describe(isExpectCall, () => {
 	it("should recognize expect()", () => {
 		expect.assertions(1);
 
-		expect(isExpectCall(call(identifier("expect")))).toBe(true);
+		expect(isExpectCall(callExpression(identifier("expect")))).toBe(true);
 	});
 
 	it("should recognize expect(x).toBe()", () => {
 		expect.assertions(1);
 
-		expect(isExpectCall(call(member(call(identifier("expect")), "toBe")))).toBe(true);
+		const matcher = memberExpression(callExpression(identifier("expect")), identifier("toBe"));
+
+		expect(isExpectCall(callExpression(matcher))).toBe(true);
 	});
 
 	it("should recognize expect.assertions()", () => {
 		expect.assertions(1);
 
-		expect(isExpectCall(call(member(identifier("expect"), "assertions")))).toBe(true);
+		expect(isExpectCall(callExpression(memberExpression(identifier("expect"), identifier("assertions"))))).toBe(
+			true
+		);
 	});
 
 	it("should unwrap a parenthesized callee", () => {
 		expect.assertions(1);
 
-		expect(isExpectCall(call({ expression: identifier("expect"), type: "ParenthesizedExpression" }))).toBe(true);
+		expect(isExpectCall(callExpression(parenthesizedExpression(identifier("expect"))))).toBe(true);
 	});
 
 	it("should reject notExpect()", () => {
 		expect.assertions(1);
 
-		expect(isExpectCall(call(identifier("notExpect")))).toBe(false);
+		expect(isExpectCall(callExpression(identifier("notExpect")))).toBe(false);
 	});
 
 	it("should reject foo.expect()", () => {
 		expect.assertions(1);
 
-		expect(isExpectCall(call(member(identifier("foo"), "expect")))).toBe(false);
+		expect(isExpectCall(callExpression(memberExpression(identifier("foo"), identifier("expect"))))).toBe(false);
 	});
 });

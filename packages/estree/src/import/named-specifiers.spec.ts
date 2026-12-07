@@ -13,7 +13,7 @@ describe(namedSpecifiers, () => {
 		expect.assertions(1);
 
 		const a = importSpecifier("A");
-		const b = importSpecifier("B", "type");
+		const b = importSpecifier("B", { importKind: "type" });
 
 		expect(namedSpecifiers(importDeclaration([importDefaultSpecifier(), a, b]))).toStrictEqual([a, b]);
 	});

@@ -1,8 +1,6 @@
-import { identifier } from "@gabroberge/oxlint-testing";
-import type { ESTree } from "@oxlint/plugins";
+import { identifier, parenthesizedExpression, spreadElement, stringLiteral } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { stringLiteral } from "../testing/string-literal";
 import { leadingWhenTitle } from "./leading-when-title";
 
 describe(leadingWhenTitle, () => {
@@ -21,10 +19,7 @@ describe(leadingWhenTitle, () => {
 			it("returns the parenthesized argument", () => {
 				expect.assertions(1);
 
-				const title = {
-					expression: stringLiteral("when the account is missing"),
-					type: "ParenthesizedExpression"
-				} as ESTree.ParenthesizedExpression;
+				const title = parenthesizedExpression(stringLiteral("when the account is missing"));
 
 				expect(leadingWhenTitle(title)).toBe(title);
 			});
@@ -41,12 +36,7 @@ describe(leadingWhenTitle, () => {
 		it("returns null for a spread argument", () => {
 			expect.assertions(1);
 
-			const title = {
-				argument: identifier("titles"),
-				type: "SpreadElement"
-			} as ESTree.SpreadElement;
-
-			expect(leadingWhenTitle(title)).toBeNull();
+			expect(leadingWhenTitle(spreadElement(identifier("titles")))).toBeNull();
 		});
 
 		it("returns null for an identifier", () => {

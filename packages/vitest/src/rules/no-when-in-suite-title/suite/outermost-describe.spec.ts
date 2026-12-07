@@ -1,7 +1,7 @@
+import { arrowFunctionExpression } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { arrowFunction } from "../testing/arrow-function";
-import { describeCall } from "../testing/describe-call";
+import { describeCall } from "../../../testing/describe-call";
 import { createOutermostDescribe } from "./outermost-describe";
 
 describe(createOutermostDescribe, () => {
@@ -21,7 +21,7 @@ describe(createOutermostDescribe, () => {
 				expect.assertions(1);
 
 				const outermost = createOutermostDescribe();
-				const body = arrowFunction();
+				const body = arrowFunctionExpression();
 				outermost.note(describeCall(body));
 				outermost.enterFunction(body);
 
@@ -34,7 +34,7 @@ describe(createOutermostDescribe, () => {
 				expect.assertions(1);
 
 				const outermost = createOutermostDescribe();
-				const body = arrowFunction();
+				const body = arrowFunctionExpression();
 				outermost.note(describeCall(body));
 				outermost.enterFunction(body);
 				outermost.exitFunction(body);
@@ -48,7 +48,7 @@ describe(createOutermostDescribe, () => {
 				expect.assertions(1);
 
 				const outermost = createOutermostDescribe();
-				outermost.enterFunction(arrowFunction());
+				outermost.enterFunction(arrowFunctionExpression());
 
 				expect(outermost.isOutermost()).toBe(true);
 			});
@@ -59,8 +59,8 @@ describe(createOutermostDescribe, () => {
 				expect.assertions(1);
 
 				const outermost = createOutermostDescribe();
-				const outerBody = arrowFunction();
-				const innerBody = arrowFunction();
+				const outerBody = arrowFunctionExpression();
+				const innerBody = arrowFunctionExpression();
 				outermost.note(describeCall(outerBody));
 				outermost.enterFunction(outerBody);
 				outermost.note(describeCall(innerBody));
