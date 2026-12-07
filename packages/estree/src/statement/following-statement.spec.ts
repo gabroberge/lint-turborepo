@@ -1,4 +1,4 @@
-import { emptyStatement } from "@gabroberge/oxlint-testing";
+import { blockStatement, emptyStatement } from "@gabroberge/oxlint-testing";
 import type { ESTree } from "@oxlint/plugins";
 import { describe, expect, it } from "vitest";
 
@@ -16,7 +16,7 @@ describe(followingStatement, () => {
 
 		const first = emptyStatement();
 		const second = emptyStatement();
-		withParent([first, second], { body: [first, second], type: "BlockStatement" } as unknown as ESTree.Node);
+		withParent([first, second], blockStatement([first, second]));
 
 		expect(followingStatement(first)).toBe(second);
 	});

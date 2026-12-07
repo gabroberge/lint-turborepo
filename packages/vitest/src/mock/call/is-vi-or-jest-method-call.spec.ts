@@ -1,5 +1,4 @@
-import { callExpression, identifier, memberExpression } from "@gabroberge/oxlint-testing";
-import type { ESTree } from "@oxlint/plugins";
+import { awaitExpression, callExpression, identifier, memberExpression } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { isViOrJestMethodCall } from "./is-vi-or-jest-method-call";
@@ -24,13 +23,9 @@ describe(isViOrJestMethodCall, () => {
 	it("should accept an awaited callee", () => {
 		expect.assertions(1);
 
-		const call = callExpression(memberExpression(identifier("vi"), identifier("fn")));
-		const awaitedCall = {
-			...call,
-			callee: { argument: call.callee, type: "AwaitExpression" }
-		} as unknown as ESTree.CallExpression;
+		const awaitedCallee = awaitExpression(memberExpression(identifier("vi"), identifier("fn")));
 
-		expect(isViOrJestMethodCall(awaitedCall, "fn")).toBe(true);
+		expect(isViOrJestMethodCall(callExpression(awaitedCallee), "fn")).toBe(true);
 	});
 
 	it("should reject another method", () => {
