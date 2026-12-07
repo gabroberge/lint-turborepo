@@ -1,6 +1,6 @@
 import type { ESTree } from "@oxlint/plugins";
 
-/** A plain `key: value` property; `overrides` turns it into a computed, method, or accessor property. */
+/** A bare plain `key: value` `Property` node; `overrides` makes it computed, a method, or an accessor. */
 export function property(
 	key: ESTree.PropertyKey,
 	value: ESTree.Expression,

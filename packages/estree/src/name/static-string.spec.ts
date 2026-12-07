@@ -1,9 +1,8 @@
+import { numericLiteral, stringLiteral } from "@gabroberge/oxlint-testing";
 import type { ESTree } from "@oxlint/plugins";
 import { describe, expect, it } from "vitest";
 
-import { numericLiteral } from "../testing/numeric-literal";
 import { parenthesized } from "../testing/parenthesized";
-import { stringLiteral } from "../testing/string-literal";
 import { template } from "../testing/template";
 import { staticString } from "./static-string";
 

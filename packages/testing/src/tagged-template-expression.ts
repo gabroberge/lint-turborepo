@@ -1,7 +1,7 @@
 import type { ESTree } from "@oxlint/plugins";
 
-/** `` tag`…` `` with an empty template. */
-export function taggedTemplate(tag: ESTree.Expression): ESTree.TaggedTemplateExpression {
+/** A bare `TaggedTemplateExpression` node, `` tag`` `` with an empty template. */
+export function taggedTemplateExpression(tag: ESTree.Expression): ESTree.TaggedTemplateExpression {
 	return {
 		quasi: { expressions: [], quasis: [], type: "TemplateLiteral" },
 		tag,
