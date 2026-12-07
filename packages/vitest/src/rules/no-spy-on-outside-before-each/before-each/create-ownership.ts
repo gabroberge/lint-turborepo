@@ -1,8 +1,7 @@
-import type { FunctionNode } from "@gabroberge/oxlint-estree";
+import { type FunctionNode, lastFunctionArgument } from "@gabroberge/oxlint-estree";
 import type { ESTree, VisitorWithHooks } from "@oxlint/plugins";
 
 import { isBeforeEachCall } from "../../../test-call";
-import { writtenCallbackFromCall } from "./written-callback-from-call";
 
 export interface BeforeEachOwnership {
 	enterFunction: (node: FunctionNode) => void;
@@ -54,7 +53,7 @@ export function createBeforeEachOwnership(): BeforeEachOwnership {
 				return;
 			}
 
-			const callback = writtenCallbackFromCall(node);
+			const callback = lastFunctionArgument(node);
 			if (callback !== null) {
 				callbacks.add(callback);
 			}

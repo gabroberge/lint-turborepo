@@ -1,13 +1,11 @@
 export { describeCallbackFromCall } from "./describe/describe-callback-from-call";
 export { isDescribeFactoryCall } from "./describe/describe-factory-call";
 export { describeFunctionName } from "./describe/describe-function-name";
-export { lastFunctionArgument } from "./describe/last-function-argument";
 export { expectCallOfMatcher } from "./expect/expect-call-of-matcher";
 export { isBeforeEachCall } from "./hook/is-before-each-call";
 export { isTableCall } from "./table/is-table-call";
 export { staticTableRows } from "./table/static-table-rows";
 export { isTodoTestCall } from "./test/is-todo-test-call";
 export { testCallCallback } from "./test/test-call-callback";
-export { testCallbackFromCall } from "./test/test-callback-from-call";
 export { isTestFactoryCall } from "./test/test-factory-call";
 export { testFunctionName } from "./test/test-function-name";

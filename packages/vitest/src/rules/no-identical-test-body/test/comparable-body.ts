@@ -1,6 +1,7 @@
+import { lastFunctionArgument } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
-import { isTestFactoryCall, testCallbackFromCall, testFunctionName } from "../../../test-call";
+import { isTestFactoryCall, testFunctionName } from "../../../test-call";
 
 /**
  * The written callback body of a recognized `it` / `test`, or `null` when the
@@ -18,7 +19,7 @@ export function comparableBodyFromCall(node: ESTree.CallExpression): ESTree.Node
 		return null;
 	}
 
-	const callback = testCallbackFromCall(node);
+	const callback = lastFunctionArgument(node);
 	if (callback?.body == null) {
 		return null;
 	}

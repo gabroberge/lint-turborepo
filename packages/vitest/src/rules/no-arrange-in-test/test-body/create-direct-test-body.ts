@@ -1,7 +1,7 @@
-import type { FunctionNode } from "@gabroberge/oxlint-estree";
+import { type FunctionNode, lastFunctionArgument } from "@gabroberge/oxlint-estree";
 import type { ESTree, VisitorWithHooks } from "@oxlint/plugins";
 
-import { testCallbackFromCall, testFunctionName } from "../../../test-call";
+import { testFunctionName } from "../../../test-call";
 
 export interface DirectTestBody {
 	enterFunction(node: FunctionNode): void;
@@ -50,7 +50,7 @@ export function createDirectTestBody(): DirectTestBody {
 				return;
 			}
 
-			const callback = testCallbackFromCall(node);
+			const callback = lastFunctionArgument(node);
 			if (callback !== null) {
 				testCallbacks.add(callback);
 			}

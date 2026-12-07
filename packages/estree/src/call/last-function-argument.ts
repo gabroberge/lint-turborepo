@@ -1,11 +1,14 @@
-import { type FunctionNode, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
+import type { FunctionNode } from "../function/function-node";
+import { unwrapExpression } from "../unwrap/unwrap-expression";
+
 /**
- * The function written on the call. A setup passed by identifier is not that
- * function.
+ * The last function written inline as an argument of the call, through
+ * transparent wrappers, such as the body of `describe(title, () => {})`. A
+ * function passed by reference, spread, or awaited is not written there.
  */
-export function writtenCallbackFromCall(node: ESTree.CallExpression): FunctionNode | null {
+export function lastFunctionArgument(node: ESTree.CallExpression): FunctionNode | null {
 	for (let index = node.arguments.length - 1; index >= 0; index--) {
 		const argument = node.arguments[index];
 		if (argument === undefined || argument.type === "SpreadElement") {

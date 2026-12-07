@@ -1,7 +1,7 @@
-import type { FunctionNode } from "@gabroberge/oxlint-estree";
+import { type FunctionNode, lastFunctionArgument } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
-import { isTestFactoryCall, isTodoTestCall, testCallbackFromCall, testFunctionName } from "../../../test-call";
+import { isTestFactoryCall, isTodoTestCall, testFunctionName } from "../../../test-call";
 
 export interface ExecutableTest {
 	callback: FunctionNode;
@@ -27,7 +27,7 @@ export function executableTestFromCall(node: ESTree.CallExpression): ExecutableT
 		return null;
 	}
 
-	const callback = testCallbackFromCall(node);
+	const callback = lastFunctionArgument(node);
 	if (callback === null) {
 		return null;
 	}
