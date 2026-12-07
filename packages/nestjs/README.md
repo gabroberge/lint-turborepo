@@ -53,7 +53,7 @@ Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method
 }
 ```
 
-`no-manual-field-instantiation` checks controllers, injectables, exception filters, gateways, resolvers, CQRS handlers and queue processors, recognized by a decorator imported from its NestJS package. Static fields, methods and constructors are not checked. `allowedClasses` lists class names that may still be instantiated, such as `Logger`. A name also matches a single-level namespace member, so `Logger` allows `new nest.Logger()`.
+`no-manual-field-instantiation` checks controllers, injectables, exception filters, gateways, resolvers, CQRS handlers and queue processors, recognized by a decorator that resolves to an import from its NestJS package. A local declaration that shadows the import does not count. Static fields, methods and constructors are not checked. `allowedClasses` lists class names that may still be instantiated, such as `Logger`. A name also matches a single-level namespace member, so `Logger` allows `new nest.Logger()`.
 
 ```js
 {

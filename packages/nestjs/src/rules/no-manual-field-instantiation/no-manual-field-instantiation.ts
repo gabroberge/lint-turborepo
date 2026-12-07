@@ -3,12 +3,13 @@
  * `private readonly repository = new CustomerRepository()` should be
  * injected through the constructor instead.
  *
- * A class is managed when one of its decorators is imported from the module
- * that exports it: `Controller`, `Injectable` and `Catch` from
- * `@nestjs/common`, `WebSocketGateway` from `@nestjs/websockets`, `Resolver`
- * from `@nestjs/graphql`, `CommandHandler`, `QueryHandler` and
- * `EventsHandler` from `@nestjs/cqrs`, and `Processor` from `@nestjs/bullmq`
- * or `@nestjs/bull`. Named, aliased and namespace imports are recognized.
+ * A class is managed when one of its decorators resolves, through lexical
+ * scope, to an import from the module that exports it: `Controller`,
+ * `Injectable` and `Catch` from `@nestjs/common`, `WebSocketGateway` from
+ * `@nestjs/websockets`, `Resolver` from `@nestjs/graphql`, `CommandHandler`,
+ * `QueryHandler` and `EventsHandler` from `@nestjs/cqrs`, and `Processor` from
+ * `@nestjs/bullmq` or `@nestjs/bull`. Named, aliased and namespace imports
+ * are recognized wherever the import is written in the file.
  *
  * Only the initializer of an instance field or accessor is checked. A `new`
  * wrapped in `as`, `!`, `satisfies`, a type assertion or parentheses counts,
@@ -22,14 +23,14 @@
  * reported.
  *
  * Deliberate limitations:
- * - A same-named decorator from another module or a local definition does
+ * - A same-named decorator from another module, a local definition, or a
+ *   declaration that shadows the import or namespace around the class does
  *   not make a class managed. Neither does a class registered as a provider
  *   without a decorator.
  * - Static fields, method and constructor bodies, parameter defaults and
  *   static blocks are not checked.
  * - A `new` nested inside the initializer is ignored: an arrow function body,
  *   a call argument, a conditional, an array or an object.
- * - Imports declared after the class are not seen.
  */
 
 import type { PluginRule } from "@gabroberge/oxlint-plugin";

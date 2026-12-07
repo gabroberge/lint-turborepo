@@ -1,8 +1,7 @@
-import type { ESTree } from "@oxlint/plugins";
+import type { ESTree, SourceCode } from "@oxlint/plugins";
 
-import type { Binding } from "../binding/binding";
 import { isManagedDecorator } from "./is-managed-decorator";
 
-export function isManagedClass(node: ESTree.Class, bindings: ReadonlyMap<string, Binding>): boolean {
-	return node.decorators.some((decorator) => isManagedDecorator(decorator, bindings));
+export function isManagedClass(node: ESTree.Class, sourceCode: SourceCode): boolean {
+	return node.decorators.some((decorator) => isManagedDecorator(decorator, sourceCode));
 }

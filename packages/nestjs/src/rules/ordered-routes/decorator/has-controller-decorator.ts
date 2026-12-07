@@ -1,7 +1,6 @@
-import { unwrapExpression } from "@gabroberge/oxlint-estree";
+import { decoratorTarget, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
-import { decoratorTarget } from "../../../decorator";
 import type { Binding } from "../binding/binding-from-exported-name";
 import { resolveDecorator } from "./resolve-decorator";
 

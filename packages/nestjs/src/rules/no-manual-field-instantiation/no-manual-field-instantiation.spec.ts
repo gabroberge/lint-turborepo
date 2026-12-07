@@ -146,11 +146,108 @@ describe("no-manual-field-instantiation", () => {
 		});
 	});
 
+	describe("when the import is written after the class", () => {
+		it.each([
+			['import { Injectable } from "@nestjs/common";', "@Injectable()"],
+			['import * as nest from "@nestjs/common";', "@nest.Injectable()"]
+		])("reports `%s`", (declaration, decorator) => {
+			expect.assertions(1);
+
+			const code = lines(
+				decorator,
+				"export class CustomerService {",
+				"\tprivate readonly repository = new CustomerRepository();",
+				"}",
+				"",
+				declaration
+			);
+
+			expect(lint(code).messages).toMatchObject([manualInstantiation]);
+		});
+	});
+
+	describe("when the class is nested in a function", () => {
+		it.each([
+			['import { Injectable } from "@nestjs/common";', "@Injectable()"],
+			['import * as nest from "@nestjs/common";', "@nest.Injectable()"]
+		])("reports it when nothing shadows `%s`", (declaration, decorator) => {
+			expect.assertions(1);
+
+			const code = lines(
+				declaration,
+				"",
+				"export function build(): unknown {",
+				`\t${decorator}`,
+				"\tclass CustomerService {",
+				"\t\tprivate readonly repository = new CustomerRepository();",
+				"\t}",
+				"",
+				"\treturn CustomerService;",
+				"}"
+			);
+
+			expect(lint(code).messages).toMatchObject([manualInstantiation]);
+		});
+
+		it.each([
+			[
+				"a constant shadowing a named import",
+				'import { Injectable } from "@nestjs/common";',
+				"(): unknown",
+				"\tconst Injectable = (): ClassDecorator => () => undefined;",
+				"@Injectable()"
+			],
+			[
+				"a parameter shadowing a named import",
+				'import { Injectable } from "@nestjs/common";',
+				"(Injectable: () => ClassDecorator): unknown",
+				"",
+				"@Injectable()"
+			],
+			[
+				"a constant shadowing a namespace import",
+				'import * as nest from "@nestjs/common";',
+				"(): unknown",
+				"\tconst nest = { Injectable: (): ClassDecorator => () => undefined };",
+				"@nest.Injectable()"
+			],
+			[
+				"a parameter shadowing a namespace import",
+				'import * as nest from "@nestjs/common";',
+				"(nest: Decorators): unknown",
+				"",
+				"@nest.Injectable()"
+			]
+		])("does not report %s", (_, declaration, signature, shadow, decorator) => {
+			expect.assertions(2);
+
+			const code = lines(
+				declaration,
+				"",
+				`export function build${signature} {`,
+				shadow,
+				`\t${decorator}`,
+				"\tclass CustomerService {",
+				"\t\tprivate readonly repository = new CustomerRepository();",
+				"\t}",
+				"",
+				"\treturn CustomerService;",
+				"}"
+			);
+
+			const result = lint(code);
+
+			expect(result.messages).toStrictEqual([]);
+			expect(result.output).toBe(code);
+		});
+	});
+
 	describe("when the decorator does not come from its NestJS module", () => {
 		it.each([
 			["another package", 'import { Injectable } from "@angular/core";', "@Injectable()"],
 			["another NestJS module", 'import { Processor } from "@nestjs/common";', '@Processor("customers")'],
 			["a type-only import", 'import type { Injectable } from "@nestjs/common";', "@Injectable()"],
+			["a type-only specifier", 'import { type Injectable } from "@nestjs/common";', "@Injectable()"],
 			["a local definition", "function Injectable(): ClassDecorator { return () => {}; }", "@Injectable()"],
 			["a namespace without that export", 'import * as nest from "@nestjs/common";', "@nest.Module({})"],
 			["a namespace of another package", 'import * as nest from "@angular/core";', "@nest.Injectable()"]

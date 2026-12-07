@@ -1,19 +1,18 @@
-import { unwrapExpression } from "@gabroberge/oxlint-estree";
-import type { ESTree } from "@oxlint/plugins";
+import { decoratorTarget, unwrapExpression } from "@gabroberge/oxlint-estree";
+import type { ESTree, SourceCode } from "@oxlint/plugins";
 
-import { decoratorTarget } from "../../../decorator";
-import type { Binding } from "../binding/binding";
+import { isNamedDecorator } from "./is-named-decorator";
 import { isNamespaceDecorator } from "./is-namespace-decorator";
 
-export function isManagedDecorator(decorator: ESTree.Decorator, bindings: ReadonlyMap<string, Binding>): boolean {
+export function isManagedDecorator(decorator: ESTree.Decorator, sourceCode: SourceCode): boolean {
 	const target = unwrapExpression(decoratorTarget(unwrapExpression(decorator.expression)));
 
 	if (target.type === "Identifier") {
-		return bindings.get(target.name)?.type === "decorator";
+		return isNamedDecorator(sourceCode, target);
 	}
 
 	if (target.type === "MemberExpression") {
-		return isNamespaceDecorator(target, bindings);
+		return isNamespaceDecorator(sourceCode, target);
 	}
 
 	return false;
