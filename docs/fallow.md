@@ -51,23 +51,29 @@ A cycle is unsafe in ESM when a module reads an imported binding while it is eva
 
 `circular-dependencies` stays at `error`, and each accepted cycle is listed with its exact files in `circularDependencies.allow` of `config/fallow/circular-dependencies.jsonc`. Its paths are relative to the project root, like every path in `allow`, not to that file. Any other cycle fails `fallow dead-code`, including one that shares files with an accepted cycle. When a recursive group gains or loses a file, update its entries, and only after checking that the new modules still evaluate nothing from the cycle. An entry that no longer matches a cycle only prints a note, without failing, so remove stale entries by hand.
 
-## Finding test-helper duplication
+## Deeper duplication audits
 
-Small AST builders (`call`, `member`, `describeCall`, …) are about 20 to 45 tokens. The default thresholds never see them. Near-miss detection at a lower threshold does:
+The default thresholds only see larger clones. Two runs look further, for occasional review rather than as a gate:
 
 ```bash
 bun run fallow:dupes -- --near --min-tokens 30 --min-lines 3
+bun run fallow:dupes -- --mode semantic
 ```
 
-A helper group in rule-local `testing/` folders usually means a builder belongs in `@gabroberge/oxlint-testing` or `packages/vitest/src/testing/`. This setting also reports many more production groups, so use it for occasional review, not as a gate.
+- The near-miss run reaches short production helpers and the small AST builders (`call`, `member`, `describeCall`, …), which are about 20 to 45 tokens. A helper group in rule-local `testing/` folders usually means a builder belongs in `@gabroberge/oxlint-testing` or `packages/vitest/src/testing/`.
+- `semantic` mode ignores identifiers and literals, so it matches code with the same shape under different names.
+
+Both runs report the expected similarity below alongside real findings, so read each group before acting on it. Lower thresholds, such as `--min-tokens 20`, mostly add three- to five-line idioms: type guards, builders and package configs.
 
 ## Expected similarity
 
 These findings are not debt:
 
-- The per-rule `testing/lint.ts` wrappers bind `lintAndFix` to one rule. They show up in `semantic` and low-threshold runs.
+- The per-rule `testing/lint.ts` wrappers bind `lintAndFix` to one rule.
 - `packages/vitest/src/testing/describe-call.ts` and `it-call.ts` differ only in the callee name.
-- In `semantic` mode, rule definition objects (`create`, `meta`, `defaultSeverity`) and visitor maps match across rules.
+- Rule definition objects (`create`, `meta`, `defaultSeverity`) and visitor maps match across rules, in `semantic` mode and in near-miss runs.
+- Rule visitors that recognize a call, filter it and report it share their shape.
+- Each package's `tsdown.config.ts` and `vitest.config.ts` match below the default thresholds.
 - In `fallow health`, rule specs' outer `describe()` blocks dominate the large-function findings.
 
 ## CI recommendation
@@ -78,4 +84,4 @@ These should stay advisory:
 
 - `fallow dupes`. Clone groups need judgment. Run it on changed code (`fallow audit --base dev`) or on demand.
 - `fallow health`. The thresholds are not calibrated for this repo, and spec `describe()` blocks dominate the size findings.
-- The low-threshold helper search, `semantic` mode, and the opt-in rules (`test-only-exports`, `private-type-leaks`).
+- The deeper duplication audits and the opt-in rules (`test-only-exports`, `private-type-leaks`).
