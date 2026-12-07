@@ -32,6 +32,7 @@ export type { Ranged } from "./range/ranged";
 export { startOf } from "./range/start-of";
 export { isGlobalUndefined } from "./scope/is-global-undefined";
 export { isReadWithin } from "./scope/is-read-within";
+export { isWrittenFromNestedFunction } from "./scope/is-written-from-nested-function";
 export { variableInScope } from "./scope/variable-in-scope";
 export { areIdenticalSafeExpressions } from "./shape/are-identical-safe-expressions";
 export { isCopyableReference } from "./shape/is-copyable-reference";

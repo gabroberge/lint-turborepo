@@ -81,14 +81,15 @@ traverse(program, (child) => {
 
 ### Statements and scope
 
-| Export               | Role                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------ |
-| `statementList`      | The statements a node holds directly: a program, block, static block, module or case |
-| `followingStatement` | The statement right after another in its statement list, if any                      |
-| `soleStatement`      | The only statement of a branch, with or without braces, or `null`                    |
-| `isReadWithin`       | Whether a scope variable is read anywhere inside a node                              |
-| `variableInScope`    | The variable a name refers to from a scope                                           |
-| `isGlobalUndefined`  | Whether a scope sees the global `undefined`                                          |
+| Export                        | Role                                                                                 |
+| ----------------------------- | ------------------------------------------------------------------------------------ |
+| `statementList`               | The statements a node holds directly: a program, block, static block, module or case |
+| `followingStatement`          | The statement right after another in its statement list, if any                      |
+| `soleStatement`               | The only statement of a branch, with or without braces, or `null`                    |
+| `isReadWithin`                | Whether a scope variable is read anywhere inside a node                              |
+| `isWrittenFromNestedFunction` | Whether a function other than the declaring one assigns a variable                   |
+| `variableInScope`             | The variable a name refers to from a scope                                           |
+| `isGlobalUndefined`           | Whether a scope sees the global `undefined`                                          |
 
 ### Walk
 
