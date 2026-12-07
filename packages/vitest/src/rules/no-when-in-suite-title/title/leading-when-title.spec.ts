@@ -1,7 +1,7 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import type { ESTree } from "@oxlint/plugins";
 import { describe, expect, it } from "vitest";
 
-import { identifier } from "../testing/identifier";
 import { stringLiteral } from "../testing/string-literal";
 import { leadingWhenTitle } from "./leading-when-title";
 

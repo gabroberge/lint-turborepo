@@ -1,7 +1,7 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { arraySpread } from "../testing/array-spread";
-import { identifier } from "../testing/identifier";
 import { member } from "../testing/member";
 import { numeric } from "../testing/numeric";
 import { objectSpread } from "../testing/object-spread";

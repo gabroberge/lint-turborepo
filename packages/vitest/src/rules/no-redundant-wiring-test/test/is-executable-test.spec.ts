@@ -1,8 +1,8 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { arrow } from "../testing/arrow";
 import { call } from "../testing/call";
-import { identifier } from "../testing/identifier";
 import { member } from "../testing/member";
 import { title } from "../testing/title";
 import { isExecutableTest } from "./is-executable-test";

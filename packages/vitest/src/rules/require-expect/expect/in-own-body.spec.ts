@@ -1,10 +1,10 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { arrow } from "../testing/arrow";
 import { block } from "../testing/block";
 import { expectCall } from "../testing/expect-call";
 import { expressionStatement } from "../testing/expression-statement";
-import { identifier } from "../testing/identifier";
 import { expectInOwnBody } from "./in-own-body";
 
 describe(expectInOwnBody, () => {

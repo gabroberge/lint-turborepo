@@ -40,5 +40,8 @@
 	},
 	"dependencies": {
 		"@oxlint/plugins": "^1.86.0"
+	},
+	"devDependencies": {
+		"@gabroberge/oxlint-testing": "workspace:*"
 	}
 }

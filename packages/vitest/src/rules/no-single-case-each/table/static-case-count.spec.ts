@@ -1,9 +1,9 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { array } from "../testing/array";
 import { asConst } from "../testing/as-const";
 import { call } from "../testing/call";
-import { identifier } from "../testing/identifier";
 import { numeric } from "../testing/numeric";
 import { spread } from "../testing/spread";
 import { staticCaseCount } from "./static-case-count";

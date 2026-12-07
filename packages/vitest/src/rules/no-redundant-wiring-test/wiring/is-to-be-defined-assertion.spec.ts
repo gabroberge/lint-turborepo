@@ -1,3 +1,4 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import type { ESTree } from "@oxlint/plugins";
 import { describe, expect, it } from "vitest";
 
@@ -5,7 +6,6 @@ import { call } from "../testing/call";
 import { expectCall } from "../testing/expect-call";
 import { expectDefined } from "../testing/expect-defined";
 import { expectMatcher } from "../testing/expect-matcher";
-import { identifier } from "../testing/identifier";
 import { member } from "../testing/member";
 import { isToBeDefinedAssertion } from "./is-to-be-defined-assertion";
 

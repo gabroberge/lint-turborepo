@@ -1,4 +1,5 @@
 import type { FunctionNode } from "@gabroberge/oxlint-estree";
+import { identifier } from "@gabroberge/oxlint-testing";
 import type { ESTree } from "@oxlint/plugins";
 import { describe, expect, it } from "vitest";
 
@@ -7,7 +8,6 @@ import { block } from "../testing/block";
 import { call } from "../testing/call";
 import { expectDefined } from "../testing/expect-defined";
 import { expressionStatement } from "../testing/expression-statement";
-import { identifier } from "../testing/identifier";
 import { member } from "../testing/member";
 import { isMinimalWiringBody } from "./is-minimal-wiring-body";
 

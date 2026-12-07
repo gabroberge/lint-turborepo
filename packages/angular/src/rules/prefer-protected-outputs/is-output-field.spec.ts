@@ -1,7 +1,7 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { call } from "../../testing/call";
-import { identifier } from "../../testing/identifier";
 import { propertyDefinition } from "../../testing/property-definition";
 import { typeAnnotation } from "../../testing/type-annotation";
 import { isOutputField } from "./is-output-field";
