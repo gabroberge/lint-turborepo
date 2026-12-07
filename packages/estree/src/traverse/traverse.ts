@@ -23,7 +23,7 @@ export function traverse(
 			continue;
 		}
 
-		const items = Array.isArray(value) ? value : [value];
+		const items: unknown[] = [value].flat();
 		for (const item of items) {
 			if (isNode(item)) {
 				traverse(item, visit, seen);

@@ -2,6 +2,7 @@ import { Linter } from "eslint";
 import tseslint from "typescript-eslint";
 
 import plugin from "../../../index";
+import { ruleSeverityAndOptions } from "./rule-severity-and-options";
 
 export interface LintCase {
 	code: string;
@@ -16,7 +17,8 @@ export interface RuleOptions {
 const linter = new Linter({ configType: "flat" });
 
 export function lintWithEslint(testCase: LintCase): { fixed: boolean; messages: unknown[]; output: string } {
-	const ruleConfig = testCase.options === undefined ? "error" : ["error", ...testCase.options];
+	const ruleConfig = ruleSeverityAndOptions(testCase.options);
+
 	return linter.verifyAndFix(
 		testCase.code,
 		[
@@ -30,7 +32,7 @@ export function lintWithEslint(testCase: LintCase): { fixed: boolean; messages: 
 					nestjs: plugin as never
 				},
 				rules: {
-					"nestjs/ordered-routes": ruleConfig as "error"
+					"nestjs/ordered-routes": ruleConfig
 				}
 			}
 		],

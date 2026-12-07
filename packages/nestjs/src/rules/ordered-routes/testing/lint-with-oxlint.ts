@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { ensurePluginBuild } from "./ensure-plugin-build";
 import { oxlintBin } from "./oxlint-bin";
 import { packageRoot } from "./package-root";
+import { ruleSeverityAndOptions } from "./rule-severity-and-options";
 
 interface LintCase {
 	code: string;
@@ -17,7 +18,7 @@ export function lintWithOxlint(testCase: LintCase): { status: number | null; out
 	const directory = mkdtempSync(join(packageRoot, ".tmp-"));
 	const file = join(directory, "controller.ts");
 	const config = join(directory, "oxlint.config.json");
-	const ruleConfig = testCase.options === undefined ? "error" : ["error", ...testCase.options];
+	const ruleConfig = ruleSeverityAndOptions(testCase.options);
 
 	writeFileSync(file, testCase.code);
 	writeFileSync(

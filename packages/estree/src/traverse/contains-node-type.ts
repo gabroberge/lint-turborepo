@@ -20,7 +20,7 @@ export function containsNodeType(node: ESTree.Node, type: string): boolean {
 				continue;
 			}
 
-			const items = Array.isArray(value) ? value : [value];
+			const items: unknown[] = [value].flat();
 			for (const item of items) {
 				if (isNode(item) && contains(item)) {
 					return true;

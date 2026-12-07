@@ -18,16 +18,14 @@ export function staticTitle(expression: ESTree.CallExpression["arguments"][numbe
 		return { literal: unwrapped, value: unwrapped.value };
 	}
 
-	const quasi = unwrapped.type === "TemplateLiteral" ? unwrapped.quasis[0] : undefined;
-	if (
-		unwrapped.type === "TemplateLiteral" &&
-		unwrapped.expressions.length === 0 &&
-		unwrapped.quasis.length === 1 &&
-		quasi !== undefined &&
-		quasi.value.cooked !== null
-	) {
-		return { literal: unwrapped, value: quasi.value.cooked };
+	if (unwrapped.type !== "TemplateLiteral" || unwrapped.expressions.length > 0 || unwrapped.quasis.length !== 1) {
+		return null;
 	}
 
-	return null;
+	const cooked = unwrapped.quasis[0]?.value.cooked;
+	if (typeof cooked !== "string") {
+		return null;
+	}
+
+	return { literal: unwrapped, value: cooked };
 }
