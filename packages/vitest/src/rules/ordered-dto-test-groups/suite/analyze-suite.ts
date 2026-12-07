@@ -4,7 +4,7 @@ import type { Context, ESTree, SourceCode } from "@oxlint/plugins";
 import type { ClassifiedChild, UnclassifiedChild } from "../child/classify-child";
 import { classifyChild } from "../child/classify-child";
 import { compareChildren } from "../order/compare-children";
-import { rewriteSuiteBody } from "../rewrite/rewrite-suite-body";
+import { orderedBody } from "./ordered-body";
 
 export type SuiteReport = Parameters<Context["report"]>[0];
 
@@ -41,15 +41,7 @@ export function analyzeSuite(
 		return [];
 	}
 
-	let replacement: string | null = null;
-	if (unclassified.length === 0) {
-		replacement = rewriteSuiteBody(
-			sourceCode.text,
-			sourceCode,
-			block,
-			sorted.map((child) => child.statement)
-		);
-	}
+	const replacement = orderedBody(sourceCode, block, sorted, unclassified);
 
 	const reports: SuiteReport[] = [];
 	if (!ordered) {

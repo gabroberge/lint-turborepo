@@ -43,17 +43,18 @@ export function callbackFromArguments(source: string, testCall: ESTree.CallExpre
 		return null;
 	}
 
-	let extraSource = "";
-	if (args.length === 3) {
-		const extra = args[2];
-		if (extra === undefined || extra.type === "SpreadElement") {
-			return null;
-		}
+	if (args.length === 2) {
+		return { extraSource: "", node: unwrapped };
+	}
 
-		extraSource = source.slice(callbackArg.range[1], extra.range[1]);
-		if (hasComment(extraSource)) {
-			return null;
-		}
+	const extra = args[2];
+	if (extra === undefined || extra.type === "SpreadElement") {
+		return null;
+	}
+
+	const extraSource = source.slice(callbackArg.range[1], extra.range[1]);
+	if (hasComment(extraSource)) {
+		return null;
 	}
 
 	return { extraSource, node: unwrapped };

@@ -115,6 +115,7 @@ export default defineConfig(
 					enforce: [{ blankLine: "always", prev: "*", next: "method" }]
 				}
 			],
+			"no-ternary": "error",
 			"preserve-caught-error": "error"
 		}
 	},

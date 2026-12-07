@@ -4,6 +4,7 @@ import { statementBounds } from "../statement/bounds";
 import { indentStatement } from "../statement/indent";
 import { hasBehaviorSensitiveNewline } from "../statement/sensitive-newline";
 import type { SplitTitle } from "../title/split-when";
+import { withSemicolon } from "./with-semicolon";
 
 /**
  * Wrap the test in `describe("<when> <condition>", …)` and keep the call
@@ -30,7 +31,7 @@ export function wrapTest(
 		JSON.stringify(split.outcome) +
 		testText.slice(split.literal.range[1] - start);
 
-	const statement = renamed.endsWith(";") ? renamed : `${renamed};`;
+	const statement = withSemicolon(renamed);
 
 	return {
 		range: bounds.range,

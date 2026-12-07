@@ -20,40 +20,23 @@ export function parameterLists(
 	}
 
 	const firstParam = callback.params[0];
-	if (firstParam === undefined) {
+	const lastParam = callback.params.at(-1);
+	if (firstParam === undefined || lastParam === undefined) {
 		return null;
 	}
 
-	const describeNodes = factoryName === "for" ? [firstParam] : callback.params;
-	const innerNodes = factoryName === "for" && callback.params.length > 1 ? callback.params.slice(1) : [];
-
-	const describeFirst = describeNodes[0];
-	if (describeFirst === undefined) {
-		return null;
+	if (factoryName === "each") {
+		return { describeParams: `(${source.slice(firstParam.range[0], lastParam.range[1])})`, innerParams: "()" };
 	}
 
-	const describeLast = describeNodes[describeNodes.length - 1];
-	if (describeLast === undefined) {
-		return null;
-	}
-
-	const describeParams = `(${source.slice(describeFirst.range[0], describeLast.range[1])})`;
-	if (innerNodes.length === 0) {
-		return { describeParams, innerParams: "()" };
-	}
-
-	const innerFirst = innerNodes[0];
+	const describeParams = `(${source.slice(firstParam.range[0], firstParam.range[1])})`;
+	const innerFirst = callback.params[1];
 	if (innerFirst === undefined) {
-		return null;
-	}
-
-	const innerLast = innerNodes[innerNodes.length - 1];
-	if (innerLast === undefined) {
-		return null;
+		return { describeParams, innerParams: "()" };
 	}
 
 	return {
 		describeParams,
-		innerParams: `(${source.slice(innerFirst.range[0], innerLast.range[1])})`
+		innerParams: `(${source.slice(innerFirst.range[0], lastParam.range[1])})`
 	};
 }

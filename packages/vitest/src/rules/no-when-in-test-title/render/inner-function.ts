@@ -1,7 +1,9 @@
 import type { FunctionNode } from "@gabroberge/oxlint-estree";
+import { functionKeywords } from "@gabroberge/oxlint-estree";
 
 import { renderBlock } from "./block";
 import { renderExpression } from "./expression";
+import { functionName } from "./function-name";
 
 /**
  * The moved inner `it` / `test` callback: same body and async/name, with
@@ -19,7 +21,7 @@ export function renderInnerFunction(
 	}
 
 	const bodySource = source.slice(callback.body.range[0], callback.body.range[1]);
-	const asyncPrefix = callback.async ? "async " : "";
+	const keywords = functionKeywords(callback);
 
 	if (callback.type === "ArrowFunctionExpression") {
 		if (callback.expression) {
@@ -28,7 +30,7 @@ export function renderInnerFunction(
 				return null;
 			}
 
-			return `${asyncPrefix}${innerParams} => ${expression}`;
+			return `${keywords}${innerParams} => ${expression}`;
 		}
 
 		const block = renderBlock(bodySource, bodyIndent, closeIndent);
@@ -36,12 +38,7 @@ export function renderInnerFunction(
 			return null;
 		}
 
-		return `${asyncPrefix}${innerParams} => ${block}`;
-	}
-
-	let name = "";
-	if (callback.id !== null) {
-		name = `${source.slice(callback.id.range[0], callback.id.range[1])} `;
+		return `${keywords}${innerParams} => ${block}`;
 	}
 
 	const block = renderBlock(bodySource, bodyIndent, closeIndent);
@@ -49,5 +46,5 @@ export function renderInnerFunction(
 		return null;
 	}
 
-	return `${asyncPrefix}function ${name}${innerParams} ${block}`;
+	return `${keywords}${functionName(source, callback)}${innerParams} ${block}`;
 }

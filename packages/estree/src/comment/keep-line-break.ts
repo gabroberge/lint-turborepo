@@ -1,10 +1,12 @@
-import { endOf } from "@gabroberge/oxlint-estree";
 import type { SourceCode } from "@oxlint/plugins";
 
+import { endOf } from "../range/end-of";
+
 /**
- * A removal that starts right after a line comment takes the line break that
- * ends the comment. When code follows the removal on its line, that code would
- * end up in the comment: start the removal on the next line instead.
+ * A removal range that cannot comment out code. A removal that starts right
+ * after a line comment takes the line break that ends the comment. When code
+ * follows the removal on its line, that code would end up in the comment, so
+ * the range starts on the next line instead.
  */
 export function keepLineBreak(sourceCode: SourceCode, range: [number, number]): [number, number] {
 	const { text } = sourceCode;

@@ -1,5 +1,6 @@
 import type { ESTree } from "@oxlint/plugins";
 
+import { asArray } from "../list/as-array";
 import { isNode } from "./is-node";
 
 const skippedKeys = new Set(["end", "loc", "parent", "range", "start"]);
@@ -23,7 +24,7 @@ export function traverse(
 			continue;
 		}
 
-		const items = Array.isArray(value) ? value : [value];
+		const items = asArray<unknown>(value);
 		for (const item of items) {
 			if (isNode(item)) {
 				traverse(item, visit, seen);

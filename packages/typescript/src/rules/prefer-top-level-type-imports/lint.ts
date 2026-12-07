@@ -1,7 +1,6 @@
-import { inlineTypeSpecifiers } from "@gabroberge/oxlint-estree";
+import { hasLineDirective, inlineTypeSpecifiers } from "@gabroberge/oxlint-estree";
 import type { Context, ESTree } from "@oxlint/plugins";
 
-import { hasLineDirective } from "./fix/has-line-directive";
 import { hoistType } from "./fix/hoist-type";
 import { splitOut } from "./fix/split-out";
 

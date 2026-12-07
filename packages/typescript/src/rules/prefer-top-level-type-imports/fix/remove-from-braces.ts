@@ -1,7 +1,6 @@
-import { listItemRemovalRange, namedSpecifiers } from "@gabroberge/oxlint-estree";
+import { keepLineBreak, listItemRemovalRange, namedSpecifiers } from "@gabroberge/oxlint-estree";
 import type { ESTree, Fix, Fixer, Ranged, SourceCode } from "@oxlint/plugins";
 
-import { keepLineBreak } from "./keep-line-break";
 import { removeBraces } from "./remove-braces";
 import { specifierSpan } from "./specifier-span";
 

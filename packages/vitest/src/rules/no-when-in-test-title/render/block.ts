@@ -1,4 +1,5 @@
 import { commonIndent } from "./common-indent";
+import { innerLines } from "./inner-lines";
 import { reindentLines } from "./reindent-lines";
 
 /**
@@ -15,14 +16,7 @@ export function renderBlock(bodySource: string, contentIndent: string, closeInde
 		return `{${inner}}`;
 	}
 
-	let lines = inner.split("\n");
-	if (lines[0] === "") {
-		lines = lines.slice(1);
-	}
-
-	if (lines.length > 0 && lines[lines.length - 1]?.trim() === "") {
-		lines = lines.slice(0, -1);
-	}
+	const lines = innerLines(inner);
 
 	if (lines.every((line) => line.trim() === "")) {
 		return "{}";

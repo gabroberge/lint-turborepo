@@ -1,13 +1,13 @@
 import type { ESTree } from "@oxlint/plugins";
 
-import { identifier } from "./identifier";
+import { memberProperty } from "./member-property";
 
 export function member(object: ESTree.Expression, property: string, computed = false): ESTree.MemberExpression {
 	return {
 		computed,
 		object,
 		optional: false,
-		property: computed ? ({ type: "Literal", value: property } as ESTree.StringLiteral) : identifier(property),
+		property: memberProperty(property, computed),
 		type: "MemberExpression"
 	} as unknown as ESTree.MemberExpression;
 }

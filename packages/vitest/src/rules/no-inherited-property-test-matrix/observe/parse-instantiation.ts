@@ -59,8 +59,9 @@ export function parseInstantiation(call: ESTree.CallExpression): ParsedInstantia
 		return null;
 	}
 
-	return {
-		className: metatype.kind === "name" ? metatype.name : typeArgument,
-		input
-	};
+	if (metatype.kind === "name") {
+		return { className: metatype.name, input };
+	}
+
+	return { className: typeArgument, input };
 }

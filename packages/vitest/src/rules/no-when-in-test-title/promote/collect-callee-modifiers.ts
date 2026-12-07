@@ -58,8 +58,7 @@ export function collectCalleeModifiers(source: string, current: ESTree.Node): Ca
 				return null;
 			}
 
-			const name = callee.property.name === "runIf" ? "runIf" : "skipIf";
-			describeModifiers = `.${name}${source.slice(callee.range[1], current.range[1])}${describeModifiers}`;
+			describeModifiers = `.${callee.property.name}${source.slice(callee.range[1], current.range[1])}${describeModifiers}`;
 			current = callee.object;
 			continue;
 		}

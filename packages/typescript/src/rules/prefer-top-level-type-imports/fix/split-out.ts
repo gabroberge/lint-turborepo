@@ -1,7 +1,6 @@
-import { indentOf } from "@gabroberge/oxlint-estree";
+import { endOfLineComments, indentOf } from "@gabroberge/oxlint-estree";
 import type { ESTree, Fix, Fixer, SourceCode } from "@oxlint/plugins";
 
-import { endOfLineComments } from "./end-of-line-comments";
 import { removeFromBraces } from "./remove-from-braces";
 import { typeImportText } from "./type-import-text";
 
