@@ -17,6 +17,7 @@
 		"prepare": "husky",
 		"start:dev": "turbo run start:dev",
 		"test": "turbo run test",
+		"test:coverage": "vitest run --config vitest.coverage.config.ts --coverage",
 		"typecheck": "turbo run typecheck"
 	},
 	"devDependencies": {
