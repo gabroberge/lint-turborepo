@@ -108,4 +108,4 @@ traverse(program, (child) => {
 | `expressionArgument`              | A call argument as an expression, or `null` when it is missing or spread           |
 | `lastFunctionArgument`            | The last function written inline as an argument of a call, or `null`               |
 | `containsNodeType`                | Whether a subtree contains a node type                                             |
-| `traverse`                        | Walk a tree; return `"skip"` to ignore children                                    |
+| `traverse`                        | Walk a tree; return `"skip"` to ignore children, or `"stop"` to end the walk       |
