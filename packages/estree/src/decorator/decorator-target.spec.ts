@@ -1,7 +1,6 @@
+import { callExpression, identifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { callExpression } from "../testing/call-expression";
-import { identifier } from "../testing/identifier";
 import { decoratorTarget } from "./decorator-target";
 
 describe(decoratorTarget, () => {

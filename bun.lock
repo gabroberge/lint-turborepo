@@ -55,6 +55,9 @@
       "dependencies": {
         "@oxlint/plugins": "^1.86.0",
       },
+      "devDependencies": {
+        "@gabroberge/oxlint-testing": "workspace:*",
+      },
     },
     "packages/nestjs": {
       "name": "@gabroberge/eslint-plugin-nestjs",

@@ -1,6 +1,6 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { identifier } from "../testing/identifier";
 import { stringLiteral } from "../testing/string-literal";
 import { template } from "../testing/template";
 import { startsWithWhen } from "./starts-with-when";

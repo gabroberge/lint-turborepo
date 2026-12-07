@@ -1,6 +1,5 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import type { ESTree } from "@oxlint/plugins";
-
-import { identifier } from "./identifier";
 
 export function member(object: string, property: string): ESTree.MemberExpression {
 	return {

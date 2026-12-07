@@ -1,7 +1,7 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { computedMember } from "../testing/computed-member";
-import { identifier } from "../testing/identifier";
 import { member } from "../testing/member";
 import { parenthesized } from "../testing/parenthesized";
 import { isSymbolSpeciesKey } from "./is-symbol-species-key";

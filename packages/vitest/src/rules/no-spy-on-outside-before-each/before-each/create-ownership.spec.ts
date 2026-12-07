@@ -1,9 +1,9 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { arrow } from "../testing/arrow";
 import { call } from "../testing/call";
 import { functionNode } from "../testing/function-node";
-import { identifier } from "../testing/identifier";
 import { createBeforeEachOwnership } from "./create-ownership";
 
 describe(createBeforeEachOwnership, () => {
