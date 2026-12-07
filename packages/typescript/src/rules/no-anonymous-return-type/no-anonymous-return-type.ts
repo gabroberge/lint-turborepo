@@ -2,10 +2,14 @@
  * Name the type a function returns instead of writing an object type inline:
  * `function load(): { id: string }` should return a named type.
  *
- * Checks functions, arrow functions, methods, overload declarations and
- * interface method signatures. An object type anywhere in the return type is
- * reported, such as in `Promise<{ id: string }>` or `{ id: string } | null`.
- * Nested object types are reported once, on the outermost one.
+ * Checks functions, arrow functions, methods, overload declarations, method,
+ * call and construct signatures, and function and constructor types. An
+ * object type anywhere in the return type is reported, such as in
+ * `Promise<{ id: string }>` or `{ id: string } | null`. Nested object types
+ * are reported once, on the outermost one.
+ *
+ * The rule is syntactic: only written return types are checked, not inferred
+ * ones.
  */
 
 import type { PluginRule } from "@gabroberge/oxlint-plugin";
@@ -24,7 +28,19 @@ export const noAnonymousReturnTypeRule: PluginRule = {
 			FunctionExpression(node) {
 				lint(context, node.returnType);
 			},
+			TSCallSignatureDeclaration(node) {
+				lint(context, node.returnType);
+			},
+			TSConstructorType(node) {
+				lint(context, node.returnType);
+			},
+			TSConstructSignatureDeclaration(node) {
+				lint(context, node.returnType);
+			},
 			TSDeclareFunction(node) {
+				lint(context, node.returnType);
+			},
+			TSFunctionType(node) {
 				lint(context, node.returnType);
 			},
 			TSMethodSignature(node) {

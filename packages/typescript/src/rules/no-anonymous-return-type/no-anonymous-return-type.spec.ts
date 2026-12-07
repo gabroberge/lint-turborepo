@@ -38,7 +38,12 @@ describe("no-anonymous-return-type", () => {
 			["an object method", "const store = { load(): { id: string } { return { id: '' }; } };"],
 			["an overload", "function load(): { id: string };\nfunction load() { return { id: '' }; }"],
 			["a declared function", "declare function load(): { id: string };"],
-			["an interface method", "interface Store { load(): { id: string }; }"]
+			["an interface method", "interface Store { load(): { id: string }; }"],
+			["a function type", "type Load = () => { id: string };"],
+			["a callback parameter type", "function onLoad(callback: () => { id: string }): void {}"],
+			["a call signature", "interface Load { (): { id: string }; }"],
+			["a construct signature", "interface UserConstructor { new (): { id: string }; }"],
+			["a constructor type", "type UserConstructor = new () => { id: string };"]
 		])("reports it on %s", (_, code) => {
 			expect.assertions(1);
 
@@ -76,6 +81,14 @@ describe("no-anonymous-return-type", () => {
 			expect(result.messages).toHaveLength(1);
 			expect(result.messages[0]?.column).toBe(18);
 		});
+
+		it("reports a function type in the return type once", () => {
+			expect.assertions(1);
+
+			const result = lint("function loader(): () => { id: string } { return () => ({ id: '' }); }");
+
+			expect(result.messages).toHaveLength(1);
+		});
 	});
 
 	describe("when the return type has no object type", () => {
@@ -84,7 +97,7 @@ describe("no-anonymous-return-type", () => {
 			["no return type", "function load() { return { id: '' }; }"],
 			["a Record", "function load(): Record<string, number> { return {}; }"],
 			["an object type in a parameter", "function save(user: { id: string }): void {}"],
-			["an object type in a type alias", "type Load = () => User;\ntype User = { id: string };"]
+			["a function type returning a named type", "type Load = () => User;\ntype User = { id: string };"]
 		])("does not report %s", (_, code) => {
 			expect.assertions(2);
 
