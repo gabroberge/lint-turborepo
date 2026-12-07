@@ -1,15 +1,7 @@
-import type { ESTree } from "@oxlint/plugins";
+import { blockStatement, emptyStatement } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { soleStatement } from "./sole-statement";
-
-function block(body: ESTree.Statement[]): ESTree.BlockStatement {
-	return { body, type: "BlockStatement" } as unknown as ESTree.BlockStatement;
-}
-
-function emptyStatement(): ESTree.Statement {
-	return { type: "EmptyStatement" } as ESTree.Statement;
-}
 
 describe(soleStatement, () => {
 	it("returns a branch written without braces", () => {
@@ -25,7 +17,7 @@ describe(soleStatement, () => {
 
 		const statement = emptyStatement();
 
-		expect(soleStatement(block([statement]))).toBe(statement);
+		expect(soleStatement(blockStatement([statement]))).toBe(statement);
 	});
 
 	it.each([
@@ -34,6 +26,6 @@ describe(soleStatement, () => {
 	])("returns null for %s", (_, body) => {
 		expect.assertions(1);
 
-		expect(soleStatement(block(body))).toBeNull();
+		expect(soleStatement(blockStatement(body))).toBeNull();
 	});
 });

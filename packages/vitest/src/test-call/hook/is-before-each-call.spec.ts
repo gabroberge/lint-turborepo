@@ -1,4 +1,10 @@
-import { arrowFunctionExpression, callExpression, identifier, memberExpression } from "@gabroberge/oxlint-testing";
+import {
+	arrowFunctionExpression,
+	callExpression,
+	identifier,
+	memberExpression,
+	parenthesizedExpression
+} from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { isBeforeEachCall } from "./is-before-each-call";
@@ -8,6 +14,14 @@ describe(isBeforeEachCall, () => {
 		expect.assertions(1);
 
 		expect(isBeforeEachCall(callExpression(identifier("beforeEach"), [arrowFunctionExpression()]))).toBe(true);
+	});
+
+	it("should accept a parenthesized beforeEach", () => {
+		expect.assertions(1);
+
+		const callee = parenthesizedExpression(identifier("beforeEach"));
+
+		expect(isBeforeEachCall(callExpression(callee, [arrowFunctionExpression()]))).toBe(true);
 	});
 
 	it("should reject beforeAll", () => {

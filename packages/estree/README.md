@@ -32,6 +32,7 @@ traverse(program, (child) => {
 | `identifierName`           | The text of an identifier                                         |
 | `namespacedIdentifierName` | `B` for `B` or `ns.B` (non-computed, one level), otherwise `null` |
 | `staticKey`                | A static property key                                             |
+| `staticMemberName`         | The property a member access reads, if static                     |
 | `staticString`             | A string literal or expression-free template                      |
 | `staticTextMatches`        | Whether static text equals a value                                |
 | `typeReferenceName`        | The name of a type reference                                      |
@@ -80,21 +81,24 @@ traverse(program, (child) => {
 
 ### Statements and scope
 
-| Export               | Role                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------ |
-| `statementList`      | The statements a node holds directly: a program, block, static block, module or case |
-| `followingStatement` | The statement right after another in its statement list, if any                      |
-| `soleStatement`      | The only statement of a branch, with or without braces, or `null`                    |
-| `isReadWithin`       | Whether a scope variable is read anywhere inside a node                              |
-| `variableInScope`    | The variable a name refers to from a scope                                           |
-| `isGlobalUndefined`  | Whether a scope sees the global `undefined`                                          |
+| Export                        | Role                                                                                 |
+| ----------------------------- | ------------------------------------------------------------------------------------ |
+| `statementList`               | The statements a node holds directly: a program, block, static block, module or case |
+| `followingStatement`          | The statement right after another in its statement list, if any                      |
+| `soleStatement`               | The only statement of a branch, with or without braces, or `null`                    |
+| `isReadWithin`                | Whether a scope variable is read anywhere inside a node                              |
+| `isWrittenFromNestedFunction` | Whether a function other than the declaring one assigns a variable                   |
+| `variableInScope`             | The variable a name refers to from a scope                                           |
+| `isGlobalUndefined`           | Whether a scope sees the global `undefined`                                          |
 
 ### Walk
 
 | Export                            | Role                                                                               |
 | --------------------------------- | ---------------------------------------------------------------------------------- |
 | `isFunctionNode` / `FunctionNode` | Function declaration, expression, or arrow                                         |
+| `functionBodyNodes`               | The statements of a function body, or an arrow's expression body                   |
 | `functionKeywords`                | The keywords that open a function (`async`, `function`, `*`), for writing it again |
 | `isNode`                          | A value that looks like an ESTree node                                             |
+| `callsInChain`                    | The calls of a method chain, outermost first                                       |
 | `containsNodeType`                | Whether a subtree contains a node type                                             |
 | `traverse`                        | Walk a tree; return `"skip"` to ignore children                                    |

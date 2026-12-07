@@ -1,7 +1,7 @@
 import type { FunctionNode } from "@gabroberge/oxlint-estree";
 import type { ESTree, VisitorWithHooks } from "@oxlint/plugins";
 
-import { isBeforeEachCall } from "./is-before-each-call";
+import { isBeforeEachCall } from "../../../test-call";
 import { writtenCallbackFromCall } from "./written-callback-from-call";
 
 export interface BeforeEachOwnership {

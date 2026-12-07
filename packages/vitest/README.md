@@ -53,6 +53,7 @@ export default [vitestExtended.configs.recommended];
 | `vitestExtended/require-expect`                      | yes         |     | error   | An `it` / `test` that never calls `expect` in its own body                |
 | `vitestExtended/no-arrange-in-test`                  |             |     | error   | Mock or spy setup inside `it` / `test`                                    |
 | `vitestExtended/no-generic-http-exception-assertion` |             |     | warn    | An assertion that only names a Nest HTTP exception type                   |
+| `vitestExtended/no-implementation-mocking`           |             |     | warn    | An assertion on the result of a method the test itself mocked             |
 | `vitestExtended/no-inherited-property-test-matrix`   |             |     | error   | A subclass test that covers one inherited property on its own             |
 | `vitestExtended/no-redundant-wiring-test`            |             | yes | error   | A minimal `toBeDefined()` wiring test beside another executable test      |
 | `vitestExtended/no-when-in-suite-title`              |             |     | error   | A suite `describe` title that starts with `when`                          |

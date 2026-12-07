@@ -1,9 +1,10 @@
+import { emptyStatement } from "@gabroberge/oxlint-testing";
 import type { ESTree } from "@oxlint/plugins";
 import { describe, expect, it } from "vitest";
 
 import { statementList } from "./statement-list";
 
-const statement = { type: "EmptyStatement" } as ESTree.Statement;
+const statement = emptyStatement();
 
 describe(statementList, () => {
 	it.each(["Program", "BlockStatement", "StaticBlock", "TSModuleBlock"])("returns the body of a %s", (type) => {
