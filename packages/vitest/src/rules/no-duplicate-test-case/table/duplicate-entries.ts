@@ -1,6 +1,5 @@
+import { staticValueKey } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
-
-import { entryKey } from "../entry/entry-key";
 
 /** Every comparable entry that repeats an earlier one. The first occurrence is not included. */
 export function duplicateEntries(
@@ -11,11 +10,11 @@ export function duplicateEntries(
 	const duplicates: ESTree.Node[] = [];
 
 	for (const row of rows) {
-		if (row === null) {
+		if (row === null || row.type === "SpreadElement") {
 			continue;
 		}
 
-		const key = entryKey(row, undefinedIsGlobal);
+		const key = staticValueKey(row, undefinedIsGlobal);
 		if (key === null) {
 			continue;
 		}

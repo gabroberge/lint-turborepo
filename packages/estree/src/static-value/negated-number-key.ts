@@ -1,6 +1,6 @@
-import { unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
+import { unwrapExpression } from "../unwrap/unwrap-expression";
 import { numberKey } from "./number-key";
 
 /** `-1` is a unary expression, not a literal. Only the negation of a number literal is comparable. */

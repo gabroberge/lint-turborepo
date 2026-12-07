@@ -77,6 +77,7 @@ traverse(program, (child) => {
 | `isCopyableReference` / `isCopyableReferenceTo` | A reference that can be compared by identity           |
 | `isSideEffectFree`                              | An expression that does not run code                   |
 | `sameLiteral` / `sameSafeShape`                 | Literal or shape equality that is safe to compare      |
+| `staticValueKey`                                | A canonical key for a static value, or `null`          |
 
 ### Statements and scope
 
@@ -86,6 +87,8 @@ traverse(program, (child) => {
 | `followingStatement` | The statement right after another in its statement list, if any                      |
 | `soleStatement`      | The only statement of a branch, with or without braces, or `null`                    |
 | `isReadWithin`       | Whether a scope variable is read anywhere inside a node                              |
+| `variableInScope`    | The variable a name refers to from a scope                                           |
+| `isGlobalUndefined`  | Whether a scope sees the global `undefined`                                          |
 
 ### Walk
 

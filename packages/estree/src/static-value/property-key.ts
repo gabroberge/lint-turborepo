@@ -1,7 +1,7 @@
-import { staticKey } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
-import { entryKey } from "./entry-key";
+import { staticKey } from "../name/static-key";
+import { staticValueKey } from "./static-value-key";
 
 /**
  * A plain `key: value` (or shorthand) property with an identifier or string
@@ -18,7 +18,7 @@ export function propertyKey(property: ESTree.ObjectPropertyKind, undefinedIsGlob
 		return null;
 	}
 
-	const value = entryKey(property.value, undefinedIsGlobal);
+	const value = staticValueKey(property.value, undefinedIsGlobal);
 	if (value === null) {
 		return null;
 	}

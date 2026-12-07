@@ -1,7 +1,7 @@
+import { isGlobalUndefined } from "@gabroberge/oxlint-estree";
 import type { Context, VisitorWithHooks } from "@oxlint/plugins";
 
 import { staticTableRows } from "../../test-call";
-import { isGlobalUndefined } from "./scope/is-global-undefined";
 import { duplicateEntries } from "./table/duplicate-entries";
 import { isTableCall } from "./table/is-table-call";
 
