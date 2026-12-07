@@ -2,9 +2,8 @@ import { lines } from "@gabroberge/oxlint-testing";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { expectedOutput, lintRuleCase, projectMessages } from "../../rule-case";
-import { noInheritedPropertyTestMatrixRule } from "./no-inherited-property-test-matrix";
 import { inherited } from "./testing/inherited";
+import { lint } from "./testing/lint";
 import { oneSubclass } from "./testing/one-subclass";
 
 const fixtureDir = path.join(import.meta.dirname, "fixtures");
@@ -592,20 +591,18 @@ describe("no-inherited-property-test-matrix", () => {
 	it.each(ruleCases.invalid)("$name", (testCase) => {
 		expect.assertions(2);
 
-		const result = lintRuleCase(noInheritedPropertyTestMatrixRule, "no-inherited-property-test-matrix", testCase);
+		const result = lint(testCase.code, testCase.filename);
 
-		expect(projectMessages(noInheritedPropertyTestMatrixRule, result.messages, testCase.errors)).toStrictEqual(
-			testCase.errors
-		);
-		expect(result.output).toBe(expectedOutput(testCase));
+		expect(result.messages).toMatchObject(testCase.errors);
+		expect(result.output).toBe(testCase.code);
 	});
 
 	it.each(ruleCases.valid)("$name", (testCase) => {
 		expect.assertions(2);
 
-		const result = lintRuleCase(noInheritedPropertyTestMatrixRule, "no-inherited-property-test-matrix", testCase);
+		const result = lint(testCase.code, testCase.filename);
 
-		expect(projectMessages(noInheritedPropertyTestMatrixRule, result.messages, [])).toStrictEqual([]);
-		expect(result.output).toBe(expectedOutput(testCase));
+		expect(result.messages).toStrictEqual([]);
+		expect(result.output).toBe(testCase.code);
 	});
 });
