@@ -1,6 +1,5 @@
+import { soleStatement } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
-
-import { soleStatement } from "./sole-statement";
 
 /** The plain `=` assignment to an identifier that makes up the whole branch. */
 export function branchAssignment(branch: ESTree.Statement): ESTree.AssignmentExpression | null {

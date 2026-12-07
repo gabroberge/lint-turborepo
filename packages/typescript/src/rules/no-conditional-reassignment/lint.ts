@@ -1,8 +1,7 @@
+import { followingStatement, isReadWithin } from "@gabroberge/oxlint-estree";
 import type { Context, ESTree } from "@oxlint/plugins";
 
 import { branchAssignments } from "./branch-assignments";
-import { followingStatement } from "./following-statement";
-import { isReadWithin } from "./is-read-within";
 import { isWrittenOnlyBy } from "./is-written-only-by";
 import { singleLetDeclarator } from "./single-let-declarator";
 

@@ -1,5 +1,7 @@
-import { endOf, startOf } from "@gabroberge/oxlint-estree";
 import type { ESTree, Variable } from "@oxlint/plugins";
+
+import { endOf } from "../range/end-of";
+import { startOf } from "../range/start-of";
 
 /** Whether `variable` is read anywhere inside `node`, such as `x += 1` or `f(x)`. */
 export function isReadWithin(variable: Variable, node: ESTree.Node): boolean {
