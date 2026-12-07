@@ -1,3 +1,4 @@
+import { ruleEntry } from "@gabroberge/oxlint-testing";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -17,7 +18,7 @@ export function lintWithOxlint(testCase: LintCase): { status: number | null; out
 	const directory = mkdtempSync(join(packageRoot, ".tmp-"));
 	const file = join(directory, "controller.ts");
 	const config = join(directory, "oxlint.config.json");
-	const ruleConfig = testCase.options === undefined ? "error" : ["error", ...testCase.options];
+	const ruleConfig = ruleEntry(testCase.options);
 
 	writeFileSync(file, testCase.code);
 	writeFileSync(

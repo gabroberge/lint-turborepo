@@ -48,13 +48,22 @@ traverse(program, (child) => {
 
 ### Imports and lists
 
-| Export                   | Role                                                                       |
-| ------------------------ | -------------------------------------------------------------------------- |
-| `namedSpecifiers`        | The `{ … }` specifiers of an import                                        |
-| `defaultSpecifier`       | The default specifier of an import, or `null`                              |
-| `inlineTypeSpecifiers`   | The named specifiers written with an inline `type`                         |
-| `inlineTypeKeywordRange` | The inline `type` keyword of an import or export specifier, with its space |
-| `listItemRemovalRange`   | The range that removes one item and one comma from a comma-separated list  |
+| Export                   | Role                                                                                     |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `namedSpecifiers`        | The `{ … }` specifiers of an import                                                      |
+| `defaultSpecifier`       | The default specifier of an import, or `null`                                            |
+| `inlineTypeSpecifiers`   | The named specifiers written with an inline `type`                                       |
+| `inlineTypeKeywordRange` | The inline `type` keyword of an import or export specifier, with the whitespace after it |
+| `asArray`                | The value itself when it is an array, otherwise an array that holds it                   |
+| `listItemRemovalRange`   | The range that removes one item and one comma from a comma-separated list                |
+
+### Comments
+
+| Export              | Role                                                                                                                               |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `endOfLineComments` | Where a node's line ends: after the node, or after the comments that follow it on that line                                        |
+| `hasLineDirective`  | Whether a line-scoped suppression (`eslint-`/`oxlint-disable-line`, `-next-line`, `@ts-expect-error`, `@ts-ignore`) touches a node |
+| `keepLineBreak`     | A removal range moved to the next line when it would otherwise comment out code after a line comment                               |
 
 ### Shape
 
@@ -67,9 +76,10 @@ traverse(program, (child) => {
 
 ### Walk
 
-| Export                            | Role                                            |
-| --------------------------------- | ----------------------------------------------- |
-| `isFunctionNode` / `FunctionNode` | Function declaration, expression, or arrow      |
-| `isNode`                          | A value that looks like an ESTree node          |
-| `containsNodeType`                | Whether a subtree contains a node type          |
-| `traverse`                        | Walk a tree; return `"skip"` to ignore children |
+| Export                            | Role                                                                               |
+| --------------------------------- | ---------------------------------------------------------------------------------- |
+| `isFunctionNode` / `FunctionNode` | Function declaration, expression, or arrow                                         |
+| `functionKeywords`                | The keywords that open a function (`async`, `function`, `*`), for writing it again |
+| `isNode`                          | A value that looks like an ESTree node                                             |
+| `containsNodeType`                | Whether a subtree contains a node type                                             |
+| `traverse`                        | Walk a tree; return `"skip"` to ignore children                                    |
