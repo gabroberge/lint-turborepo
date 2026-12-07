@@ -13,5 +13,15 @@
 		"tests": {
 			"patterns": ["packages/testing/**", "packages/*/src/**/testing/**"]
 		}
+	},
+	"health": {
+		"thresholdOverrides": [
+			{
+				// Fallow has no unlimited value: `0` would report every function.
+				"files": ["packages/**/*.spec.ts"],
+				"maxUnitSize": 100000,
+				"reason": "A spec's outer describe() callback holds the whole suite, so its length is not a unit size."
+			}
+		]
 	}
 }
