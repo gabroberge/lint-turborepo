@@ -1,6 +1,8 @@
 import { expressionArgument, nonComputedMemberName, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
+import { isExpectCallee } from "../../../test-call";
+
 /**
  * `expect(value).toBeDefined()` with no extra arguments, optional chaining,
  * computed access, or spread. The title is not read. Transparent wrappers
@@ -26,6 +28,5 @@ export function isToBeDefinedAssertion(expression: ESTree.Expression): boolean {
 		return false;
 	}
 
-	const expectCallee = unwrapExpression(expectCall.callee);
-	return expectCallee.type === "Identifier" && expectCallee.name === "expect";
+	return isExpectCallee(expectCall.callee);
 }

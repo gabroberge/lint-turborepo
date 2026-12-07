@@ -3,6 +3,7 @@ export { isDescribeFactoryCall } from "./describe/describe-factory-call";
 export { describeFunctionName } from "./describe/describe-function-name";
 export { enclosingDescribeCallbacks } from "./describe/enclosing-describe-callbacks";
 export { expectCallOfMatcher } from "./expect/expect-call-of-matcher";
+export { isExpectCallee } from "./expect/is-expect-callee";
 export { beforeEachCallback } from "./hook/before-each-callback";
 export { isBeforeEachCall } from "./hook/is-before-each-call";
 export { isTableCall } from "./table/is-table-call";

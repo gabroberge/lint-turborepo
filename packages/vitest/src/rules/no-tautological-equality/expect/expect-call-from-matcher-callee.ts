@@ -1,7 +1,7 @@
 import { nonComputedMemberName, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
-import { isExpectRoot } from "./is-expect-root";
+import { isExpectCallee } from "../../../test-call";
 
 /**
  * From `.toEqual` / `.not.toEqual` (etc.), walk to the `expect(...)` call.
@@ -27,7 +27,7 @@ export function expectCallFromMatcherCallee(callee: ESTree.Expression): ESTree.C
 		return null;
 	}
 
-	if (!isExpectRoot(current.callee)) {
+	if (!isExpectCallee(current.callee)) {
 		return null;
 	}
 
