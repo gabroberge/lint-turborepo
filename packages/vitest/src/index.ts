@@ -2,6 +2,7 @@ import type { ConfiguredPlugin } from "@gabroberge/oxlint-plugin";
 import { defineConfiguredPlugin } from "@gabroberge/oxlint-plugin";
 
 import { noArrangeInTestRule } from "./rules/no-arrange-in-test/no-arrange-in-test";
+import { noDuplicateTestCaseRule } from "./rules/no-duplicate-test-case/no-duplicate-test-case";
 import { noGenericHttpExceptionAssertionRule } from "./rules/no-generic-http-exception-assertion/no-generic-http-exception-assertion";
 import { noIdenticalTestBodyRule } from "./rules/no-identical-test-body/no-identical-test-body";
 import { noIfInTestTitleRule } from "./rules/no-if-in-test-title/no-if-in-test-title";
@@ -18,6 +19,7 @@ import { requireExpectRule } from "./rules/require-expect/require-expect";
 
 const plugin: ConfiguredPlugin = defineConfiguredPlugin("vitestExtended", [
 	noArrangeInTestRule,
+	noDuplicateTestCaseRule,
 	noGenericHttpExceptionAssertionRule,
 	noIdenticalTestBodyRule,
 	noIfInTestTitleRule,
