@@ -6,18 +6,25 @@ import type { FunctionNode } from "./function-node";
  * parts that apply for a function. Type parameters are not included.
  */
 export function functionKeywords(fn: FunctionNode): string {
-	let keywords = "";
-	if (fn.async) {
-		keywords = "async ";
+	if (fn.type === "ArrowFunctionExpression") {
+		if (fn.async) {
+			return "async ";
+		}
+
+		return "";
 	}
 
-	if (fn.type === "ArrowFunctionExpression") {
-		return keywords;
+	if (fn.async && fn.generator) {
+		return "async function* ";
+	}
+
+	if (fn.async) {
+		return "async function ";
 	}
 
 	if (fn.generator) {
-		return `${keywords}function* `;
+		return "function* ";
 	}
 
-	return `${keywords}function `;
+	return "function ";
 }

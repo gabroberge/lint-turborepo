@@ -29,13 +29,8 @@ export function isolatedInstantiation(
 		return null;
 	}
 
-	let className = parsed.className;
-	if (annotation !== null) {
-		if (className !== null && className !== annotation) {
-			return null;
-		}
-
-		className = annotation;
+	if (annotation !== null && parsed.className !== null && parsed.className !== annotation) {
+		return null;
 	}
 
 	const property = isolatedProperty(parsed.input, eachRow);
@@ -43,5 +38,9 @@ export function isolatedInstantiation(
 		return null;
 	}
 
-	return { className, property };
+	if (annotation !== null) {
+		return { className: annotation, property };
+	}
+
+	return { className: parsed.className, property };
 }
