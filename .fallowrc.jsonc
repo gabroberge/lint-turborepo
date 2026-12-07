@@ -21,6 +21,43 @@
 				"files": ["packages/**/*.spec.ts"],
 				"maxUnitSize": 100000,
 				"reason": "A spec's outer describe() callback holds the whole suite, so its length is not a unit size."
+			},
+			// Each ceiling below is the function's current cognitive complexity, so it cannot grow unnoticed.
+			{
+				"files": ["packages/vitest/src/rules/no-when-in-test-title/promote/collect-callee-modifiers.ts"],
+				"functions": ["collectCalleeModifiers"],
+				"maxCognitive": 27,
+				"reason": "One walk down the callee chain, where each step is a member modifier or a call modifier."
+			},
+			{
+				"files": ["packages/vitest/src/rules/no-inherited-property-test-matrix/each/parameterization-of.ts"],
+				"functions": ["parameterizationOf"],
+				"maxCognitive": 19,
+				"reason": "One walk down the callee chain through chains, calls, tagged templates and members."
+			},
+			{
+				"files": ["packages/vitest/src/rules/no-inherited-property-test-matrix/locate/imported-binding.ts"],
+				"functions": ["importedBinding"],
+				"maxCognitive": 17,
+				"reason": "One search through the default and named specifiers of each import."
+			},
+			{
+				"files": ["packages/vitest/src/rules/no-inherited-property-test-matrix/type/metatype.ts"],
+				"functions": ["metatypeOf"],
+				"maxCognitive": 16,
+				"reason": "One pass over an options object that tracks spreads and conflicting values."
+			},
+			{
+				"files": ["packages/vitest/src/rules/no-redundant-wiring-test/removal/leading-comment-start.ts"],
+				"functions": ["leadingCommentStart"],
+				"maxCognitive": 16,
+				"reason": "One backward walk over lines, with CRLF line breaks."
+			},
+			{
+				"files": ["packages/vitest/src/rules/no-generic-http-exception-assertion/glob/glob-to-reg-exp.ts"],
+				"functions": ["globToRegExp"],
+				"maxCognitive": 16,
+				"reason": "A tokenizer with one branch per glob token."
 			}
 		]
 	}
