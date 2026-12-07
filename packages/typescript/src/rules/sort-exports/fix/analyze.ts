@@ -3,12 +3,13 @@ import type { SourceCode } from "@oxlint/plugins";
 
 import type { ExportFrom } from "../statement/is-export-from";
 import type { Group } from "../statement/with-export-from";
+import type { OwnedExport } from "./next-owned";
 import { nextOwned } from "./next-owned";
 
 export interface Source {
 	first: { statement: ExportFrom; text: string };
 	range: [number, number];
-	rest: { separator: string; statement: ExportFrom; text: string }[];
+	rest: OwnedExport[];
 }
 
 export function analyze(sourceCode: SourceCode, group: Group): Source | null {

@@ -14,7 +14,12 @@ interface LintCase {
 	options?: [{ methodOrder?: string[] }];
 }
 
-export function lintWithOxlint(testCase: LintCase): { status: number | null; output: string } {
+interface OxlintResult {
+	output: string;
+	status: number | null;
+}
+
+export function lintWithOxlint(testCase: LintCase): OxlintResult {
 	ensurePluginBuild();
 	const directory = mkdtempSync(join(tmpdir(), "ordered-routes-"));
 	const file = join(directory, "controller.ts");

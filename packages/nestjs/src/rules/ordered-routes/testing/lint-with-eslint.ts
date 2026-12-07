@@ -16,7 +16,7 @@ export interface RuleOptions {
 
 const linter = new Linter({ configType: "flat" });
 
-export function lintWithEslint(testCase: LintCase): { fixed: boolean; messages: unknown[]; output: string } {
+export function lintWithEslint(testCase: LintCase): Linter.FixReport {
 	const ruleConfig = ruleEntry(testCase.options);
 
 	return linter.verifyAndFix(
