@@ -1,28 +1,27 @@
-import { identifier } from "@gabroberge/oxlint-testing";
+import { identifier, memberExpression, parenthesizedExpression } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { computedMember } from "../testing/computed-member";
-import { member } from "../testing/member";
-import { parenthesized } from "../testing/parenthesized";
 import { isSymbolSpeciesKey } from "./is-symbol-species-key";
+
+const symbolSpecies = memberExpression(identifier("Symbol"), identifier("species"));
 
 describe(isSymbolSpeciesKey, () => {
 	it("should recognize Symbol.species", () => {
 		expect.assertions(1);
 
-		expect(isSymbolSpeciesKey(member("Symbol", "species"))).toBe(true);
+		expect(isSymbolSpeciesKey(symbolSpecies)).toBe(true);
 	});
 
 	it("should recognize parenthesized Symbol.species", () => {
 		expect.assertions(1);
 
-		expect(isSymbolSpeciesKey(parenthesized(member("Symbol", "species")))).toBe(true);
+		expect(isSymbolSpeciesKey(parenthesizedExpression(symbolSpecies))).toBe(true);
 	});
 
 	it("should reject a different well-known symbol", () => {
 		expect.assertions(1);
 
-		expect(isSymbolSpeciesKey(member("Symbol", "iterator"))).toBe(false);
+		expect(isSymbolSpeciesKey(memberExpression(identifier("Symbol"), identifier("iterator")))).toBe(false);
 	});
 
 	it("should reject a non-computed species identifier", () => {
@@ -34,6 +33,8 @@ describe(isSymbolSpeciesKey, () => {
 	it("should reject computed Symbol access", () => {
 		expect.assertions(1);
 
-		expect(isSymbolSpeciesKey(computedMember("Symbol", "species"))).toBe(false);
+		const computed = memberExpression(identifier("Symbol"), identifier("species"), { computed: true });
+
+		expect(isSymbolSpeciesKey(computed)).toBe(false);
 	});
 });

@@ -1,9 +1,6 @@
-import { identifier } from "@gabroberge/oxlint-testing";
-import type { ESTree } from "@oxlint/plugins";
+import { callExpression, identifier, memberExpression, parenthesizedExpression } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { call } from "../testing/call";
-import { member } from "../testing/member";
 import { rootCallee } from "./root-callee";
 
 describe(rootCallee, () => {
@@ -20,7 +17,7 @@ describe(rootCallee, () => {
 
 		const expectId = identifier("expect");
 
-		expect(rootCallee(member(expectId, "assertions"))).toBe(expectId);
+		expect(rootCallee(memberExpression(expectId, identifier("assertions")))).toBe(expectId);
 	});
 
 	it("should walk through a nested call", () => {
@@ -28,7 +25,7 @@ describe(rootCallee, () => {
 
 		const expectId = identifier("expect");
 
-		expect(rootCallee(member(call(expectId), "toBe"))).toBe(expectId);
+		expect(rootCallee(memberExpression(callExpression(expectId), identifier("toBe")))).toBe(expectId);
 	});
 
 	it("should unwrap a parenthesized callee", () => {
@@ -36,9 +33,7 @@ describe(rootCallee, () => {
 
 		const expectId = identifier("expect");
 
-		expect(
-			rootCallee({ expression: expectId, type: "ParenthesizedExpression" } as ESTree.ParenthesizedExpression)
-		).toBe(expectId);
+		expect(rootCallee(parenthesizedExpression(expectId))).toBe(expectId);
 	});
 
 	it("should stop at a non-expect identifier", () => {
@@ -46,6 +41,6 @@ describe(rootCallee, () => {
 
 		const foo = identifier("foo");
 
-		expect(rootCallee(member(foo, "expect"))).toBe(foo);
+		expect(rootCallee(memberExpression(foo, identifier("expect")))).toBe(foo);
 	});
 });

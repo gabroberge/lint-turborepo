@@ -1,8 +1,6 @@
-import { identifier } from "@gabroberge/oxlint-testing";
+import { arrowFunctionExpression, callExpression, identifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { arrow } from "../testing/arrow";
-import { call } from "../testing/call";
 import { functionNode } from "../testing/function-node";
 import { createBeforeEachOwnership } from "./create-ownership";
 
@@ -60,9 +58,9 @@ describe(createBeforeEachOwnership, () => {
 		expect.assertions(1);
 
 		const ownership = createBeforeEachOwnership();
-		const callback = arrow();
+		const callback = arrowFunctionExpression();
 
-		ownership.note(call("beforeEach", [callback]));
+		ownership.note(callExpression(identifier("beforeEach"), [callback]));
 		ownership.enterFunction(callback);
 
 		expect(ownership.inDirectBeforeEach()).toBe(true);
@@ -72,9 +70,9 @@ describe(createBeforeEachOwnership, () => {
 		expect.assertions(1);
 
 		const ownership = createBeforeEachOwnership();
-		const callback = arrow();
+		const callback = arrowFunctionExpression();
 
-		ownership.note(call("beforeAll", [callback]));
+		ownership.note(callExpression(identifier("beforeAll"), [callback]));
 		ownership.enterFunction(callback);
 
 		expect(ownership.inDirectBeforeEach()).toBe(false);
@@ -86,7 +84,7 @@ describe(createBeforeEachOwnership, () => {
 		const ownership = createBeforeEachOwnership();
 		const setup = functionNode();
 
-		ownership.note(call("beforeEach", [identifier("arrange")]));
+		ownership.note(callExpression(identifier("beforeEach"), [identifier("arrange")]));
 		ownership.enterFunction(setup);
 
 		expect(ownership.inDirectBeforeEach()).toBe(false);

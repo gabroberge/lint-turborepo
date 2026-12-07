@@ -1,6 +1,8 @@
 import type { ESTree } from "@oxlint/plugins";
 
-/** A bare `ImportNamespaceSpecifier` node with no local binding. */
-export function importNamespaceSpecifier(): ESTree.ImportNamespaceSpecifier {
-	return { type: "ImportNamespaceSpecifier" } as unknown as ESTree.ImportNamespaceSpecifier;
+/** A bare `ImportNamespaceSpecifier` node; `overrides` adds its local binding. */
+export function importNamespaceSpecifier(
+	overrides: Partial<ESTree.ImportNamespaceSpecifier> = {}
+): ESTree.ImportNamespaceSpecifier {
+	return { type: "ImportNamespaceSpecifier", ...overrides } as unknown as ESTree.ImportNamespaceSpecifier;
 }

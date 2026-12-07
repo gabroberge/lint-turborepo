@@ -1,32 +1,32 @@
+import { arrowFunctionExpression, callExpression, identifier, memberExpression } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { arrow } from "../testing/arrow";
-import { call } from "../testing/call";
-import { memberCall } from "../testing/member-call";
 import { isBeforeEachCall } from "./is-before-each-call";
 
 describe(isBeforeEachCall, () => {
 	it("should accept beforeEach", () => {
 		expect.assertions(1);
 
-		expect(isBeforeEachCall(call("beforeEach", [arrow()]))).toBe(true);
+		expect(isBeforeEachCall(callExpression(identifier("beforeEach"), [arrowFunctionExpression()]))).toBe(true);
 	});
 
 	it("should reject beforeAll", () => {
 		expect.assertions(1);
 
-		expect(isBeforeEachCall(call("beforeAll", [arrow()]))).toBe(false);
+		expect(isBeforeEachCall(callExpression(identifier("beforeAll"), [arrowFunctionExpression()]))).toBe(false);
 	});
 
 	it("should reject afterEach", () => {
 		expect.assertions(1);
 
-		expect(isBeforeEachCall(call("afterEach", [arrow()]))).toBe(false);
+		expect(isBeforeEachCall(callExpression(identifier("afterEach"), [arrowFunctionExpression()]))).toBe(false);
 	});
 
 	it("should reject a member form", () => {
 		expect.assertions(1);
 
-		expect(isBeforeEachCall(memberCall("beforeEach", "skip", [arrow()]))).toBe(false);
+		const callee = memberExpression(identifier("beforeEach"), identifier("skip"));
+
+		expect(isBeforeEachCall(callExpression(callee, [arrowFunctionExpression()]))).toBe(false);
 	});
 });

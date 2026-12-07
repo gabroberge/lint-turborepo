@@ -1,8 +1,6 @@
-import { identifier } from "@gabroberge/oxlint-testing";
+import { identifier, methodDefinition, staticBlock } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { methodDefinition } from "../testing/method-definition";
-import { staticBlock } from "../testing/static-block";
 import { computedStaticKey } from "./computed-static-key";
 
 describe(computedStaticKey, () => {
@@ -12,15 +10,7 @@ describe(computedStaticKey, () => {
 
 			const key = identifier("species");
 
-			expect(
-				computedStaticKey(
-					methodDefinition({
-						computed: true,
-						key,
-						static: true
-					})
-				)
-			).toBe(key);
+			expect(computedStaticKey(methodDefinition(key, { computed: true, static: true }))).toBe(key);
 		});
 	});
 

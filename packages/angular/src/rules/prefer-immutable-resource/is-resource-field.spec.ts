@@ -1,71 +1,77 @@
-import { identifier } from "@gabroberge/oxlint-testing";
+import {
+	callExpression,
+	identifier,
+	memberExpression,
+	parenthesizedExpression,
+	propertyDefinition,
+	tsParenthesizedType,
+	tsTypeAnnotation,
+	tsTypeReference
+} from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { call } from "../../testing/call";
-import { member } from "../../testing/member";
-import { parenthesized } from "../../testing/parenthesized";
-import { parenthesizedTypeAnnotation } from "../../testing/parenthesized-type-annotation";
-import { propertyDefinition } from "../../testing/property-definition";
-import { typeAnnotation } from "../../testing/type-annotation";
 import { isResourceField } from "./is-resource-field";
+
+const key = identifier("field");
 
 describe(isResourceField, () => {
 	it("should recognize a resource() initializer", () => {
 		expect.assertions(1);
 
-		expect(isResourceField(propertyDefinition({ value: call("resource") }))).toBe(true);
+		expect(isResourceField(propertyDefinition(key, { value: callExpression(identifier("resource")) }))).toBe(true);
 	});
 
 	it("should recognize an rxResource() initializer", () => {
 		expect.assertions(1);
 
-		expect(isResourceField(propertyDefinition({ value: call("rxResource") }))).toBe(true);
+		expect(isResourceField(propertyDefinition(key, { value: callExpression(identifier("rxResource")) }))).toBe(
+			true
+		);
 	});
 
 	it("should unwrap a parenthesized resource() initializer", () => {
 		expect.assertions(1);
 
-		expect(isResourceField(propertyDefinition({ value: parenthesized(call("resource")) }))).toBe(true);
+		const value = parenthesizedExpression(callExpression(identifier("resource")));
+
+		expect(isResourceField(propertyDefinition(key, { value }))).toBe(true);
 	});
 
 	it("should recognize a ResourceRef annotation", () => {
 		expect.assertions(1);
 
-		expect(isResourceField(propertyDefinition({ typeAnnotation: typeAnnotation("ResourceRef") }))).toBe(true);
+		const typeAnnotation = tsTypeAnnotation(tsTypeReference("ResourceRef"));
+
+		expect(isResourceField(propertyDefinition(key, { typeAnnotation }))).toBe(true);
 	});
 
 	it("should unwrap a parenthesized ResourceRef annotation", () => {
 		expect.assertions(1);
 
-		expect(
-			isResourceField(propertyDefinition({ typeAnnotation: parenthesizedTypeAnnotation("ResourceRef") }))
-		).toBe(true);
+		const typeAnnotation = tsTypeAnnotation(tsParenthesizedType(tsTypeReference("ResourceRef")));
+
+		expect(isResourceField(propertyDefinition(key, { typeAnnotation }))).toBe(true);
 	});
 
 	it("should reject a readonly resource field", () => {
 		expect.assertions(1);
 
-		expect(isResourceField(propertyDefinition({ readonly: true, value: call("resource") }))).toBe(false);
+		const field = propertyDefinition(key, { readonly: true, value: callExpression(identifier("resource")) });
+
+		expect(isResourceField(field)).toBe(false);
 	});
 
 	it("should reject a member callee such as core.resource", () => {
 		expect.assertions(1);
 
-		expect(
-			isResourceField(
-				propertyDefinition({
-					value: {
-						...call("resource"),
-						callee: member("core", "resource")
-					}
-				})
-			)
-		).toBe(false);
+		const value = callExpression(memberExpression(identifier("core"), identifier("resource")));
+
+		expect(isResourceField(propertyDefinition(key, { value }))).toBe(false);
 	});
 
 	it("should reject an unrelated field", () => {
 		expect.assertions(1);
 
-		expect(isResourceField(propertyDefinition({ value: identifier("value") }))).toBe(false);
+		expect(isResourceField(propertyDefinition(key, { value: identifier("value") }))).toBe(false);
 	});
 });

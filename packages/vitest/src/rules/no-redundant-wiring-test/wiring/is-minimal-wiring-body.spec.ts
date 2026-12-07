@@ -1,37 +1,36 @@
 import type { FunctionNode } from "@gabroberge/oxlint-estree";
-import { identifier } from "@gabroberge/oxlint-testing";
-import type { ESTree } from "@oxlint/plugins";
+import {
+	arrowFunctionExpression,
+	blockStatement,
+	callExpression,
+	expressionStatement,
+	identifier,
+	memberExpression
+} from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { arrow } from "../testing/arrow";
-import { block } from "../testing/block";
-import { call } from "../testing/call";
 import { expectDefined } from "../testing/expect-defined";
-import { expressionStatement } from "../testing/expression-statement";
-import { member } from "../testing/member";
 import { isMinimalWiringBody } from "./is-minimal-wiring-body";
 
 describe(isMinimalWiringBody, () => {
 	it("should accept an expression-bodied toBeDefined", () => {
 		expect.assertions(1);
 
-		expect(isMinimalWiringBody(arrow(expectDefined()))).toBe(true);
+		expect(isMinimalWiringBody(arrowFunctionExpression(expectDefined()))).toBe(true);
 	});
 
 	it("should accept a block of toBeDefined statements", () => {
 		expect.assertions(1);
 
-		expect(
-			isMinimalWiringBody(
-				arrow(block(expressionStatement(expectDefined()), expressionStatement(expectDefined())))
-			)
-		).toBe(true);
+		const body = blockStatement([expressionStatement(expectDefined()), expressionStatement(expectDefined())]);
+
+		expect(isMinimalWiringBody(arrowFunctionExpression(body))).toBe(true);
 	});
 
 	it("should reject an empty block", () => {
 		expect.assertions(1);
 
-		expect(isMinimalWiringBody(arrow(block()))).toBe(false);
+		expect(isMinimalWiringBody(arrowFunctionExpression())).toBe(false);
 	});
 
 	it("should reject a missing body", () => {
@@ -43,32 +42,19 @@ describe(isMinimalWiringBody, () => {
 	it("should reject another matcher in the block", () => {
 		expect.assertions(1);
 
-		expect(
-			isMinimalWiringBody(
-				arrow(
-					block(
-						expressionStatement(expectDefined()),
-						expressionStatement(
-							call(member(call(identifier("expect"), [identifier("worker")]), "toBe"), [])
-						)
-					)
-				)
-			)
-		).toBe(false);
+		const expectCall = callExpression(identifier("expect"), [identifier("worker")]);
+		const toBe = callExpression(memberExpression(expectCall, identifier("toBe")));
+		const body = blockStatement([expressionStatement(expectDefined()), expressionStatement(toBe)]);
+
+		expect(isMinimalWiringBody(arrowFunctionExpression(body))).toBe(false);
 	});
 
 	it("should reject a non-assertion statement", () => {
 		expect.assertions(1);
 
-		expect(
-			isMinimalWiringBody(
-				arrow(
-					block({
-						expression: call(member(identifier("worker"), "run"), []),
-						type: "ExpressionStatement"
-					} as ESTree.ExpressionStatement)
-				)
-			)
-		).toBe(false);
+		const run = callExpression(memberExpression(identifier("worker"), identifier("run")));
+		const body = blockStatement([expressionStatement(run)]);
+
+		expect(isMinimalWiringBody(arrowFunctionExpression(body))).toBe(false);
 	});
 });

@@ -1,12 +1,10 @@
+import { identifier, memberExpression } from "@gabroberge/oxlint-testing";
 import type { ESTree } from "@oxlint/plugins";
-
-import { identifier } from "./identifier";
-import { member } from "./member";
 
 export function testCallee(name: "it" | "test", modifier?: string): ESTree.Expression {
 	if (modifier === undefined) {
 		return identifier(name);
 	}
 
-	return member(identifier(name), modifier);
+	return memberExpression(identifier(name), identifier(modifier));
 }

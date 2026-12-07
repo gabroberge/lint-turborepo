@@ -1,13 +1,15 @@
-import { identifier } from "@gabroberge/oxlint-testing";
+import {
+	arrowFunctionExpression,
+	blockStatement,
+	callExpression,
+	expressionStatement,
+	identifier,
+	memberExpression,
+	stringLiteral
+} from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { arrow } from "../testing/arrow";
-import { block } from "../testing/block";
-import { call } from "../testing/call";
-import { expressionStatement } from "../testing/expression-statement";
 import { functionNode } from "../testing/function-node";
-import { member } from "../testing/member";
-import { title } from "../testing/title";
 import { wiringArrow } from "../testing/wiring-arrow";
 import { recordExecutableTest } from "./record-executable-test";
 
@@ -15,8 +17,7 @@ describe(recordExecutableTest, () => {
 	it("should record an executable wiring test", () => {
 		expect.assertions(1);
 
-		const callback = wiringArrow();
-		const node = call(identifier("it"), [title("is defined"), callback]);
+		const node = callExpression(identifier("it"), [stringLiteral("is defined"), wiringArrow()]);
 		const statement = expressionStatement(node);
 		const suite = functionNode();
 
@@ -31,7 +32,8 @@ describe(recordExecutableTest, () => {
 	it("should ignore a todo declaration", () => {
 		expect.assertions(1);
 
-		const node = call(member(identifier("it"), "todo"), [title("returns the result")]);
+		const callee = memberExpression(identifier("it"), identifier("todo"));
+		const node = callExpression(callee, [stringLiteral("returns the result")]);
 
 		expect(recordExecutableTest(node, functionNode(), null)).toBeNull();
 	});
@@ -39,8 +41,8 @@ describe(recordExecutableTest, () => {
 	it("should classify a behavioral body as not wiring", () => {
 		expect.assertions(1);
 
-		const callback = arrow(block(expressionStatement(call(identifier("worker"), []))));
-		const node = call(identifier("it"), [title("runs"), callback]);
+		const body = blockStatement([expressionStatement(callExpression(identifier("worker")))]);
+		const node = callExpression(identifier("it"), [stringLiteral("runs"), arrowFunctionExpression(body)]);
 
 		expect(recordExecutableTest(node, functionNode(), null)?.wiring).toBe(false);
 	});

@@ -1,7 +1,7 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import type { ESTree } from "@oxlint/plugins";
 import { describe, expect, it } from "vitest";
 
-import { identifier } from "../testing/identifier";
 import { node } from "../testing/node";
 import { authoredTree } from "./authored-tree";
 
@@ -11,12 +11,13 @@ describe(authoredTree, () => {
 			expect.assertions(1);
 
 			const authored = identifier("value");
-			const annotated = identifier("value", {
+			const annotated = {
+				...identifier("value"),
 				leadingComments: [{ type: "Line", value: " note" }],
 				loc: { end: { column: 1, line: 1 }, start: { column: 0, line: 1 } },
 				parent: identifier("owner"),
 				range: [0, 5]
-			});
+			};
 
 			expect(authoredTree(authored)).toStrictEqual(authoredTree(annotated));
 		});
@@ -49,7 +50,7 @@ describe(authoredTree, () => {
 			expect.assertions(1);
 
 			const plain = identifier("value");
-			const withMethod = identifier("value", { walk: () => undefined });
+			const withMethod = { ...identifier("value"), walk: (): undefined => undefined };
 
 			expect(authoredTree(plain)).toStrictEqual(authoredTree(withMethod));
 		});
@@ -59,12 +60,12 @@ describe(authoredTree, () => {
 		it("encodes them as strings", () => {
 			expect.assertions(2);
 
-			expect(authoredTree(identifier("value", { literal: 1n }))).toStrictEqual({
+			expect(authoredTree({ ...identifier("value"), literal: 1n })).toStrictEqual({
 				literal: "1n",
 				name: "value",
 				type: "Identifier"
 			});
-			expect(authoredTree(identifier("value", { literal: /ab/gi }))).toStrictEqual({
+			expect(authoredTree({ ...identifier("value"), literal: /ab/gi })).toStrictEqual({
 				literal: "/ab/gi",
 				name: "value",
 				type: "Identifier"

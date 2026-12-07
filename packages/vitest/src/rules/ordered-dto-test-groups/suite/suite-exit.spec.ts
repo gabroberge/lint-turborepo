@@ -1,8 +1,8 @@
+import { arrowFunctionExpression } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { arrowFunction } from "../testing/arrow-function";
-import { describeCall } from "../testing/describe-call";
-import { itCall } from "../testing/it-call";
+import { describeCall } from "../../../testing/describe-call";
+import { itCall } from "../../../testing/it-call";
 import type { Exit } from "../testing/record-exits";
 import { recordExits } from "../testing/record-exits";
 import { createSuiteExit } from "./suite-exit";
@@ -12,7 +12,7 @@ describe(createSuiteExit, () => {
 		it("notifies with the call and the callback", () => {
 			expect.assertions(1);
 
-			const body = arrowFunction();
+			const body = arrowFunctionExpression();
 			const call = describeCall(body);
 			const exits = recordExits(call, body);
 
@@ -24,8 +24,8 @@ describe(createSuiteExit, () => {
 		it("does not notify", () => {
 			expect.assertions(1);
 
-			const outer = arrowFunction();
-			const inner = arrowFunction();
+			const outer = arrowFunctionExpression();
+			const inner = arrowFunctionExpression();
 			const exits: Exit[] = [];
 			const walk = createSuiteExit((call, callback) => {
 				exits.push({ call, callback });
@@ -45,8 +45,8 @@ describe(createSuiteExit, () => {
 		it("notifies only for the suite", () => {
 			expect.assertions(1);
 
-			const outer = arrowFunction();
-			const inner = arrowFunction();
+			const outer = arrowFunctionExpression();
+			const inner = arrowFunctionExpression();
 			const suiteCall = describeCall(outer);
 			const exits: Exit[] = [];
 			const walk = createSuiteExit((call, callback) => {
@@ -68,8 +68,8 @@ describe(createSuiteExit, () => {
 		it("notifies for that suite", () => {
 			expect.assertions(1);
 
-			const first = arrowFunction();
-			const second = arrowFunction();
+			const first = arrowFunctionExpression();
+			const second = arrowFunctionExpression();
 			const firstCall = describeCall(first);
 			const secondCall = describeCall(second);
 			const exits: Exit[] = [];
@@ -95,7 +95,7 @@ describe(createSuiteExit, () => {
 		it("does not notify", () => {
 			expect.assertions(1);
 
-			const helper = arrowFunction();
+			const helper = arrowFunctionExpression();
 			const exits = recordExits(itCall(helper), helper);
 
 			expect(exits).toStrictEqual([]);

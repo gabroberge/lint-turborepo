@@ -1,21 +1,28 @@
+import {
+	identifier,
+	importDeclaration,
+	importNamespaceSpecifier,
+	importSpecifier,
+	stringLiteral
+} from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { importDeclaration } from "../testing/import-declaration";
-import { namespaceImport } from "../testing/namespace-import";
-import { specifier } from "../testing/specifier";
 import type { Binding } from "./binding-from-exported-name";
 import { collectImport } from "./collect-import";
+
+const nestCommon = stringLiteral("@nestjs/common");
 
 describe(collectImport, () => {
 	it("binds Nest HTTP and Controller specifiers, including aliases", () => {
 		expect.assertions(1);
 
 		const bindings = new Map<string, Binding>();
+		const specifiers = [
+			importSpecifier("Controller", { local: identifier("HttpController") }),
+			importSpecifier("Get", { local: identifier("Read") })
+		];
 
-		collectImport(
-			importDeclaration("@nestjs/common", [specifier("Controller", "HttpController"), specifier("Get", "Read")]),
-			bindings
-		);
+		collectImport(importDeclaration(specifiers, { source: nestCommon }), bindings);
 
 		expect(Object.fromEntries(bindings)).toStrictEqual({
 			HttpController: { type: "controller" },
@@ -27,8 +34,9 @@ describe(collectImport, () => {
 		expect.assertions(1);
 
 		const bindings = new Map<string, Binding>();
+		const specifiers = [importNamespaceSpecifier({ local: identifier("nest") })];
 
-		collectImport(namespaceImport("@nestjs/common", "nest"), bindings);
+		collectImport(importDeclaration(specifiers, { source: nestCommon }), bindings);
 
 		expect(Object.fromEntries(bindings)).toStrictEqual({
 			nest: { type: "namespace" }
@@ -39,8 +47,9 @@ describe(collectImport, () => {
 		expect.assertions(1);
 
 		const bindings = new Map<string, Binding>();
+		const source = stringLiteral("@nestjs/core");
 
-		collectImport(importDeclaration("@nestjs/core", [specifier("Get", "Get")]), bindings);
+		collectImport(importDeclaration([importSpecifier("Get")], { source }), bindings);
 
 		expect(bindings.size).toBe(0);
 	});
@@ -50,7 +59,10 @@ describe(collectImport, () => {
 
 		const bindings = new Map<string, Binding>();
 
-		collectImport(importDeclaration("@nestjs/common", [specifier("Get", "Get")], "type"), bindings);
+		collectImport(
+			importDeclaration([importSpecifier("Get")], { importKind: "type", source: nestCommon }),
+			bindings
+		);
 
 		expect(bindings.size).toBe(0);
 	});
