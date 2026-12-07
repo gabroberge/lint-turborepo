@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { expectedOutput, lintRuleCase, projectMessages } from "../../rule-case";
 import { noIfInTestTitleRule } from "./no-if-in-test-title";
+import { lint } from "./testing/lint";
 
 const ifInTitle = {
 	messageId: "ifInTitle" as const
@@ -149,18 +149,18 @@ describe("no-if-in-test-title", () => {
 	it.each(ruleCases.invalid)("$name", (testCase) => {
 		expect.assertions(2);
 
-		const result = lintRuleCase(noIfInTestTitleRule, "no-if-in-test-title", testCase);
+		const result = lint(testCase.code);
 
-		expect(projectMessages(noIfInTestTitleRule, result.messages, testCase.errors)).toStrictEqual(testCase.errors);
-		expect(result.output).toBe(expectedOutput(testCase));
+		expect(result.messages).toMatchObject(testCase.errors);
+		expect(result.output).toBe(testCase.code);
 	});
 
 	it.each(ruleCases.valid)("$name", (testCase) => {
 		expect.assertions(2);
 
-		const result = lintRuleCase(noIfInTestTitleRule, "no-if-in-test-title", testCase);
+		const result = lint(testCase.code);
 
-		expect(projectMessages(noIfInTestTitleRule, result.messages, [])).toStrictEqual([]);
-		expect(result.output).toBe(expectedOutput(testCase));
+		expect(result.messages).toStrictEqual([]);
+		expect(result.output).toBe(testCase.code);
 	});
 });

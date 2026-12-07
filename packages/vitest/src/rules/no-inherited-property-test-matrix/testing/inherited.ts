@@ -3,12 +3,12 @@ export function inherited(
 	owner: string,
 	line?: number
 ): {
-	data: { owner: string; property: string };
 	line?: number;
+	message: string;
 	messageId: "inheritedPropertyMatrix";
 } {
 	return {
-		data: { owner, property },
+		message: `\`${property}\` is inherited from \`${owner}\`. Test that inherited behavior on the declaring type. A subclass test may compose it with a property the subclass declares.`,
 		messageId: "inheritedPropertyMatrix" as const,
 		...(line !== undefined && { line })
 	};

@@ -1,8 +1,7 @@
 import { lines } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { expectedOutput, lintRuleCase, projectMessages } from "../../rule-case";
-import { noIdenticalTestBodyRule } from "./no-identical-test-body";
+import { lint } from "./testing/lint";
 
 const identicalBody = {
 	messageId: "identicalBody" as const
@@ -212,20 +211,18 @@ describe("no-identical-test-body", () => {
 	it.each(ruleCases.invalid)("$name", (testCase) => {
 		expect.assertions(2);
 
-		const result = lintRuleCase(noIdenticalTestBodyRule, "no-identical-test-body", testCase);
+		const result = lint(testCase.code);
 
-		expect(projectMessages(noIdenticalTestBodyRule, result.messages, testCase.errors)).toStrictEqual(
-			testCase.errors
-		);
-		expect(result.output).toBe(expectedOutput(testCase));
+		expect(result.messages).toMatchObject(testCase.errors);
+		expect(result.output).toBe(testCase.code);
 	});
 
 	it.each(ruleCases.valid)("$name", (testCase) => {
 		expect.assertions(2);
 
-		const result = lintRuleCase(noIdenticalTestBodyRule, "no-identical-test-body", testCase);
+		const result = lint(testCase.code);
 
-		expect(projectMessages(noIdenticalTestBodyRule, result.messages, [])).toStrictEqual([]);
-		expect(result.output).toBe(expectedOutput(testCase));
+		expect(result.messages).toStrictEqual([]);
+		expect(result.output).toBe(testCase.code);
 	});
 });

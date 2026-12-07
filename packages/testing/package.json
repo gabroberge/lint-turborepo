@@ -24,6 +24,7 @@
 		"@oxlint/plugins": "^1.86.0"
 	},
 	"peerDependencies": {
-		"eslint": "^10.13.0"
+		"eslint": "^10.13.0",
+		"typescript-eslint": "^8.68.0"
 	}
 }

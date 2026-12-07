@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { expectedOutput, lintRuleCase, projectMessages } from "../../rule-case";
-import { noTestOutsideDescribeRule } from "./no-test-outside-describe";
+import { lint } from "./testing/lint";
 
 const outsideDescribe = {
 	messageId: "outsideDescribe" as const
@@ -115,20 +114,18 @@ describe("no-test-outside-describe", () => {
 	it.each(ruleCases.invalid)("$name", (testCase) => {
 		expect.assertions(2);
 
-		const result = lintRuleCase(noTestOutsideDescribeRule, "no-test-outside-describe", testCase);
+		const result = lint(testCase.code);
 
-		expect(projectMessages(noTestOutsideDescribeRule, result.messages, testCase.errors)).toStrictEqual(
-			testCase.errors
-		);
-		expect(result.output).toBe(expectedOutput(testCase));
+		expect(result.messages).toMatchObject(testCase.errors);
+		expect(result.output).toBe(testCase.code);
 	});
 
 	it.each(ruleCases.valid)("$name", (testCase) => {
 		expect.assertions(2);
 
-		const result = lintRuleCase(noTestOutsideDescribeRule, "no-test-outside-describe", testCase);
+		const result = lint(testCase.code);
 
-		expect(projectMessages(noTestOutsideDescribeRule, result.messages, [])).toStrictEqual([]);
-		expect(result.output).toBe(expectedOutput(testCase));
+		expect(result.messages).toStrictEqual([]);
+		expect(result.output).toBe(testCase.code);
 	});
 });

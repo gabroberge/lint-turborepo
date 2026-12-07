@@ -1,8 +1,7 @@
 import { lines } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { expectedOutput, lintRuleCase, projectMessages } from "../../rule-case";
-import { noArrangeInTestRule } from "./no-arrange-in-test";
+import { lint } from "./testing/lint";
 
 describe("no-arrange-in-test", () => {
 	const ruleCases = {
@@ -414,18 +413,18 @@ describe("no-arrange-in-test", () => {
 	it.each(ruleCases.invalid)("$name", (testCase) => {
 		expect.assertions(2);
 
-		const result = lintRuleCase(noArrangeInTestRule, "no-arrange-in-test", testCase);
+		const result = lint(testCase.code);
 
-		expect(projectMessages(noArrangeInTestRule, result.messages, testCase.errors)).toStrictEqual(testCase.errors);
-		expect(result.output).toBe(expectedOutput(testCase));
+		expect(result.messages).toMatchObject(testCase.errors);
+		expect(result.output).toBe(testCase.code);
 	});
 
 	it.each(ruleCases.valid)("$name", (testCase) => {
 		expect.assertions(2);
 
-		const result = lintRuleCase(noArrangeInTestRule, "no-arrange-in-test", testCase);
+		const result = lint(testCase.code);
 
-		expect(projectMessages(noArrangeInTestRule, result.messages, [])).toStrictEqual([]);
-		expect(result.output).toBe(expectedOutput(testCase));
+		expect(result.messages).toStrictEqual([]);
+		expect(result.output).toBe(testCase.code);
 	});
 });
