@@ -51,7 +51,7 @@ bun run test:coverage
 bun run fallow:health -- --coverage coverage/coverage-final.json
 ```
 
-`test:coverage` runs every package's Vitest config as a project of one root run (`vitest.coverage.config.ts`) and writes a single `coverage/coverage-final.json`. The package `test` scripts and the turbo pipeline are unchanged. Package tests import other packages through their built output, so a source file counts as covered only by the specs of its own package. A shared helper needs its own unit tests to count as covered.
+`test:coverage` runs every package's Vitest config as a project of one root run (`vitest.coverage.config.ts`) and writes a single `coverage/coverage-final.json`. The package `test` scripts and the turbo pipeline are unchanged. Package tests import other packages through their built output. Cross-package execution through built artifacts is not currently attributed to the corresponding source files. Coverage of shared helpers therefore depends on tests that exercise their source implementations within their own package.
 
 ## Accepted import cycles
 
@@ -61,7 +61,7 @@ Some helpers are mutually recursive by design, and the repo keeps one function p
 - `oxlint-estree` `static-value/`: `staticValueKey` recurses into array elements and object property values.
 - `no-inherited-property-test-matrix`: `locate/` follows default exports, re-exports and imports from module to module, and `ownership/` walks up the heritage chain.
 
-A cycle is unsafe in ESM when a module reads an imported binding while it is evaluating, before the module that exports it has finished evaluating. That happens with a top-level value computed from a function in the cycle, or a class that extends a class from the cycle. These modules only declare functions: the mutual calls happen while linting, after every module has evaluated. Do not restructure them only to satisfy Fallow.
+An ESM import cycle can fail when module evaluation accesses an imported binding that has not yet been initialized. The accepted cycles contain function declarations whose mutual calls occur during linting, after module initialization. Do not restructure these implementations solely to eliminate import cycles.
 
 `circular-dependencies` stays at `error`, and each accepted cycle is listed with its exact files in `circularDependencies.allow` of `config/fallow/circular-dependencies.jsonc`. Its paths are relative to the project root, like every path in `allow`, not to that file. Any other cycle fails `fallow dead-code`, including one that shares files with an accepted cycle. When a recursive group gains or loses a file, update its entries, and only after checking that the new modules still evaluate nothing from the cycle. An entry that no longer matches a cycle only prints a note, without failing, so remove stale entries by hand.
 
@@ -74,7 +74,7 @@ bun run fallow:dupes -- --near --min-tokens 30 --min-lines 3
 bun run fallow:dupes -- --mode semantic
 ```
 
-- The near-miss run reaches short production helpers and the small AST builders (`call`, `member`, `describeCall`, …), which are about 20 to 45 tokens. A helper group in rule-local `testing/` folders usually means a builder belongs in `@gabroberge/oxlint-testing` or `packages/vitest/src/testing/`.
+- The near-miss run reaches shorter production helpers and some of the small AST builders that fall below the default thresholds. A helper group in rule-local `testing/` folders usually means a builder belongs in `@gabroberge/oxlint-testing` or `packages/vitest/src/testing/`.
 - `semantic` mode ignores identifiers and literals, so it matches code with the same shape under different names.
 
 Both runs report the expected similarity below alongside real findings, so read each group before acting on it. Lower thresholds, such as `--min-tokens 20`, mostly add three- to five-line idioms: type guards, builders and package configs.
@@ -91,7 +91,7 @@ These findings are not debt:
 
 ## CI
 
-The CI workflow runs each analysis as its own job, after `oxfmt` and alongside `packages`. The jobs do not depend on each other, so each one reports its findings even when another fails. All three block the workflow.
+The CI workflow runs each analysis as its own job, alongside `packages`, once `oxfmt` succeeds. The three jobs do not depend on each other, so each one reports its findings even when another fails. All three block the workflow.
 
 | Job                | Command                                                            |
 | ------------------ | ------------------------------------------------------------------ |
@@ -101,6 +101,6 @@ The CI workflow runs each analysis as its own job, after `oxfmt` and alongside `
 
 - `fallow dead-code` fails on any finding whose rule is `error`. Unused dev dependencies stay `warn` by default. It reads the sources directly and needs no build.
 - `fallow dupes` exits 0 when it finds clone groups, so the job passes `--fail-on-issues`. The default thresholds apply, and any clone group fails the job.
-- `fallow health` fails on any function above the complexity or CRAP thresholds, after the overrides in `.fallowrc.jsonc`. The job builds the packages and runs `test:coverage` first, so CRAP scores use measured coverage. See [Coverage](#coverage). It fetches the full Git history for hotspots and refactoring targets.
+- `fallow health` fails on any function above the cyclomatic, cognitive or CRAP thresholds, after the overrides in `.fallowrc.jsonc`. Functions longer than `maxUnitSize` are listed as large functions without failing the job, and the file length check is off by default. The job builds the packages and runs `test:coverage` first, so CRAP scores use measured coverage. See [Coverage](#coverage). It fetches the full Git history for hotspots and refactoring targets.
 
 The deeper duplication audits and the opt-in rules (`test-only-exports`, `private-type-leaks`) stay out of CI.
