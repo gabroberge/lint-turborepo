@@ -97,7 +97,11 @@ describe("no-anonymous-return-type", () => {
 			["no return type", "function load() { return { id: '' }; }"],
 			["a Record", "function load(): Record<string, number> { return {}; }"],
 			["an object type in a parameter", "function save(user: { id: string }): void {}"],
-			["a function type returning a named type", "type Load = () => User;\ntype User = { id: string };"]
+			["a function type returning a named type", "type Load = () => User;\ntype User = { id: string };"],
+			[
+				"an object type in a parameter of a returned function",
+				"function loader(): (options: { id: string }) => void { return () => {}; }"
+			]
 		])("does not report %s", (_, code) => {
 			expect.assertions(2);
 
