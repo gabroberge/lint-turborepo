@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { staticMemberName } from "./static-member-name";
 
 function member(property: ESTree.Node, computed: boolean): ESTree.MemberExpression {
-	return memberExpression(identifier("service"), property as ESTree.Expression, computed);
+	return memberExpression(identifier("service"), property as ESTree.Expression, { computed });
 }
 
 describe(staticMemberName, () => {

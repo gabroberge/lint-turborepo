@@ -1,6 +1,6 @@
+import { identifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { identifier } from "../testing/identifier";
 import { isViOrJestIdentifier } from "./is-vi-or-jest-identifier";
 
 describe(isViOrJestIdentifier, () => {

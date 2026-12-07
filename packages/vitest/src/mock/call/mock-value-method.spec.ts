@@ -1,7 +1,6 @@
+import { callExpression, identifier, memberExpression } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { identifier } from "../testing/identifier";
-import { methodCall } from "../testing/method-call";
 import { mockValueMethod } from "./mock-value-method";
 
 describe(mockValueMethod, () => {
@@ -17,18 +16,20 @@ describe(mockValueMethod, () => {
 	])("should return %s", (method) => {
 		expect.assertions(1);
 
-		expect(mockValueMethod(methodCall(identifier("spy"), method))).toBe(method);
+		expect(mockValueMethod(callExpression(memberExpression(identifier("spy"), identifier(method))))).toBe(method);
 	});
 
 	it.each(["mockReset", "mockRestore", "mockClear", "mockName"])("should reject %s", (method) => {
 		expect.assertions(1);
 
-		expect(mockValueMethod(methodCall(identifier("spy"), method))).toBeNull();
+		expect(mockValueMethod(callExpression(memberExpression(identifier("spy"), identifier(method))))).toBeNull();
 	});
 
 	it("should reject computed access", () => {
 		expect.assertions(1);
 
-		expect(mockValueMethod(methodCall(identifier("spy"), "mockReturnValue", { computed: true }))).toBeNull();
+		const callee = memberExpression(identifier("spy"), identifier("mockReturnValue"), { computed: true });
+
+		expect(mockValueMethod(callExpression(callee))).toBeNull();
 	});
 });
