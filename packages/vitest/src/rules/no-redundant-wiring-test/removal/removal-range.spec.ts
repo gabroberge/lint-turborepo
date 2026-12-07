@@ -1,3 +1,4 @@
+import { lineStartOf } from "@gabroberge/oxlint-estree";
 import { describe, expect, it } from "vitest";
 
 import { statementCovering } from "../testing/statement-covering";
@@ -25,7 +26,7 @@ describe(removalRange, () => {
 
 		const source = '\t// setup stays.\n\n\tit("x", () => {});\n';
 		const statement = statementCovering(source, 'it("x", () => {})');
-		const lineStart = source.lastIndexOf("\n", statement.range[0] - 1) + 1;
+		const lineStart = lineStartOf(source, statement.range[0]);
 
 		expect(removalRange(source, statement)).toStrictEqual([lineStart, source.length]);
 	});

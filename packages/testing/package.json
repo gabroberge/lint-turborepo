@@ -1,0 +1,29 @@
+{
+	"name": "@gabroberge/oxlint-testing",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Test helpers shared by the lint plugin packages.",
+	"license": "MIT",
+	"author": "Gabriel Roberge",
+	"type": "module",
+	"main": "./dist/index.mjs",
+	"types": "./dist/index.d.mts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.mts",
+			"default": "./dist/index.mjs"
+		}
+	},
+	"scripts": {
+		"build": "tsdown",
+		"lint": "eslint \"src/**/*.ts\"",
+		"test": "vitest run",
+		"typecheck": "tsc -p tsconfig.json --noEmit"
+	},
+	"dependencies": {
+		"@oxlint/plugins": "^1.86.0"
+	},
+	"peerDependencies": {
+		"eslint": "^10.13.0"
+	}
+}

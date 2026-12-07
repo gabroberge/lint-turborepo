@@ -24,6 +24,7 @@ export const config: SheriffConfig = {
 		estree: "./packages/estree/src/index.ts",
 		nestjs: "./packages/nestjs/src/index.ts",
 		plugin: "./packages/plugin/src/index.ts",
+		testing: "./packages/testing/src/index.ts",
 		typescript: "./packages/typescript/src/index.ts",
 		vitest: "./packages/vitest/src/index.ts"
 	},

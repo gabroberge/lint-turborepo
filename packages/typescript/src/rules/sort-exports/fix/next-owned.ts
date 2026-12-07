@@ -1,8 +1,8 @@
+import { ownedLineStart } from "@gabroberge/oxlint-estree";
 import type { SourceCode } from "@oxlint/plugins";
 
 import type { ExportFrom } from "../statement/is-export-from";
 import { blankSeparator } from "./blank-separator";
-import { ownedStart } from "./owned-start";
 
 export function nextOwned(
 	source: string,
@@ -10,7 +10,7 @@ export function nextOwned(
 	cursor: number,
 	statement: ExportFrom
 ): { separator: string; statement: ExportFrom; text: string } | null {
-	const start = ownedStart(source, sourceCode, statement);
+	const start = ownedLineStart(sourceCode, statement);
 	if (start < cursor) {
 		return null;
 	}

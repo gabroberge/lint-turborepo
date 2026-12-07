@@ -1,7 +1,7 @@
+import { lines } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { requireArraySpeciesRule } from "./require-array-species";
-import { lines } from "./testing/lines";
 import { lint } from "./testing/lint";
 
 const missingSpecies = {

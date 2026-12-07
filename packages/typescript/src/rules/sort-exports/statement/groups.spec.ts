@@ -1,6 +1,6 @@
+import { lines } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { lines } from "../testing/lines";
 import { parse } from "../testing/parse";
 import { groups } from "./groups";
 import { modulePath } from "./module-path";

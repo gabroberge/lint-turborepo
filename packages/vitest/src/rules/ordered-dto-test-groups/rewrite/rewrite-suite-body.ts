@@ -1,6 +1,6 @@
+import { ownedLineStart } from "@gabroberge/oxlint-estree";
 import type { ESTree, SourceCode } from "@oxlint/plugins";
 
-import { ownedStart } from "./owned-start";
 import { statementEnd } from "./statement-end";
 import { stitch } from "./stitch";
 
@@ -28,7 +28,7 @@ export function rewriteSuiteBody(
 			return null;
 		}
 
-		let start = ownedStart(source, sourceCode, statement);
+		let start = ownedLineStart(sourceCode, statement);
 		if (start < cursor) {
 			start = cursor;
 		}
