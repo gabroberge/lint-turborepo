@@ -36,12 +36,24 @@ traverse(program, (child) => {
 
 ### Ranges and unwrap
 
-| Export                    | Role                                          |
-| ------------------------- | --------------------------------------------- |
-| `startOf` / `endOf`       | Bounds of a ranged node                       |
-| `Ranged`                  | Something with `range`                        |
-| `unwrapExpression`        | Strip grouping and other transparent wrappers |
-| `unwrapAwaitedExpression` | Also unwrap `await`                           |
+| Export                    | Role                                                   |
+| ------------------------- | ------------------------------------------------------ |
+| `startOf` / `endOf`       | Bounds of a ranged node                                |
+| `lineStartOf`             | The offset where the line containing an offset starts  |
+| `indentOf`                | The spaces and tabs before a node on its line, or `""` |
+| `Ranged`                  | Something with `range`                                 |
+| `unwrapExpression`        | Strip grouping and other transparent wrappers          |
+| `unwrapAwaitedExpression` | Also unwrap `await`                                    |
+
+### Imports and lists
+
+| Export                   | Role                                                                       |
+| ------------------------ | -------------------------------------------------------------------------- |
+| `namedSpecifiers`        | The `{ … }` specifiers of an import                                        |
+| `defaultSpecifier`       | The default specifier of an import, or `null`                              |
+| `inlineTypeSpecifiers`   | The named specifiers written with an inline `type`                         |
+| `inlineTypeKeywordRange` | The inline `type` keyword of an import or export specifier, with its space |
+| `listItemRemovalRange`   | The range that removes one item and one comma from a comma-separated list  |
 
 ### Shape
 
