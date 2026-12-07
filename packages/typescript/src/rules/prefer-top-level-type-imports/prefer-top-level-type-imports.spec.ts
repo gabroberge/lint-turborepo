@@ -77,6 +77,27 @@ describe("prefer-top-level-type-imports", () => {
 
 			expect(result.output).toBe(lines('import type { A } from "./a.json" with { type: "json" };'));
 		});
+
+		it("keeps a comment between type and the name", () => {
+			expect.assertions(1);
+
+			const result = lint(lines('import { type /* a */ A, type B /* b */ } from "x";'));
+
+			expect(result.output).toBe(lines('import type { /* a */ A, B /* b */ } from "x";'));
+		});
+
+		// With verbatimModuleSyntax, `import { type A } from "x"` still loads
+		// "x" at runtime (TypeScript emits `import {} from "x"`), while
+		// `import type` is erased. The fix drops that load on purpose, like
+		// typescript-eslint's no-import-type-side-effects: an import that only
+		// brings in types is not a way to run a module.
+		it("erases the import entirely, side-effect load included", () => {
+			expect.assertions(1);
+
+			const result = lint(lines('import { type A, type B } from "./polyfill";'));
+
+			expect(result.output).toBe(lines('import type { A, B } from "./polyfill";'));
+		});
 	});
 
 	describe("when the import also brings in values", () => {
@@ -170,6 +191,106 @@ describe("prefer-top-level-type-imports", () => {
 			const result = lint(lines('import { type A, B } from "x"'));
 
 			expect(result.output).toBe(lines('import { B } from "x"', 'import type { A } from "x"'));
+		});
+	});
+
+	describe("when the specifiers have comments", () => {
+		it("moves a comment between type and the name with the type", () => {
+			expect.assertions(1);
+
+			const result = lint(lines('import { type /* a */ A, B } from "x";'));
+
+			expect(result.output).toBe(lines('import { B } from "x";', 'import type { /* a */ A } from "x";'));
+		});
+
+		it("moves the comments around a moved specifier with it", () => {
+			expect.assertions(1);
+
+			const result = lint(lines('import { /* before */ type A /* after */, B } from "x";'));
+
+			expect(result.output).toBe(
+				lines('import { B } from "x";', 'import type { /* before */ A /* after */ } from "x";')
+			);
+		});
+
+		it("leaves the comment of a value that stays", () => {
+			expect.assertions(1);
+
+			const result = lint(lines('import { type A, /* b */ B } from "x";'));
+
+			expect(result.output).toBe(lines('import { /* b */ B } from "x";', 'import type { A } from "x";'));
+		});
+
+		it("leaves the comment after a value that stays", () => {
+			expect.assertions(1);
+
+			const result = lint(lines('import { B /* b */, type A } from "x";'));
+
+			expect(result.output).toBe(lines('import { B /* b */ } from "x";', 'import type { A } from "x";'));
+		});
+
+		it("keeps a comment inside the braces after a default import", () => {
+			expect.assertions(1);
+
+			const result = lint(lines('import D /* d */, { type A /* a */ } from "x";'));
+
+			expect(result.output).toBe(lines('import D /* d */ from "x";', 'import type { A /* a */ } from "x";'));
+		});
+
+		it("writes the new import over several lines to keep line comments", () => {
+			expect.assertions(1);
+
+			const result = lint(
+				lines(
+					"import {",
+					"\t// the A type",
+					"\ttype A,",
+					"\tB, // a value",
+					"\ttype C // the C type",
+					'} from "x";'
+				)
+			);
+
+			expect(result.output).toBe(
+				lines(
+					"import {",
+					"\tB, // a value",
+					'} from "x";',
+					"import type {",
+					"\t// the A type",
+					"\tA,",
+					"\tC, // the C type",
+					'} from "x";'
+				)
+			);
+		});
+	});
+
+	describe("when a comment follows the statement", () => {
+		it("keeps the comment on the original import", () => {
+			expect.assertions(1);
+
+			const result = lint(lines('import { type A, B } from "x"; // note'));
+
+			expect(result.output).toBe(lines('import { B } from "x"; // note', 'import type { A } from "x";'));
+		});
+
+		it("keeps every comment on that line", () => {
+			expect.assertions(1);
+
+			const result = lint(lines('import D, { type A } from "x" /* one */ // two', "const c = 1;"));
+
+			expect(result.output).toBe(
+				lines('import D from "x" /* one */ // two', 'import type { A } from "x"', "const c = 1;")
+			);
+		});
+
+		it("does not take a comment from the next line", () => {
+			expect.assertions(1);
+
+			const result = lint(lines('import { type A, B } from "x";', "// next"));
+
+			expect(result.output).toBe(lines('import { B } from "x";', 'import type { A } from "x";', "// next"));
 		});
 	});
 

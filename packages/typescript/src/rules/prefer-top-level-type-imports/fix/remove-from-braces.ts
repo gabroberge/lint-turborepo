@@ -1,8 +1,13 @@
 import { listItemRemovalRange, namedSpecifiers } from "@gabroberge/oxlint-estree";
-import type { ESTree, Fix, Fixer, SourceCode } from "@oxlint/plugins";
+import type { ESTree, Fix, Fixer, Ranged, SourceCode } from "@oxlint/plugins";
 
 import { removeBraces } from "./remove-braces";
+import { specifierSpan } from "./specifier-span";
 
+/**
+ * Removes the inline type specifiers from the braces. Each one leaves with its
+ * own comments, and the comments of the specifiers that stay are kept.
+ */
 export function removeFromBraces(
 	fixer: Fixer,
 	sourceCode: SourceCode,
@@ -16,7 +21,22 @@ export function removeFromBraces(
 		return [removeBraces(fixer, sourceCode, node)];
 	}
 
-	return named.flatMap((specifier, index) =>
-		removed.has(specifier) ? [fixer.removeRange(listItemRemovalRange(named, removed, index))] : []
-	);
+	const spans: Ranged[] = [];
+	const removedSpans = new Set<Ranged>();
+	for (const specifier of named) {
+		const span = specifierSpan(sourceCode, specifier);
+		spans.push(span);
+		if (removed.has(specifier)) {
+			removedSpans.add(span);
+		}
+	}
+
+	const fixes: Fix[] = [];
+	for (const [index, span] of spans.entries()) {
+		if (removedSpans.has(span)) {
+			fixes.push(fixer.removeRange(listItemRemovalRange(spans, removedSpans, index)));
+		}
+	}
+
+	return fixes;
 }

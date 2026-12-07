@@ -2,12 +2,21 @@ import type { ESTree } from "@oxlint/plugins";
 
 import { startOf } from "../range/start-of";
 
-/**
- * The inline `type` keyword of an import or export specifier, with the space
- * after it. Removing the range leaves the name and any `as` alias.
- */
-export function inlineTypeKeywordRange(specifier: ESTree.ExportSpecifier | ESTree.ImportSpecifier): [number, number] {
-	const name = specifier.type === "ImportSpecifier" ? specifier.imported : specifier.local;
+const TYPE_KEYWORD = "type";
 
-	return [startOf(specifier), startOf(name)];
+/**
+ * The inline `type` keyword of an import or export specifier, with the
+ * whitespace after it. Removing the range leaves the rest of the specifier,
+ * comments included.
+ */
+export function inlineTypeKeywordRange(
+	text: string,
+	specifier: ESTree.ExportSpecifier | ESTree.ImportSpecifier
+): [number, number] {
+	const start = startOf(specifier);
+	const whitespace = /\s*/uy;
+	whitespace.lastIndex = start + TYPE_KEYWORD.length;
+	whitespace.exec(text);
+
+	return [start, whitespace.lastIndex];
 }

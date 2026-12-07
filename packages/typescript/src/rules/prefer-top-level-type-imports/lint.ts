@@ -14,13 +14,13 @@ export function lint(context: Context, node: ESTree.ImportDeclaration): void {
 		return;
 	}
 
-	const everySpecifierIsInlineType = inlineTypes.length === node.specifiers.length;
-
 	context.report({
 		fix(fixer) {
-			return everySpecifierIsInlineType
-				? hoistType(fixer, node, inlineTypes)
-				: splitOut(fixer, context.sourceCode, node, inlineTypes);
+			if (inlineTypes.length === node.specifiers.length) {
+				return hoistType(fixer, context.sourceCode.text, node, inlineTypes);
+			}
+
+			return splitOut(fixer, context.sourceCode, node, inlineTypes);
 		},
 		messageId: "inlineType",
 		node
