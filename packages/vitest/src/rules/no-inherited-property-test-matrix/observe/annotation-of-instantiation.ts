@@ -1,7 +1,6 @@
-import { unwrapAwaitedExpression } from "@gabroberge/oxlint-estree";
+import { annotatedTypeName, unwrapAwaitedExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
-import { annotationName } from "../type/annotation-name";
 import { isInstantiation } from "./is-instantiation";
 
 export interface InstantiationAnnotation {
@@ -15,7 +14,7 @@ export function annotationOfInstantiation(node: ESTree.Node): InstantiationAnnot
 		return null;
 	}
 
-	const annotation = annotationName(node.id);
+	const annotation = annotatedTypeName(node.id);
 	if (annotation === null) {
 		return null;
 	}

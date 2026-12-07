@@ -26,6 +26,7 @@ traverse(program, (child) => {
 
 | Export                                         | Role                                                                |
 | ---------------------------------------------- | ------------------------------------------------------------------- |
+| `annotatedTypeName`                            | The name of the type a binding or field is annotated with           |
 | `bindsName`                                    | Whether a binding introduces a name                                 |
 | `decoratorTarget`                              | The callee of `@X()`, or `X` itself for `@X`                        |
 | `exportedName`                                 | The exported name of a specifier                                    |

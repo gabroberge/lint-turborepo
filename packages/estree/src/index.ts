@@ -20,6 +20,7 @@ export { inlineTypeSpecifiers } from "./import/inline-type-specifiers";
 export { namedSpecifiers } from "./import/named-specifiers";
 export { asArray } from "./list/as-array";
 export { listItemRemovalRange } from "./list/list-item-removal-range";
+export { annotatedTypeName } from "./name/annotated-type-name";
 export { bindsName } from "./name/binds-name";
 export { exportedName } from "./name/exported-name";
 export { identifierName } from "./name/identifier-name";
