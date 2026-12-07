@@ -1,9 +1,15 @@
 import type { ESTree } from "@oxlint/plugins";
 import tseslint from "typescript-eslint";
 
-const parser = tseslint.parser as {
-	parseForESLint: (text: string, options: Record<string, unknown>) => { ast: ESTree.Program };
-};
+interface ProgramParser {
+	parseForESLint: (text: string, options: Record<string, unknown>) => ProgramParseResult;
+}
+
+interface ProgramParseResult {
+	ast: ESTree.Program;
+}
+
+const parser = tseslint.parser as ProgramParser;
 
 export function program(code: string): ESTree.Program {
 	return parser.parseForESLint(code, {

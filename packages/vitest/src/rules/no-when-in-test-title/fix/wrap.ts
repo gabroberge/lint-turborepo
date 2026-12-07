@@ -4,17 +4,14 @@ import { statementBounds } from "../statement/bounds";
 import { indentStatement } from "../statement/indent";
 import { hasBehaviorSensitiveNewline } from "../statement/sensitive-newline";
 import type { SplitTitle } from "../title/split-when";
+import type { Replacement } from "./replacement";
 import { withSemicolon } from "./with-semicolon";
 
 /**
  * Wrap the test in `describe("<when> <condition>", …)` and keep the call
  * as the behavioral outcome.
  */
-export function wrapTest(
-	source: string,
-	testCall: ESTree.CallExpression,
-	split: SplitTitle
-): { range: [number, number]; text: string } | null {
+export function wrapTest(source: string, testCall: ESTree.CallExpression, split: SplitTitle): Replacement | null {
 	const bounds = statementBounds(source, testCall);
 	if (bounds === null) {
 		return null;

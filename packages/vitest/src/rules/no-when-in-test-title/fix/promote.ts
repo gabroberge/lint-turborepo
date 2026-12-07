@@ -7,6 +7,7 @@ import { renderInnerFunction } from "../render/inner-function";
 import { statementBounds } from "../statement/bounds";
 import { hasBehaviorSensitiveNewline } from "../statement/sensitive-newline";
 import type { SplitTitle } from "../title/split-when";
+import type { Replacement } from "./replacement";
 
 /**
  * Move a condition-only parameterized title onto `describe.each` / `describe.for`
@@ -16,7 +17,7 @@ export function promoteParameterizedTest(
 	source: string,
 	testCall: ESTree.CallExpression,
 	split: SplitTitle
-): { range: [number, number]; text: string } | null {
+): Replacement | null {
 	const bounds = statementBounds(source, testCall);
 	if (bounds === null) {
 		return null;

@@ -3,12 +3,8 @@ import type { ESTree } from "@oxlint/plugins";
 import { classifyPlaceholders } from "../placeholder/classify";
 import { splitTestTitle } from "../title/split-test-title";
 import { promoteParameterizedTest } from "./promote";
+import type { Replacement } from "./replacement";
 import { wrapTest } from "./wrap";
-
-export interface Replacement {
-	range: [number, number];
-	text: string;
-}
 
 /**
  * Chooses the safe rewrite for a `when` in a test title, or `null` when no
