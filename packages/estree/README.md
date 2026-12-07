@@ -46,6 +46,7 @@ traverse(program, (child) => {
 | `startOf` / `endOf`       | Bounds of a ranged node                                                                    |
 | `lineStartOf`             | The offset where the line containing an offset starts                                      |
 | `indentOf`                | The spaces and tabs before a node on its line, or `""`                                     |
+| `lineIndent`              | The whitespace before a node on its line, or `null` when code comes first                  |
 | `ownedLineStart`          | Where a node starts with the comments directly above it, snapped to the start of that line |
 | `Ranged`                  | Something with `range`                                                                     |
 | `unwrapExpression`        | Strip grouping and other transparent wrappers                                              |

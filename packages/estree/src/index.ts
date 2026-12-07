@@ -34,6 +34,7 @@ export { staticTextMatches } from "./name/static-text-matches";
 export { typeReferenceName } from "./name/type-reference-name";
 export { endOf } from "./range/end-of";
 export { indentOf } from "./range/indent-of";
+export { lineIndent } from "./range/line-indent";
 export { lineStartOf } from "./range/line-start-of";
 export { ownedLineStart } from "./range/owned-line-start";
 export type { Ranged } from "./range/ranged";
