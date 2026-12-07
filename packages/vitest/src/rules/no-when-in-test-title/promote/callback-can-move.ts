@@ -3,6 +3,8 @@ import { containsNodeType } from "@gabroberge/oxlint-estree";
 
 import { hasComment } from "../source/has-comment";
 
+type Parameter = FunctionNode["params"][number];
+
 /**
  * Whether this callback can be rewritten as the inner `it` / `test` when the
  * dataset moves to `describe`. Comments in the header, `this`, defaults,
@@ -17,53 +19,50 @@ export function callbackCanMove(callback: FunctionNode, source: string, factoryN
 		return false;
 	}
 
-	if (hasComment(source.slice(callback.range[0], callback.body.range[0])) && callback.params.length === 0) {
+	if (signatureHasComment(callback, callback.body.range[0], source)) {
 		return false;
 	}
 
-	for (const param of callback.params) {
-		if (param.type === "TSParameterProperty") {
-			return false;
-		}
+	return callback.params.every((param) => parameterCanMove(param, factoryName));
+}
 
-		if (param.type === "Identifier" && param.name === "this") {
-			return false;
-		}
-
-		if (factoryName === "for" && param.type === "RestElement") {
-			return false;
-		}
-
-		if (containsNodeType(param, "AssignmentPattern")) {
-			return false;
-		}
-
-		if ("decorators" in param && Array.isArray(param.decorators) && param.decorators.length > 0) {
-			return false;
-		}
+function parameterCanMove(param: Parameter, factoryName: "each" | "for"): boolean {
+	if (param.type === "TSParameterProperty") {
+		return false;
 	}
 
-	if (callback.params.length > 0) {
-		const firstParam = callback.params[0];
-		if (firstParam === undefined) {
-			return false;
-		}
-
-		const lastParam = callback.params[callback.params.length - 1];
-		if (lastParam === undefined) {
-			return false;
-		}
-
-		const header = source.slice(callback.range[0], firstParam.range[0]);
-		if (hasComment(header)) {
-			return false;
-		}
-
-		const trailer = source.slice(lastParam.range[1], callback.body.range[0]);
-		if (hasComment(trailer)) {
-			return false;
-		}
+	if (param.type === "Identifier" && param.name === "this") {
+		return false;
 	}
 
-	return true;
+	if (factoryName === "for" && param.type === "RestElement") {
+		return false;
+	}
+
+	if (containsNodeType(param, "AssignmentPattern")) {
+		return false;
+	}
+
+	return !("decorators" in param && Array.isArray(param.decorators) && param.decorators.length > 0);
+}
+
+/**
+ * The parameter list is rewritten, so a comment around it would be lost: before
+ * the first parameter, after the last one, or anywhere in an empty list.
+ */
+function signatureHasComment(callback: FunctionNode, bodyStart: number, source: string): boolean {
+	const first = callback.params.at(0);
+	if (first === undefined) {
+		return hasComment(source.slice(callback.range[0], bodyStart));
+	}
+
+	const last = callback.params.at(-1);
+	if (last === undefined) {
+		return hasComment(source.slice(callback.range[0], bodyStart));
+	}
+
+	return (
+		hasComment(source.slice(callback.range[0], first.range[0])) ||
+		hasComment(source.slice(last.range[1], bodyStart))
+	);
 }
