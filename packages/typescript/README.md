@@ -24,6 +24,7 @@ export default [typescript.configs.recommended];
 {
 	"jsPlugins": ["@gabroberge/eslint-plugin-typescript"],
 	"rules": {
+		"typescript/no-anonymous-return-type": "error",
 		"typescript/prefer-top-level-type-imports": "error",
 		"typescript/require-array-species": "warn",
 		"typescript/sort-exports": "error"
@@ -42,9 +43,12 @@ export default [typescript.configs.recommended];
 
 | Rule                                       | Recommended | Fix | Default | What it reports                                                                                          |
 | ------------------------------------------ | ----------- | --- | ------- | -------------------------------------------------------------------------------------------------------- |
+| `typescript/no-anonymous-return-type`      | yes         |     | error   | An object type written inline in a return type, such as `function load(): { id: string }`                |
 | `typescript/prefer-top-level-type-imports` | yes         | yes | error   | An import with inline `type` specifiers, such as `import { type A } from "x"`                            |
 | `typescript/require-array-species`         | yes         |     | warn    | An `Array` subclass that does not declare `Symbol.species`                                               |
 | `typescript/sort-exports`                  | yes         | yes | error   | Consecutive `export … from` statements that are not sorted by module path, then by the names they export |
+
+`no-anonymous-return-type` checks functions, methods, overloads, call and construct signatures, and function types such as `type Load = () => { id: string }`. It also reports an object type nested in the return type, such as `Promise<{ id: string }>`, once per outermost object type. The rule is syntactic: only written return types are checked, not inferred ones.
 
 `prefer-top-level-type-imports` is the `prefer-top-level` style of import-x's `consistent-type-specifier-style`, with no other style. When every named specifier is an inline type, the fix writes `import type { … }`. When the import also has values or a default, the fix keeps those and adds an `import type` on the next line, with the same import attributes. It does not merge that line with an existing `import type` from the same module. `export { type A } from "x"` is not checked.
 
