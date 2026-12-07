@@ -54,6 +54,7 @@ traverse(program, (child) => {
 | `defaultSpecifier`       | The default specifier of an import, or `null`                                            |
 | `inlineTypeSpecifiers`   | The named specifiers written with an inline `type`                                       |
 | `inlineTypeKeywordRange` | The inline `type` keyword of an import or export specifier, with the whitespace after it |
+| `asArray`                | The value itself when it is an array, otherwise an array that holds it                   |
 | `listItemRemovalRange`   | The range that removes one item and one comma from a comma-separated list                |
 
 ### Comments

@@ -1,5 +1,6 @@
 import type { ESTree } from "@oxlint/plugins";
 
+import { asArray } from "../list/as-array";
 import { isNode } from "./is-node";
 
 const skippedKeys = new Set(["loc", "parent", "range"]);
@@ -20,7 +21,7 @@ export function containsNodeType(node: ESTree.Node, type: string): boolean {
 				continue;
 			}
 
-			const items: unknown[] = [value].flat();
+			const items = asArray<unknown>(value);
 			for (const item of items) {
 				if (isNode(item) && contains(item)) {
 					return true;

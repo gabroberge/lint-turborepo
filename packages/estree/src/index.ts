@@ -8,6 +8,7 @@ export { defaultSpecifier } from "./import/default-specifier";
 export { inlineTypeKeywordRange } from "./import/inline-type-keyword-range";
 export { inlineTypeSpecifiers } from "./import/inline-type-specifiers";
 export { namedSpecifiers } from "./import/named-specifiers";
+export { asArray } from "./list/as-array";
 export { listItemRemovalRange } from "./list/list-item-removal-range";
 export { bindsName } from "./name/binds-name";
 export { exportedName } from "./name/exported-name";
