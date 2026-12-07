@@ -36,14 +36,15 @@ traverse(program, (child) => {
 
 ### Ranges and unwrap
 
-| Export                    | Role                                                   |
-| ------------------------- | ------------------------------------------------------ |
-| `startOf` / `endOf`       | Bounds of a ranged node                                |
-| `lineStartOf`             | The offset where the line containing an offset starts  |
-| `indentOf`                | The spaces and tabs before a node on its line, or `""` |
-| `Ranged`                  | Something with `range`                                 |
-| `unwrapExpression`        | Strip grouping and other transparent wrappers          |
-| `unwrapAwaitedExpression` | Also unwrap `await`                                    |
+| Export                    | Role                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------ |
+| `startOf` / `endOf`       | Bounds of a ranged node                                                                    |
+| `lineStartOf`             | The offset where the line containing an offset starts                                      |
+| `indentOf`                | The spaces and tabs before a node on its line, or `""`                                     |
+| `ownedLineStart`          | Where a node starts with the comments directly above it, snapped to the start of that line |
+| `Ranged`                  | Something with `range`                                                                     |
+| `unwrapExpression`        | Strip grouping and other transparent wrappers                                              |
+| `unwrapAwaitedExpression` | Also unwrap `await`                                                                        |
 
 ### Imports and lists
 

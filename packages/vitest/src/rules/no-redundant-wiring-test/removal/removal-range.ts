@@ -1,3 +1,4 @@
+import { lineStartOf } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { leadingCommentStart } from "./leading-comment-start";
@@ -13,10 +14,7 @@ export function removalRange(source: string, statement: ESTree.ExpressionStateme
 	}
 	const start = statement.range[0];
 
-	let lineStart = start;
-	while (lineStart > 0 && source[lineStart - 1] !== "\n") {
-		lineStart--;
-	}
+	const lineStart = lineStartOf(source, start);
 
 	if (source.slice(lineStart, start).trim() !== "") {
 		return null;
