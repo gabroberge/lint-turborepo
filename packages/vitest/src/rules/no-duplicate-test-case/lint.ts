@@ -1,9 +1,8 @@
 import { isGlobalUndefined } from "@gabroberge/oxlint-estree";
 import type { Context, VisitorWithHooks } from "@oxlint/plugins";
 
-import { staticTableRows } from "../../test-call";
+import { isTableCall, staticTableRows } from "../../test-call";
 import { duplicateEntries } from "./table/duplicate-entries";
-import { isTableCall } from "./table/is-table-call";
 
 export function lint(context: Context): VisitorWithHooks {
 	return {
