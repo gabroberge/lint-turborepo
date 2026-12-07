@@ -16,6 +16,12 @@ Test helpers shared by the lint plugin packages. Private: it is not published, a
 | `unaryExpression`          | A bare prefix `UnaryExpression` node                                                        |
 | `tsAsExpression`           | A bare `TSAsExpression` node without its type annotation                                    |
 | `taggedTemplateExpression` | A bare `TaggedTemplateExpression` node with an empty template                               |
+| `templateLiteral`          | A bare `TemplateLiteral` node with one quasi and its expressions                            |
+| `parenthesizedExpression`  | A bare `ParenthesizedExpression` node                                                       |
+| `importDeclaration`        | A bare `ImportDeclaration` node with its specifiers                                         |
+| `importSpecifier`          | A bare named `ImportSpecifier` node, a value or `type` import                               |
+| `importDefaultSpecifier`   | A bare `ImportDefaultSpecifier` node                                                        |
+| `importNamespaceSpecifier` | A bare `ImportNamespaceSpecifier` node                                                      |
 | `stringLiteral`            | A bare string `Literal` node                                                                |
 | `numericLiteral`           | A bare number `Literal` node                                                                |
 | `bigIntLiteral`            | A bare bigint `Literal` node with its written digits                                        |

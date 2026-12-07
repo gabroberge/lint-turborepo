@@ -7,23 +7,23 @@ import {
 	nullLiteral,
 	numericLiteral,
 	objectExpression,
+	parenthesizedExpression,
 	property,
 	regExpLiteral,
 	spreadElement,
 	stringLiteral,
+	templateLiteral,
 	unaryExpression
 } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { parenthesized } from "../testing/parenthesized";
-import { template } from "../testing/template";
 import { staticValueKey } from "./static-value-key";
 
 describe(staticValueKey, () => {
 	describe("when two expressions spell the same value", () => {
 		it.each([
 			["the same string", stringLiteral("a"), stringLiteral("a")],
-			["a string and a static template", stringLiteral("a"), template("a", "a")],
+			["a string and a static template", stringLiteral("a"), templateLiteral("a", "a")],
 			["1 and 1.0", numericLiteral(1), numericLiteral(1.0)],
 			[
 				"the same negative number",
@@ -35,7 +35,11 @@ describe(staticValueKey, () => {
 			["true and true", booleanLiteral(true), booleanLiteral(true)],
 			["null and null", nullLiteral(), nullLiteral()],
 			["undefined and undefined", identifier("undefined"), identifier("undefined")],
-			["a value and the same value in parentheses", numericLiteral(1), parenthesized(numericLiteral(1))],
+			[
+				"a value and the same value in parentheses",
+				numericLiteral(1),
+				parenthesizedExpression(numericLiteral(1))
+			],
 			[
 				"nested arrays",
 				arrayExpression([numericLiteral(1), arrayExpression([stringLiteral("a"), nullLiteral()])]),
@@ -123,7 +127,7 @@ describe(staticValueKey, () => {
 			["an identifier", identifier("value")],
 			["NaN", identifier("NaN")],
 			["a call", callExpression(identifier("make"))],
-			["an interpolated template", template("a", "a", [identifier("b")])],
+			["an interpolated template", templateLiteral("a", "a", [identifier("b")])],
 			["a regular expression", regExpLiteral("a")],
 			["a negated string", unaryExpression("-", stringLiteral("1"))],
 			["a logical not", unaryExpression("!", numericLiteral(1))],

@@ -1,8 +1,6 @@
+import { importDeclaration, importDefaultSpecifier, importSpecifier } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { importDeclaration } from "../testing/import-declaration";
-import { importDefaultSpecifier } from "../testing/import-default-specifier";
-import { importSpecifier } from "../testing/import-specifier";
 import { inlineTypeSpecifiers } from "./inline-type-specifiers";
 
 describe(inlineTypeSpecifiers, () => {
@@ -13,7 +11,7 @@ describe(inlineTypeSpecifiers, () => {
 		const typeC = importSpecifier("C", "type");
 
 		expect(
-			inlineTypeSpecifiers(importDeclaration(importDefaultSpecifier(), typeA, importSpecifier("B"), typeC))
+			inlineTypeSpecifiers(importDeclaration([importDefaultSpecifier(), typeA, importSpecifier("B"), typeC]))
 		).toStrictEqual([typeA, typeC]);
 	});
 });
