@@ -1,4 +1,5 @@
 export { callsInChain } from "./call/calls-in-chain";
+export { expressionArgument } from "./call/expression-argument";
 export { lastFunctionArgument } from "./call/last-function-argument";
 export { endOfLineComments } from "./comment/end-of-line-comments";
 export { hasLineDirective } from "./comment/has-line-directive";

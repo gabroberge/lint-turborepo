@@ -100,6 +100,7 @@ traverse(program, (child) => {
 | `functionKeywords`                | The keywords that open a function (`async`, `function`, `*`), for writing it again |
 | `isNode`                          | A value that looks like an ESTree node                                             |
 | `callsInChain`                    | The calls of a method chain, outermost first                                       |
+| `expressionArgument`              | A call argument as an expression, or `null` when it is missing or spread           |
 | `lastFunctionArgument`            | The last function written inline as an argument of a call, or `null`               |
 | `containsNodeType`                | Whether a subtree contains a node type                                             |
 | `traverse`                        | Walk a tree; return `"skip"` to ignore children                                    |

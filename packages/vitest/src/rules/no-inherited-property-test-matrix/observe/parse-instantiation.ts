@@ -1,4 +1,4 @@
-import { identifierName, unwrapAwaitedExpression } from "@gabroberge/oxlint-estree";
+import { expressionArgument, identifierName, unwrapAwaitedExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { metatypeOf } from "../type/metatype";
@@ -23,13 +23,13 @@ export function parseInstantiation(call: ESTree.CallExpression): ParsedInstantia
 
 	const typeArgument = typeArgumentName(call);
 	if (kind === "plain") {
-		const classArgument = call.arguments[0];
-		if (!classArgument || classArgument.type === "SpreadElement") {
+		const classArgument = expressionArgument(call.arguments[0]);
+		if (classArgument === null) {
 			return null;
 		}
 
-		const input = call.arguments[1];
-		if (!input || input.type === "SpreadElement") {
+		const input = expressionArgument(call.arguments[1]);
+		if (input === null) {
 			return null;
 		}
 
@@ -45,8 +45,8 @@ export function parseInstantiation(call: ESTree.CallExpression): ParsedInstantia
 		return { className, input };
 	}
 
-	const input = call.arguments[0];
-	if (!input || input.type === "SpreadElement") {
+	const input = expressionArgument(call.arguments[0]);
+	if (input === null) {
 		return null;
 	}
 

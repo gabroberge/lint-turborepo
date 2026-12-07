@@ -1,4 +1,4 @@
-import { unwrapExpression } from "@gabroberge/oxlint-estree";
+import { expressionArgument, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { startsWithWhen } from "./starts-with-when";
@@ -13,13 +13,14 @@ import { startsWithWhen } from "./starts-with-when";
 export function leadingWhenTitle(
 	argument: ESTree.CallExpression["arguments"][number] | undefined
 ): ESTree.Expression | null {
-	if (argument === undefined || argument.type === "SpreadElement") {
+	const title = expressionArgument(argument);
+	if (title === null) {
 		return null;
 	}
 
-	if (!startsWithWhen(unwrapExpression(argument))) {
+	if (!startsWithWhen(unwrapExpression(title))) {
 		return null;
 	}
 
-	return argument;
+	return title;
 }

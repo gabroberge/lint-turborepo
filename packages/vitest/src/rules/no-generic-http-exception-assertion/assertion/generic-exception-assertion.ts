@@ -1,3 +1,4 @@
+import { expressionArgument } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import type { Binding } from "../import/collect-import";
@@ -21,8 +22,8 @@ export function genericExceptionAssertionArgument(
 		return null;
 	}
 
-	const argument = node.arguments[0];
-	if (argument === undefined || argument.type === "SpreadElement") {
+	const argument = expressionArgument(node.arguments[0]);
+	if (argument === null) {
 		return null;
 	}
 

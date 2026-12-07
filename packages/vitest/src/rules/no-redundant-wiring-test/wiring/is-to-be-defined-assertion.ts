@@ -1,4 +1,4 @@
-import { unwrapExpression } from "@gabroberge/oxlint-estree";
+import { expressionArgument, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 /**
@@ -28,7 +28,7 @@ export function isToBeDefinedAssertion(expression: ESTree.Expression): boolean {
 		return false;
 	}
 
-	if (expectCall.arguments[0]?.type === "SpreadElement") {
+	if (expressionArgument(expectCall.arguments[0]) === null) {
 		return false;
 	}
 

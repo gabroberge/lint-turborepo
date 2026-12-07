@@ -2,6 +2,7 @@ import type { ESTree } from "@oxlint/plugins";
 
 import type { FunctionNode } from "../function/function-node";
 import { unwrapExpression } from "../unwrap/unwrap-expression";
+import { expressionArgument } from "./expression-argument";
 
 /**
  * The last function written inline as an argument of the call, through
@@ -10,8 +11,8 @@ import { unwrapExpression } from "../unwrap/unwrap-expression";
  */
 export function lastFunctionArgument(node: ESTree.CallExpression): FunctionNode | null {
 	for (let index = node.arguments.length - 1; index >= 0; index--) {
-		const argument = node.arguments[index];
-		if (argument === undefined || argument.type === "SpreadElement") {
+		const argument = expressionArgument(node.arguments[index]);
+		if (argument === null) {
 			continue;
 		}
 

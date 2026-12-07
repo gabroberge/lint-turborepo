@@ -1,4 +1,4 @@
-import { identifierName, unwrapAwaitedExpression } from "@gabroberge/oxlint-estree";
+import { expressionArgument, identifierName, unwrapAwaitedExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 export function instanceOfClass(call: ESTree.CallExpression): string | null {
@@ -11,8 +11,8 @@ export function instanceOfClass(call: ESTree.CallExpression): string | null {
 		return null;
 	}
 
-	const argument = call.arguments[0];
-	if (argument === undefined || argument.type === "SpreadElement") {
+	const argument = expressionArgument(call.arguments[0]);
+	if (argument === null) {
 		return null;
 	}
 

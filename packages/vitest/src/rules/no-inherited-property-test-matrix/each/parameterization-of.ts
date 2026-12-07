@@ -1,6 +1,5 @@
+import { expressionArgument } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
-
-import { expressionArgument } from "./expression-argument";
 
 export interface Parameterization {
 	modifier: "each" | "for";
