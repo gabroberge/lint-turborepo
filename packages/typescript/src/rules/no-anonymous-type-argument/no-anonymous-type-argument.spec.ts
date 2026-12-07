@@ -51,6 +51,7 @@ describe("no-anonymous-type-argument", () => {
 				"type User = { id: string };\nconst user = load<User>();\ndeclare function load<T>(): T;"
 			],
 			["no type argument", "const user = load();\ndeclare function load(): unknown;"],
+			["an empty object type", "const users = new Set<{}>();"],
 			["an object type in a variable", "const user: { id: string } = { id: '' };"]
 		])("does not report %s", (_, code) => {
 			expect.assertions(2);
