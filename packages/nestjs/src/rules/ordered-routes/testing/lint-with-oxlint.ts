@@ -1,6 +1,7 @@
 import { ruleEntry } from "@gabroberge/oxlint-testing";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { ensurePluginBuild } from "./ensure-plugin-build";
@@ -15,7 +16,7 @@ interface LintCase {
 
 export function lintWithOxlint(testCase: LintCase): { status: number | null; output: string } {
 	ensurePluginBuild();
-	const directory = mkdtempSync(join(packageRoot, ".tmp-"));
+	const directory = mkdtempSync(join(tmpdir(), "ordered-routes-"));
 	const file = join(directory, "controller.ts");
 	const config = join(directory, "oxlint.config.json");
 	const ruleConfig = ruleEntry(testCase.options);
