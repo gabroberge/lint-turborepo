@@ -5,6 +5,11 @@
 	// plugins. Only the tooling it cannot see needs listing here.
 	// `@softarc/eslint-plugin-sheriff` loads `sheriff.config.ts` by convention, not by import.
 	"supportEntry": ["sheriff.config.ts"],
+	"rules": {
+		// The estree shape and static-value helpers and the test-matrix class resolution are
+		// mutually recursive across one-function files by design. Report cycles without failing.
+		"circular-dependencies": "warn"
+	},
 	"duplicates": {
 		// Label clone groups in shared and rule-local test helpers as `test`, so they read
 		// apart from production clones. Specs stay excluded by Fallow's default ignores.
