@@ -1,16 +1,11 @@
+import { identifier, memberExpression, stringLiteral, templateLiteral } from "@gabroberge/oxlint-testing";
 import type { ESTree } from "@oxlint/plugins";
 import { describe, expect, it } from "vitest";
 
-import { stringLiteral } from "../testing/string-literal";
-import { template } from "../testing/template";
 import { staticMemberName } from "./static-member-name";
 
-function identifier(name: string): ESTree.IdentifierReference {
-	return { name, type: "Identifier" } as ESTree.IdentifierReference;
-}
-
 function member(property: ESTree.Node, computed: boolean): ESTree.MemberExpression {
-	return { computed, object: identifier("service"), property, type: "MemberExpression" } as ESTree.MemberExpression;
+	return memberExpression(identifier("service"), property as ESTree.Expression, computed);
 }
 
 describe(staticMemberName, () => {
@@ -29,7 +24,7 @@ describe(staticMemberName, () => {
 	it("should return a computed template without expressions", () => {
 		expect.assertions(1);
 
-		expect(staticMemberName(member(template("run", "run"), true))).toBe("run");
+		expect(staticMemberName(member(templateLiteral("run", "run"), true))).toBe("run");
 	});
 
 	it("should reject a computed identifier", () => {
@@ -41,7 +36,7 @@ describe(staticMemberName, () => {
 	it("should reject a computed template with an expression", () => {
 		expect.assertions(1);
 
-		expect(staticMemberName(member(template("run", "run", [identifier("kind")]), true))).toBeNull();
+		expect(staticMemberName(member(templateLiteral("run", "run", [identifier("kind")]), true))).toBeNull();
 	});
 
 	it("should reject a private name", () => {
