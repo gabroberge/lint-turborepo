@@ -1,4 +1,5 @@
 export { callOfArgument } from "./call/call-of-argument";
+export { callbackCall } from "./call/callback-call";
 export { callsInChain } from "./call/calls-in-chain";
 export { expressionArgument } from "./call/expression-argument";
 export { lastFunctionArgument } from "./call/last-function-argument";

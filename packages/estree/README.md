@@ -103,6 +103,7 @@ traverse(program, (child) => {
 | `isNode`                          | A value that looks like an ESTree node                                             |
 | `enclosingFunctions`              | The functions that contain a node, innermost first, through `parent`               |
 | `callOfArgument`                  | The call that receives a node as an argument, through transparent wrappers         |
+| `callbackCall`                    | The call that receives a function, when a given strategy picks it as the callback  |
 | `callsInChain`                    | The calls of a method chain, outermost first                                       |
 | `expressionArgument`              | A call argument as an expression, or `null` when it is missing or spread           |
 | `lastFunctionArgument`            | The last function written inline as an argument of a call, or `null`               |

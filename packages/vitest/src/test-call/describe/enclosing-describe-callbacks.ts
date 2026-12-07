@@ -1,4 +1,4 @@
-import { callOfArgument, enclosingFunctions, type FunctionNode } from "@gabroberge/oxlint-estree";
+import { callbackCall, enclosingFunctions, type FunctionNode } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { describeCallbackFromCall } from "./describe-callback-from-call";
@@ -18,8 +18,8 @@ export function enclosingDescribeCallbacks(node: ESTree.Node): DescribeCallback[
 	const describes: DescribeCallback[] = [];
 
 	for (const callback of enclosingFunctions(node)) {
-		const call = callOfArgument(callback);
-		if (call !== null && describeCallbackFromCall(call) === callback) {
+		const call = callbackCall(callback, describeCallbackFromCall);
+		if (call !== null) {
 			describes.push({ call, callback });
 		}
 	}

@@ -4,6 +4,7 @@ import {
 	callExpression,
 	expressionStatement,
 	identifier,
+	memberExpression,
 	withParents
 } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
@@ -36,6 +37,16 @@ describe(isInDirectTestBody, () => {
 
 		const statement = expressionStatement(identifier("arrange"));
 		withParents(callExpression(identifier("run"), [arrowFunctionExpression(blockStatement([statement]))]));
+
+		expect(isInDirectTestBody(statement)).toBe(false);
+	});
+
+	it("should not own a statement of a function written on a factory call", () => {
+		expect.assertions(1);
+
+		const statement = expressionStatement(identifier("arrange"));
+		const callee = memberExpression(identifier("it"), identifier("skipIf"));
+		withParents(callExpression(callee, [arrowFunctionExpression(blockStatement([statement]))]));
 
 		expect(isInDirectTestBody(statement)).toBe(false);
 	});

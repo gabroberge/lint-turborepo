@@ -1,20 +1,14 @@
-import { callOfArgument, enclosingFunctions, lastFunctionArgument } from "@gabroberge/oxlint-estree";
+import { callbackCall, enclosingFunctions } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
-import { isBeforeEachCall } from "../../../test-call";
+import { beforeEachCallback } from "../../../test-call";
 
 /**
  * Whether the innermost function around `node` is the callback written on a
- * `beforeEach` call, not a function nested inside one. A setup passed by
- * reference is not written there.
+ * `beforeEach` call, not a function nested inside one.
  */
 export function isInDirectBeforeEach(node: ESTree.Node): boolean {
 	const [current] = enclosingFunctions(node);
-	if (current === undefined) {
-		return false;
-	}
 
-	const call = callOfArgument(current);
-
-	return call !== null && isBeforeEachCall(call) && lastFunctionArgument(call) === current;
+	return current !== undefined && callbackCall(current, beforeEachCallback) !== null;
 }
