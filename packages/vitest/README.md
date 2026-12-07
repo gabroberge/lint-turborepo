@@ -42,6 +42,7 @@ export default [vitestExtended.configs.recommended];
 
 | Rule                                                 | Recommended | Fix | Default | What it reports                                                           |
 | ---------------------------------------------------- | ----------- | --- | ------- | ------------------------------------------------------------------------- |
+| `vitestExtended/no-duplicate-test-case`              | yes         |     | error   | An entry that repeats an earlier entry in a static `.each` / `.for` table |
 | `vitestExtended/no-identical-test-body`              | yes         |     | error   | An `it` / `test` body that repeats an earlier test in the same `describe` |
 | `vitestExtended/no-if-in-test-title`                 | yes         |     | error   | An `it` / `test` title that contains `if`                                 |
 | `vitestExtended/no-single-case-each`                 | yes         |     | error   | `.each` with exactly one statically known case                            |
@@ -56,6 +57,8 @@ export default [vitestExtended.configs.recommended];
 | `vitestExtended/no-redundant-wiring-test`            |             | yes | error   | A minimal `toBeDefined()` wiring test beside another executable test      |
 | `vitestExtended/no-when-in-suite-title`              |             |     | error   | A suite `describe` title that starts with `when`                          |
 | `vitestExtended/ordered-dto-test-groups`             |             | yes | error   | A `*.dto.spec.ts` suite that is not setup, then `when`, then properties   |
+
+`no-duplicate-test-case` compares literal entries, arrays, and objects as written, ignoring formatting and comments. Key order is part of an object entry, so `{ a: 1, b: 2 }` and `{ b: 2, a: 1 }` are distinct. `undefined` counts only when it is the global one. An entry with a variable, call, spread, or other non-static value is never reported.
 
 `no-generic-http-exception-assertion` accepts `exceptionNames`, `exemptFilePatterns`, `matchers`, and `testFilePatterns`.
 

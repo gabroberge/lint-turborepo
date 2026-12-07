@@ -1,9 +1,11 @@
+import {
+	importDeclaration,
+	importDefaultSpecifier,
+	importNamespaceSpecifier,
+	importSpecifier
+} from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { importDeclaration } from "../testing/import-declaration";
-import { importDefaultSpecifier } from "../testing/import-default-specifier";
-import { importNamespaceSpecifier } from "../testing/import-namespace-specifier";
-import { importSpecifier } from "../testing/import-specifier";
 import { namedSpecifiers } from "./named-specifiers";
 
 describe(namedSpecifiers, () => {
@@ -13,12 +15,12 @@ describe(namedSpecifiers, () => {
 		const a = importSpecifier("A");
 		const b = importSpecifier("B", "type");
 
-		expect(namedSpecifiers(importDeclaration(importDefaultSpecifier(), a, b))).toStrictEqual([a, b]);
+		expect(namedSpecifiers(importDeclaration([importDefaultSpecifier(), a, b]))).toStrictEqual([a, b]);
 	});
 
 	it("returns nothing for a namespace import", () => {
 		expect.assertions(1);
 
-		expect(namedSpecifiers(importDeclaration(importNamespaceSpecifier()))).toStrictEqual([]);
+		expect(namedSpecifiers(importDeclaration([importNamespaceSpecifier()]))).toStrictEqual([]);
 	});
 });
