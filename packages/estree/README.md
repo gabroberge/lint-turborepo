@@ -24,15 +24,18 @@ traverse(program, (child) => {
 
 ### Names
 
-| Export              | Role                                         |
-| ------------------- | -------------------------------------------- |
-| `bindsName`         | Whether a binding introduces a name          |
-| `exportedName`      | The exported name of a specifier             |
-| `identifierName`    | The text of an identifier                    |
-| `staticKey`         | A static property key                        |
-| `staticString`      | A string literal or expression-free template |
-| `staticTextMatches` | Whether static text equals a value           |
-| `typeReferenceName` | The name of a type reference                 |
+| Export                     | Role                                                              |
+| -------------------------- | ----------------------------------------------------------------- |
+| `bindsName`                | Whether a binding introduces a name                               |
+| `decoratorTarget`          | The callee of `@X()`, or `X` itself for `@X`                      |
+| `exportedName`             | The exported name of a specifier                                  |
+| `identifierName`           | The text of an identifier                                         |
+| `namespacedIdentifierName` | `B` for `B` or `ns.B` (non-computed, one level), otherwise `null` |
+| `staticKey`                | A static property key                                             |
+| `staticString`             | A string literal or expression-free template                      |
+| `staticTextMatches`        | Whether static text equals a value                                |
+| `typeReferenceName`        | The name of a type reference                                      |
+| `variableInScope`          | The variable a name refers to from a scope                        |
 
 ### Ranges and unwrap
 
@@ -51,6 +54,7 @@ traverse(program, (child) => {
 | Export                   | Role                                                                                     |
 | ------------------------ | ---------------------------------------------------------------------------------------- |
 | `namedSpecifiers`        | The `{ … }` specifiers of an import                                                      |
+| `importBinding`          | The import declaration and specifier that solely declare a scope variable, or `null`     |
 | `defaultSpecifier`       | The default specifier of an import, or `null`                                            |
 | `inlineTypeSpecifiers`   | The named specifiers written with an inline `type`                                       |
 | `inlineTypeKeywordRange` | The inline `type` keyword of an import or export specifier, with the whitespace after it |
