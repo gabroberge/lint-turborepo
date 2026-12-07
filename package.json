@@ -8,6 +8,10 @@
 	"type": "module",
 	"scripts": {
 		"build": "turbo run build",
+		"fallow": "fallow",
+		"fallow:dead-code": "fallow dead-code",
+		"fallow:dupes": "fallow dupes",
+		"fallow:health": "fallow health",
 		"format": "oxfmt",
 		"format:check": "oxfmt --check",
 		"lint": "turbo run lint",
@@ -30,6 +34,7 @@
 		"eslint": "^10.13.0",
 		"eslint-plugin-absolute": "^0.13.0",
 		"eslint-plugin-perfectionist": "^5.13.0",
+		"fallow": "^3.54.0",
 		"husky": "^9.1.7",
 		"lint-staged": "^17.6.0",
 		"oxfmt": "^0.72.0",

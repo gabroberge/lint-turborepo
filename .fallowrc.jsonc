@@ -1,0 +1,15 @@
+{
+	"$schema": "./node_modules/fallow/schema.json",
+	// Package entry points (`src/index.ts` via each `package.json` `main`), specs, and the
+	// tsdown, vitest, eslint, lint-staged and commitlint configs are detected by Fallow's
+	// plugins. Only the tooling it cannot see needs listing here.
+	// `@softarc/eslint-plugin-sheriff` loads `sheriff.config.ts` by convention, not by import.
+	"supportEntry": ["sheriff.config.ts"],
+	"duplicates": {
+		// Label clone groups in shared and rule-local test helpers as `test`, so they read
+		// apart from production clones. Specs stay excluded by Fallow's default ignores.
+		"tests": {
+			"patterns": ["packages/testing/**", "packages/*/src/**/testing/**"]
+		}
+	}
+}
