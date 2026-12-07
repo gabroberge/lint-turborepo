@@ -1,6 +1,7 @@
 export { endOfLineComments } from "./comment/end-of-line-comments";
 export { hasLineDirective } from "./comment/has-line-directive";
 export { keepLineBreak } from "./comment/keep-line-break";
+export { functionKeywords } from "./function/function-keywords";
 export type { FunctionNode } from "./function/function-node";
 export { isFunctionNode } from "./function/is-function-node";
 export { defaultSpecifier } from "./import/default-specifier";

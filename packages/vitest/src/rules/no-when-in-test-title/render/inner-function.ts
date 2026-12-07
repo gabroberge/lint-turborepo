@@ -1,6 +1,6 @@
 import type { FunctionNode } from "@gabroberge/oxlint-estree";
+import { functionKeywords } from "@gabroberge/oxlint-estree";
 
-import { asyncKeyword } from "./async-keyword";
 import { renderBlock } from "./block";
 import { renderExpression } from "./expression";
 
@@ -20,7 +20,7 @@ export function renderInnerFunction(
 	}
 
 	const bodySource = source.slice(callback.body.range[0], callback.body.range[1]);
-	const asyncPrefix = asyncKeyword(callback);
+	const keywords = functionKeywords(callback);
 
 	if (callback.type === "ArrowFunctionExpression") {
 		if (callback.expression) {
@@ -29,7 +29,7 @@ export function renderInnerFunction(
 				return null;
 			}
 
-			return `${asyncPrefix}${innerParams} => ${expression}`;
+			return `${keywords}${innerParams} => ${expression}`;
 		}
 
 		const block = renderBlock(bodySource, bodyIndent, closeIndent);
@@ -37,7 +37,7 @@ export function renderInnerFunction(
 			return null;
 		}
 
-		return `${asyncPrefix}${innerParams} => ${block}`;
+		return `${keywords}${innerParams} => ${block}`;
 	}
 
 	let name = "";
@@ -50,5 +50,5 @@ export function renderInnerFunction(
 		return null;
 	}
 
-	return `${asyncPrefix}function ${name}${innerParams} ${block}`;
+	return `${keywords}${name}${innerParams} ${block}`;
 }

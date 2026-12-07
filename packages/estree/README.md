@@ -75,9 +75,10 @@ traverse(program, (child) => {
 
 ### Walk
 
-| Export                            | Role                                            |
-| --------------------------------- | ----------------------------------------------- |
-| `isFunctionNode` / `FunctionNode` | Function declaration, expression, or arrow      |
-| `isNode`                          | A value that looks like an ESTree node          |
-| `containsNodeType`                | Whether a subtree contains a node type          |
-| `traverse`                        | Walk a tree; return `"skip"` to ignore children |
+| Export                            | Role                                                                               |
+| --------------------------------- | ---------------------------------------------------------------------------------- |
+| `isFunctionNode` / `FunctionNode` | Function declaration, expression, or arrow                                         |
+| `functionKeywords`                | The keywords that open a function (`async`, `function`, `*`), for writing it again |
+| `isNode`                          | A value that looks like an ESTree node                                             |
+| `containsNodeType`                | Whether a subtree contains a node type                                             |
+| `traverse`                        | Walk a tree; return `"skip"` to ignore children                                    |

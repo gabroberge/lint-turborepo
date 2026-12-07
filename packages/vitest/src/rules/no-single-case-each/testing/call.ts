@@ -1,10 +1,7 @@
 import type { ESTree } from "@oxlint/plugins";
 
 export function call(callee: ESTree.Expression, argument?: ESTree.Expression): ESTree.CallExpression {
-	const callArguments: ESTree.Expression[] = [];
-	if (argument !== undefined) {
-		callArguments.push(argument);
-	}
+	const callArguments = [argument].flat();
 
 	return {
 		arguments: callArguments,
