@@ -24,6 +24,7 @@ export default [typescript.configs.recommended];
 {
 	"jsPlugins": ["@gabroberge/eslint-plugin-typescript"],
 	"rules": {
+		"typescript/no-anonymous-parameter-type": "error",
 		"typescript/no-anonymous-return-type": "error",
 		"typescript/prefer-top-level-type-imports": "error",
 		"typescript/require-array-species": "warn",
@@ -43,10 +44,13 @@ export default [typescript.configs.recommended];
 
 | Rule                                       | Recommended | Fix | Default | What it reports                                                                                          |
 | ------------------------------------------ | ----------- | --- | ------- | -------------------------------------------------------------------------------------------------------- |
+| `typescript/no-anonymous-parameter-type`   | yes         |     | error   | An object type written inline in a parameter type, such as `function save(user: { id: string })`         |
 | `typescript/no-anonymous-return-type`      | yes         |     | error   | An object type written inline in a return type, such as `function load(): { id: string }`                |
 | `typescript/prefer-top-level-type-imports` | yes         | yes | error   | An import with inline `type` specifiers, such as `import { type A } from "x"`                            |
 | `typescript/require-array-species`         | yes         |     | warn    | An `Array` subclass that does not declare `Symbol.species`                                               |
 | `typescript/sort-exports`                  | yes         | yes | error   | Consecutive `export … from` statements that are not sorted by module path, then by the names they export |
+
+`no-anonymous-parameter-type` checks the parameters of functions, methods, overloads, call and construct signatures, and function types such as `type Save = (user: { id: string }) => void`. Destructured parameters, defaults, rest parameters and constructor parameter properties are included. Like `no-anonymous-return-type`, it is syntactic and reports each outermost object type.
 
 `no-anonymous-return-type` checks functions, methods, overloads, call and construct signatures, and function types such as `type Load = () => { id: string }`. It also reports an object type nested in the return type, such as `Promise<{ id: string }>`, once per outermost object type. The rule is syntactic: only written return types are checked, not inferred ones.
 
