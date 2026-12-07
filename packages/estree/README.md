@@ -31,6 +31,7 @@ traverse(program, (child) => {
 | `exportedName`                                 | The exported name of a specifier                                    |
 | `identifierName`                               | The text of an identifier                                           |
 | `namespacedIdentifierName`                     | `B` for `B` or `ns.B` (non-computed, one level), otherwise `null`   |
+| `nonComputedMemberName`                        | The property of a dotted member access, or `null` when computed     |
 | `staticKey`                                    | A static property key                                               |
 | `staticMemberName`                             | The property a member access reads, if static                       |
 | `staticString`                                 | A string literal or expression-free template                        |

@@ -23,6 +23,7 @@ export { bindsName } from "./name/binds-name";
 export { exportedName } from "./name/exported-name";
 export { identifierName } from "./name/identifier-name";
 export { namespacedIdentifierName } from "./name/namespaced-identifier-name";
+export { nonComputedMemberName } from "./name/non-computed-member-name";
 export { staticKey } from "./name/static-key";
 export { staticMemberName } from "./name/static-member-name";
 export { staticString } from "./name/static-string";

@@ -1,4 +1,4 @@
-import { unwrapExpression } from "@gabroberge/oxlint-estree";
+import { nonComputedMemberName, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { isExpectRoot } from "./is-expect-root";
@@ -19,12 +19,7 @@ export function expectCallFromMatcherCallee(callee: ESTree.Expression): ESTree.C
 
 	current = unwrapExpression(current.object);
 
-	if (
-		current.type === "MemberExpression" &&
-		!current.computed &&
-		current.property.type === "Identifier" &&
-		current.property.name === "not"
-	) {
+	if (current.type === "MemberExpression" && nonComputedMemberName(current) === "not") {
 		current = unwrapExpression(current.object);
 	}
 

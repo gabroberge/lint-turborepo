@@ -1,4 +1,4 @@
-import { expressionArgument, unwrapExpression } from "@gabroberge/oxlint-estree";
+import { expressionArgument, nonComputedMemberName, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 /**
@@ -13,13 +13,7 @@ export function isToBeDefinedAssertion(expression: ESTree.Expression): boolean {
 	}
 
 	const callee = unwrapExpression(call.callee);
-	if (
-		callee.type !== "MemberExpression" ||
-		callee.computed ||
-		callee.optional ||
-		callee.property.type !== "Identifier" ||
-		callee.property.name !== "toBeDefined"
-	) {
+	if (callee.type !== "MemberExpression" || callee.optional || nonComputedMemberName(callee) !== "toBeDefined") {
 		return false;
 	}
 

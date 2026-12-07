@@ -1,3 +1,4 @@
+import { nonComputedMemberName } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { TEST_MODIFIERS } from "./test-modifiers";
@@ -33,17 +34,16 @@ export function testCalleeChain(callee: ESTree.Node): TestCalleeChain {
 			continue;
 		}
 
-		if (
-			current.type === "MemberExpression" &&
-			!current.computed &&
-			current.property.type === "Identifier" &&
-			TEST_MODIFIERS.has(current.property.name)
-		) {
-			modifiers.push(current.property.name);
-			current = current.object;
-			continue;
+		if (current.type !== "MemberExpression") {
+			return { base: current, modifiers };
 		}
 
-		return { base: current, modifiers };
+		const modifier = nonComputedMemberName(current);
+		if (modifier === null || !TEST_MODIFIERS.has(modifier)) {
+			return { base: current, modifiers };
+		}
+
+		modifiers.push(modifier);
+		current = current.object;
 	}
 }

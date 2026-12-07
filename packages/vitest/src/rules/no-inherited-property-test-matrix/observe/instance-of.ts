@@ -1,13 +1,14 @@
-import { expressionArgument, identifierName, unwrapAwaitedExpression } from "@gabroberge/oxlint-estree";
+import {
+	expressionArgument,
+	identifierName,
+	nonComputedMemberName,
+	unwrapAwaitedExpression
+} from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 export function instanceOfClass(call: ESTree.CallExpression): string | null {
 	const callee = unwrapAwaitedExpression(call.callee);
-	if (callee.type !== "MemberExpression" || callee.computed || callee.property.type !== "Identifier") {
-		return null;
-	}
-
-	if (callee.property.name !== "toBeInstanceOf") {
+	if (callee.type !== "MemberExpression" || nonComputedMemberName(callee) !== "toBeInstanceOf") {
 		return null;
 	}
 

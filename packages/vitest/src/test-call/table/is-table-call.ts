@@ -1,3 +1,4 @@
+import { nonComputedMemberName } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { describeFunctionName } from "../describe/describe-function-name";
@@ -10,11 +11,12 @@ import { testFunctionName } from "../test/test-function-name";
  */
 export function isTableCall(node: ESTree.CallExpression): boolean {
 	const callee = node.callee;
-	if (callee.type !== "MemberExpression" || callee.computed || callee.property.type !== "Identifier") {
+	if (callee.type !== "MemberExpression") {
 		return false;
 	}
 
-	if (callee.property.name !== "each" && callee.property.name !== "for") {
+	const modifier = nonComputedMemberName(callee);
+	if (modifier !== "each" && modifier !== "for") {
 		return false;
 	}
 
