@@ -7,10 +7,14 @@ export type MockKind = "once" | "persistent";
 export interface MockState {
 	bindSpy: (spy: BindingKey, target: MethodTarget | null) => void;
 	clearOnce: () => void;
+	forgetAll: () => void;
 	forgetBinding: (binding: BindingKey) => void;
+	forgetFields: (binding: BindingKey) => void;
 	isMocked: (target: MethodTarget) => boolean;
+	isMockedField: (binding: BindingKey, field: string) => boolean;
 	isMockedResult: (binding: BindingKey) => boolean;
 	mock: (target: MethodTarget, kind: MockKind) => void;
+	rememberFields: (binding: BindingKey, fields: ReadonlySet<string>) => void;
 	rememberResult: (binding: BindingKey) => void;
 	reset: (target: MethodTarget | null) => void;
 	spyTarget: (spy: BindingKey) => MethodTarget | null;
@@ -18,17 +22,19 @@ export interface MockState {
 
 /**
  * What one test has established so far, in execution order: which methods
- * have a value-mocking spy, which variables hold a spy, and which constants
- * hold a mocked method's result.
+ * have a value-mocking spy, which variables hold a spy, which variables hold
+ * a mocked method's result, and which fields of a captured object literal do.
  *
- * Uncertainty only ever removes mocks. A reset whose target is unknown
+ * Uncertainty only ever removes state. A reset whose target is unknown
  * (`null`) forgets every mock and every spy variable. Results already captured
  * stay: a value produced by a mock is still the mock's value after a reset.
+ * A write the rule cannot attribute forgets everything.
  */
 export function createMockState(): MockState {
 	const mocks = new Map<BindingKey, Map<string, MockKind>>();
 	const spies = new Map<BindingKey, MethodTarget>();
 	const results = new Set<BindingKey>();
+	const fields = new Map<BindingKey, ReadonlySet<string>>();
 
 	function unbindSpies(isAffected: (target: MethodTarget) => boolean): void {
 		for (const [spy, target] of spies) {
@@ -56,14 +62,27 @@ export function createMockState(): MockState {
 				}
 			}
 		},
+		forgetAll(): void {
+			mocks.clear();
+			spies.clear();
+			results.clear();
+			fields.clear();
+		},
 		forgetBinding(binding: BindingKey): void {
 			mocks.delete(binding);
 			spies.delete(binding);
 			results.delete(binding);
+			fields.delete(binding);
 			unbindSpies((target) => target.receiver === binding);
+		},
+		forgetFields(binding: BindingKey): void {
+			fields.delete(binding);
 		},
 		isMocked(target: MethodTarget): boolean {
 			return mocks.get(target.receiver)?.has(target.method) === true;
+		},
+		isMockedField(binding: BindingKey, field: string): boolean {
+			return fields.get(binding)?.has(field) === true;
 		},
 		isMockedResult(binding: BindingKey): boolean {
 			return results.has(binding);
@@ -75,6 +94,9 @@ export function createMockState(): MockState {
 			}
 
 			mocks.set(target.receiver, methods);
+		},
+		rememberFields(binding: BindingKey, mockedFields: ReadonlySet<string>): void {
+			fields.set(binding, mockedFields);
 		},
 		rememberResult(binding: BindingKey): void {
 			results.add(binding);

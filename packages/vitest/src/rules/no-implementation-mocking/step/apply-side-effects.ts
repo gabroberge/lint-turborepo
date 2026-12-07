@@ -1,49 +1,31 @@
-import { containsNodeType, traverse } from "@gabroberge/oxlint-estree";
+import { containsNodeType, traverse, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { isMockResetCall, isViOrJestMethodCall } from "../../../mock";
 import type { Resolve } from "../binding/binding-key";
 import type { MockState } from "../state/create-mock-state";
 import { memberTarget } from "../target/member-target";
-import { methodCallTarget } from "../target/method-call-target";
+import { rememberCaptures } from "./remember-captures";
 import { spyChainOf } from "./spy-chain-of";
 
 /**
- * Apply a step that is not spy setup. It can capture a mocked result in a
- * `const`, and it removes whatever it may have undone. Resets and
- * reassignments count wherever they appear in the step, including inside
- * conditions and callbacks, since the rule cannot tell whether they run.
+ * Apply a step that is not spy setup. It removes whatever it may have undone,
+ * then remembers the mocked results it captures. Resets and writes count
+ * wherever they appear in the step, including inside conditions and
+ * callbacks, since the rule cannot tell whether they run. Any later use of a
+ * captured object may mutate it, so it forgets that object's fields.
  */
 export function applySideEffects(step: ESTree.Node, state: MockState, resolve: Resolve): void {
-	rememberMockedResults(step, state, resolve);
-
 	traverse(step, (node) => {
 		applySideEffect(node, state, resolve);
 		return undefined;
 	});
 
+	rememberCaptures(step, state, resolve);
+
 	if (invokesCode(step)) {
 		state.clearOnce();
 	}
-}
-
-function applyAssignment(node: ESTree.AssignmentExpression, state: MockState, resolve: Resolve): void {
-	if (node.left.type === "MemberExpression") {
-		const replaced = memberTarget(node.left, resolve);
-		if (replaced !== null) {
-			state.reset(replaced);
-		}
-
-		return;
-	}
-
-	const binding = resolve(node.left);
-	if (binding === null) {
-		state.reset(null);
-		return;
-	}
-
-	state.forgetBinding(binding);
 }
 
 function applyCall(node: ESTree.CallExpression, state: MockState, resolve: Resolve): void {
@@ -64,7 +46,53 @@ function applySideEffect(node: ESTree.Node, state: MockState, resolve: Resolve):
 	}
 
 	if (node.type === "AssignmentExpression") {
-		applyAssignment(node, state, resolve);
+		applyWrite(node.left, state, resolve);
+		return;
+	}
+
+	if (node.type === "UpdateExpression") {
+		applyWrite(node.argument, state, resolve);
+		return;
+	}
+
+	if (
+		(node.type === "ForInStatement" || node.type === "ForOfStatement") &&
+		node.left.type !== "VariableDeclaration"
+	) {
+		applyWrite(node.left, state, resolve);
+		return;
+	}
+
+	if (node.type === "Identifier") {
+		forgetFieldsOf(node, state, resolve);
+	}
+}
+
+/** A write to a variable, to `receiver.method`, or through a pattern the rule does not follow. */
+function applyWrite(target: ESTree.Node, state: MockState, resolve: Resolve): void {
+	const written = unwrapExpression(target);
+	if (written.type === "MemberExpression") {
+		const replaced = memberTarget(written, resolve);
+		if (replaced !== null) {
+			state.reset(replaced);
+		}
+
+		return;
+	}
+
+	const binding = resolve(written);
+	if (binding === null) {
+		state.forgetAll();
+		return;
+	}
+
+	state.forgetBinding(binding);
+}
+
+function forgetFieldsOf(identifier: ESTree.Node, state: MockState, resolve: Resolve): void {
+	const binding = resolve(identifier);
+	if (binding !== null) {
+		state.forgetFields(binding);
 	}
 }
 
@@ -75,23 +103,4 @@ function invokesCode(step: ESTree.Node): boolean {
 		containsNodeType(step, "NewExpression") ||
 		containsNodeType(step, "TaggedTemplateExpression")
 	);
-}
-
-/** `const result = [await] receiver.method(...)` while that method is mocked. */
-function rememberMockedResults(step: ESTree.Node, state: MockState, resolve: Resolve): void {
-	if (step.type !== "VariableDeclaration" || step.kind !== "const") {
-		return;
-	}
-
-	for (const declarator of step.declarations) {
-		if (declarator.init === null) {
-			continue;
-		}
-
-		const target = methodCallTarget(declarator.init, resolve);
-		const result = resolve(declarator.id);
-		if (target !== null && result !== null && state.isMocked(target)) {
-			state.rememberResult(result);
-		}
-	}
 }

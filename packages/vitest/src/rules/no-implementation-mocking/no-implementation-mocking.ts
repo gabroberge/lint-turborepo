@@ -8,10 +8,20 @@
  *
  * Reported: the argument of a direct `expect(value).matcher(...)` statement in
  * an `it` / `test` body (through `.not`, `.resolves`, `.rejects`) when it is
- * - `receiver.method(...)`, optionally awaited, or
- * - a `const` that was initialized with `[await] receiver.method(...)` in the
- *   same test body,
+ * - `receiver.method(...)`, optionally awaited,
+ * - a variable declared in the same test body with `const` or `let` and
+ *   initialized with `[await] receiver.method(...)` or with another such
+ *   variable (aliases, followed one declaration at a time), or
+ * - `result.field` where `result` is a `const` object literal with static keys
+ *   whose `field` was initialized that way (`{ field: ... }` or `{ field }`),
  * and that method had a value-mocking spy when the call ran.
+ *
+ * A captured variable stops counting after any write to it: `=`, `+=`, `++`,
+ * a destructuring assignment (which forgets everything), or a `for...of` /
+ * `for...in` target, including writes inside conditions and blocks. A `let`
+ * written from a nested function is never followed. A captured object stops
+ * counting once a later statement mentions it at all, since that may mutate
+ * it, and an object with a spread or computed key is never followed.
  *
  * A value-mocking spy is `vi.spyOn(receiver, "method")` (or `jest.spyOn`)
  * configured with `mockReturnValue`, `mockResolvedValue`, `mockRejectedValue`,
@@ -58,6 +68,9 @@
  *   are not value-mocking spies for this rule.
  * - Expectations nested in blocks or callbacks, `expect.soft`, and calls of
  *   the spy variable itself are not checked.
+ * - Results captured by assignment (`result = service.run()`), in `var`, in a
+ *   hook, through destructuring, in nested objects or arrays, or through an
+ *   alias of an object's field are not followed.
  * - Hooks at one level are assumed to run in source order (Vitest's default
  *   `sequence.hooks`), and config-level `mockReset` / `restoreMocks` are
  *   assumed to run before the hooks.

@@ -1,12 +1,12 @@
 import type { FunctionNode } from "@gabroberge/oxlint-estree";
-import { functionBodyNodes, unwrapAwaitedExpression } from "@gabroberge/oxlint-estree";
+import { functionBodyNodes } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import type { Resolve } from "../binding/binding-key";
 import type { MockState } from "../state/create-mock-state";
 import { createMockState } from "../state/create-mock-state";
 import { applyStep } from "../step/apply-step";
-import { methodCallTarget } from "../target/method-call-target";
+import { isMockProduced } from "../value/is-mock-produced";
 import { assertedValue } from "./asserted-value";
 
 /**
@@ -40,29 +40,13 @@ export function mockedAssertionValues(
 	return values;
 }
 
-/** `receiver.method(...)` while it is mocked, or a constant that captured such a call. */
 function mockedValue(step: ESTree.Node, state: MockState, resolve: Resolve): ESTree.Expression | null {
 	const value = assertedValue(step);
-	if (value === null) {
+	if (value === null || !isMockProduced(value, state, resolve)) {
 		return null;
 	}
 
-	const target = methodCallTarget(value, resolve);
-	if (target !== null && state.isMocked(target)) {
-		return value;
-	}
-
-	const result = unwrapAwaitedExpression(value);
-	if (result.type !== "Identifier") {
-		return null;
-	}
-
-	const binding = resolve(result);
-	if (binding !== null && state.isMockedResult(binding)) {
-		return value;
-	}
-
-	return null;
+	return value;
 }
 
 function reachableSteps(callback: FunctionNode): ESTree.Node[] {

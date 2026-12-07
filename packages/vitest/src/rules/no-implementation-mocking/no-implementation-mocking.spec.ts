@@ -1001,4 +1001,246 @@ describe("no-implementation-mocking", () => {
 			expect(lint(code).messages).toMatchObject([mockedImplementation]);
 		});
 	});
+
+	describe("when the mocked result is captured in a variable", () => {
+		const mock = 'vi.spyOn(service, "calculateTotal").mockReturnValue(42);';
+
+		it.each([
+			[
+				"an alias",
+				["const result = service.calculateTotal();", "const actual = result;", "expect(actual).toBe(42);"]
+			],
+			[
+				"successive aliases",
+				[
+					"const first = service.calculateTotal();",
+					"const second = first;",
+					"const third = second;",
+					"expect(third).toBe(42);"
+				]
+			],
+			["a let", ["let result = service.calculateTotal();", "expect(result).toBe(42);"]],
+			[
+				"an alias of a let",
+				["let result = service.calculateTotal();", "const actual = result;", "expect(actual).toBe(42);"]
+			],
+			[
+				"a let next to a write to another variable",
+				["let result = service.calculateTotal();", "let other = 0;", "other = 1;", "expect(result).toBe(42);"]
+			]
+		])("reports %s", (_, body) => {
+			expect.assertions(1);
+
+			expect(lint(totalTest(mock, ...body)).messages).toMatchObject([mockedImplementation]);
+		});
+
+		it.each([
+			[
+				"an alias of a value that was not mocked",
+				[mock, "const rate = service.taxRate();", "const actual = rate;", "expect(actual).toBe(42);"]
+			],
+			[
+				"an alias declared before the mock",
+				["const result = service.calculateTotal();", "const actual = result;", mock, "expect(actual).toBe(42);"]
+			],
+			[
+				"a variable declared with var",
+				[mock, "var result = service.calculateTotal();", "expect(result).toBe(42);"]
+			]
+		])("allows %s", (_, body) => {
+			expect.assertions(1);
+
+			expect(lint(totalTest(...body)).messages).toStrictEqual([]);
+		});
+
+		it("allows an alias that shadows an outer variable inside a block", () => {
+			expect.assertions(1);
+
+			const code = orderSuite(
+				"let actual = 0;",
+				"",
+				'it("calculates the total", () => {',
+				`	${mock}`,
+				"	const result = service.calculateTotal();",
+				"	{",
+				"		const actual = result;",
+				"	}",
+				"	expect(actual).toBe(42);",
+				"});"
+			);
+
+			expect(lint(code).messages).toStrictEqual([]);
+		});
+
+		it("allows a result assigned to an outer variable in beforeEach", () => {
+			expect.assertions(1);
+
+			const code = orderSuite(
+				"let result = 0;",
+				"",
+				"beforeEach(() => {",
+				`	${mock}`,
+				"	result = service.calculateTotal();",
+				"});",
+				"",
+				'it("calculates the total", () => {',
+				"	expect(result).toBe(42);",
+				"});"
+			);
+
+			expect(lint(code).messages).toStrictEqual([]);
+		});
+
+		it.each([
+			["a reassignment to a legitimate value", "result = computeExpected();"],
+			["a compound assignment", "result += 1;"],
+			["an increment", "result++;"],
+			["a write in a condition", "if (adjust) { result = 0; }"],
+			["a write in a block", "{ result = 0; }"],
+			["an array destructuring", "[result] = [0];"],
+			["an object destructuring", "({ result } = adjusted);"],
+			["a for...of target", "for (result of totals) { service.reset(); }"],
+			["a write in a callback", "totals.forEach(() => { result = 0; });"]
+		])("allows a let after %s", (_, write) => {
+			expect.assertions(1);
+
+			const code = totalTest(mock, "let result = service.calculateTotal();", write, "expect(result).toBe(42);");
+
+			expect(lint(code).messages).toStrictEqual([]);
+		});
+
+		it("allows a let written by a function declared before it", () => {
+			expect.assertions(1);
+
+			const code = totalTest(
+				mock,
+				"function adjust(): void {",
+				"	result = 0;",
+				"}",
+				"let result = service.calculateTotal();",
+				"adjust();",
+				"expect(result).toBe(42);"
+			);
+
+			expect(lint(code).messages).toStrictEqual([]);
+		});
+	});
+
+	describe("when the mocked result is captured in an object literal", () => {
+		const mock = 'vi.spyOn(service, "calculateTotal").mockReturnValue(42);';
+
+		it.each([
+			[
+				"a normal property",
+				["const result = { count: 1, total: service.calculateTotal() };", "expect(result.total).toBe(42);"]
+			],
+			[
+				"a shorthand property",
+				[
+					"const total = service.calculateTotal();",
+					"const result = { total };",
+					"expect(result.total).toBe(42);"
+				]
+			],
+			[
+				"a string-literal key read with brackets",
+				['const result = { "total": service.calculateTotal() };', 'expect(result["total"]).toBe(42);']
+			],
+			[
+				"the captured object when a block only mentions a shadowing variable",
+				[
+					"const result = { total: service.calculateTotal() };",
+					"{",
+					"	const result = { total: 0 };",
+					"	applyDiscount(result);",
+					"}",
+					"expect(result.total).toBe(42);"
+				]
+			]
+		])("reports %s", (_, body) => {
+			expect.assertions(1);
+
+			expect(lint(totalTest(mock, ...body)).messages).toMatchObject([mockedImplementation]);
+		});
+
+		it.each([
+			[
+				"a spread after the field",
+				["const result = { total: service.calculateTotal(), ...overrides };", "expect(result.total).toBe(42);"]
+			],
+			[
+				"a spread before the field",
+				["const result = { ...defaults, total: service.calculateTotal() };", "expect(result.total).toBe(42);"]
+			],
+			[
+				"a computed key",
+				["const result = { [key]: 0, total: service.calculateTotal() };", "expect(result.total).toBe(42);"]
+			],
+			[
+				"a mutation of the field",
+				[
+					"const result = { total: service.calculateTotal() };",
+					"result.total = 0;",
+					"expect(result.total).toBe(42);"
+				]
+			],
+			[
+				"a call that receives the object",
+				[
+					"const result = { total: service.calculateTotal() };",
+					"applyDiscount(result);",
+					"expect(result.total).toBe(42);"
+				]
+			],
+			["a let object", ["let result = { total: service.calculateTotal() };", "expect(result.total).toBe(42);"]],
+			[
+				"another field",
+				["const result = { count: 1, total: service.calculateTotal() };", "expect(result.count).toBe(1);"]
+			],
+			[
+				"a dynamic field read",
+				["const result = { total: service.calculateTotal() };", "expect(result[field]).toBe(42);"]
+			],
+			[
+				"a nested object",
+				[
+					"const result = { summary: { total: service.calculateTotal() } };",
+					"expect(result.summary.total).toBe(42);"
+				]
+			]
+		])("allows %s", (_, body) => {
+			expect.assertions(1);
+
+			expect(lint(totalTest(mock, ...body)).messages).toStrictEqual([]);
+		});
+	});
+
+	describe("when the mock may have been restored conditionally", () => {
+		const positions: [string, (reset: string) => string][] = [
+			["an if", (reset) => `if (restore) { ${reset} }`],
+			["an else", (reset) => `if (keep) { service.reset(); } else { ${reset} }`],
+			["a try", (reset) => `try { ${reset} } catch { service.reset(); }`],
+			["a catch", (reset) => `try { service.reset(); } catch { ${reset} }`],
+			["a loop", (reset) => `for (const attempt of attempts) { ${reset} }`],
+			["a logical expression", (reset) => `restore && ${reset}`],
+			["a callback", (reset) => `attempts.forEach(() => { ${reset} });`]
+		];
+		const resets = ["vi.restoreAllMocks();", "vi.resetAllMocks();", "totalSpy.mockRestore();"];
+
+		it.each(
+			positions.flatMap(([position, wrap]) =>
+				resets.map((reset): [string, string, string] => [reset, position, wrap(reset)])
+			)
+		)("allows %s in %s", (_, __, conditionalReset) => {
+			expect.assertions(1);
+
+			const code = totalTest(
+				'const totalSpy = vi.spyOn(service, "calculateTotal").mockReturnValue(42);',
+				conditionalReset,
+				"expect(service.calculateTotal()).toBe(42);"
+			);
+
+			expect(lint(code).messages).toStrictEqual([]);
+		});
+	});
 });
