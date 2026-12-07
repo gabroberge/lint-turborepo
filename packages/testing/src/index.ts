@@ -5,6 +5,7 @@ export { bigIntLiteral } from "./big-int-literal";
 export { blockStatement } from "./block-statement";
 export { booleanLiteral } from "./boolean-literal";
 export { callExpression } from "./call-expression";
+export { chainExpression } from "./chain-expression";
 export { emptyStatement } from "./empty-statement";
 export { eslintRule } from "./eslint-rule";
 export { expressionStatement } from "./expression-statement";

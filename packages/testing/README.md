@@ -14,6 +14,7 @@ Test helpers shared by the lint plugin packages. Private: it is not published, a
 | `expressionStatement`       | A bare `ExpressionStatement` node                                                           |
 | `emptyStatement`            | A bare `EmptyStatement` node                                                                |
 | `awaitExpression`           | A bare `AwaitExpression` node                                                               |
+| `chainExpression`           | A bare `ChainExpression` node around an optional call or member                             |
 | `staticBlock`               | A bare class `StaticBlock` node                                                             |
 | `propertyDefinition`        | A bare class field `PropertyDefinition` node, with overrides                                |
 | `methodDefinition`          | A bare class `MethodDefinition` node without its function, with overrides                   |

@@ -2,7 +2,19 @@ import type { ESTree } from "@oxlint/plugins";
 
 import { TEST_MODIFIERS } from "./test-modifiers";
 
-export function unwrapCallee(callee: ESTree.Node): ESTree.Node {
+export interface TestCalleeChain {
+	base: ESTree.Node;
+	modifiers: string[];
+}
+
+/**
+ * The callee of a test or suite call split into the node it starts from and
+ * its recognized modifiers, outermost first: `it.skip.each(table)` gives `it`
+ * and `["each", "skip"]`. The walk goes through optional chaining, calls, and
+ * tagged templates, and stops at the first member that is not a modifier.
+ */
+export function testCalleeChain(callee: ESTree.Node): TestCalleeChain {
+	const modifiers: string[] = [];
 	let current = callee;
 
 	for (;;) {
@@ -27,10 +39,11 @@ export function unwrapCallee(callee: ESTree.Node): ESTree.Node {
 			current.property.type === "Identifier" &&
 			TEST_MODIFIERS.has(current.property.name)
 		) {
+			modifiers.push(current.property.name);
 			current = current.object;
 			continue;
 		}
 
-		return current;
+		return { base: current, modifiers };
 	}
 }
