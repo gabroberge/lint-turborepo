@@ -41,3 +41,4 @@ Test helpers shared by the lint plugin packages. Private: it is not published, a
 | `booleanLiteral`            | A bare boolean `Literal` node                                                               |
 | `nullLiteral`               | A bare `null` `Literal` node                                                                |
 | `regExpLiteral`             | A bare regular expression `Literal` node with its pattern and flags                         |
+| `withParents`               | Set `parent` on every node below a built root, as the linters do; a bare root gets `null`   |

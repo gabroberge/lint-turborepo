@@ -1,3 +1,4 @@
+export { callOfArgument } from "./call/call-of-argument";
 export { callsInChain } from "./call/calls-in-chain";
 export { expressionArgument } from "./call/expression-argument";
 export { lastFunctionArgument } from "./call/last-function-argument";
@@ -5,6 +6,7 @@ export { endOfLineComments } from "./comment/end-of-line-comments";
 export { hasLineDirective } from "./comment/has-line-directive";
 export { keepLineBreak } from "./comment/keep-line-break";
 export { decoratorTarget } from "./decorator/decorator-target";
+export { enclosingFunctions } from "./function/enclosing-functions";
 export { functionBodyNodes } from "./function/function-body-nodes";
 export { functionKeywords } from "./function/function-keywords";
 export type { FunctionNode } from "./function/function-node";

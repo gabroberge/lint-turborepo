@@ -40,3 +40,4 @@ export { tsParenthesizedType } from "./ts-parenthesized-type";
 export { tsTypeAnnotation } from "./ts-type-annotation";
 export { tsTypeReference } from "./ts-type-reference";
 export { unaryExpression } from "./unary-expression";
+export { withParents } from "./with-parents";
