@@ -77,6 +77,7 @@ describe("no-anonymous-declaration-type", () => {
 			["a named type", "type User = { id: string };\nconst user: User = { id: '' };"],
 			["no type annotation", "const user = { id: '' };"],
 			["a Record", "const counts: Record<string, number> = {};"],
+			["an empty object type", "const user: {} = {};"],
 			["an object type in a function type parameter", "const save: (user: { id: string }) => void = () => {};"],
 			["an object type in a function type return", "const load: () => { id: string } = () => ({ id: '' });"],
 			["an object type in an interface", "interface Store { user: { id: string }; }"],

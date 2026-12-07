@@ -96,6 +96,7 @@ describe("no-anonymous-return-type", () => {
 			["a named type", "type User = { id: string };\nfunction load(): User { return { id: '' }; }"],
 			["no return type", "function load() { return { id: '' }; }"],
 			["a Record", "function load(): Record<string, number> { return {}; }"],
+			["an empty object type", "function load(): {} { return {}; }"],
 			["an object type in a parameter", "function save(user: { id: string }): void {}"],
 			["a function type returning a named type", "type Load = () => User;\ntype User = { id: string };"],
 			[

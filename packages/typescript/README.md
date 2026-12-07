@@ -57,6 +57,9 @@ export default [typescript.configs.recommended];
 `no-anonymous-parameter-type` checks the parameters of functions, methods, overloads, call and construct signatures, and function types such as `type Save = (user: { id: string }) => void`. Destructured parameters, defaults, rest parameters and constructor parameter properties are included. Like `no-anonymous-return-type`, it is syntactic and reports each outermost object type.
 
 `no-anonymous-return-type` checks functions, methods, overloads, call and construct signatures, and function types such as `type Load = () => { id: string }`. It also reports an object type nested in the return type, such as `Promise<{ id: string }>`, once per outermost object type. The rule is syntactic: only written return types are checked, not inferred ones.
+
+These rules ignore the empty object type `{}`, which `@typescript-eslint/no-empty-object-type` reports.
+
 `prefer-top-level-type-imports` is the `prefer-top-level` style of import-x's `consistent-type-specifier-style`, with no other style. When every named specifier is an inline type, the fix writes `import type { … }`. When the import also has values or a default, the fix keeps those and adds an `import type` on the next line, with the same import attributes. It does not merge that line with an existing `import type` from the same module. `export { type A } from "x"` is not checked.
 
 `require-array-species` only recognizes a direct `Array` identifier, including `Array<T>`. Returning `Array` or `this` from `[Symbol.species]` are both acceptable.
