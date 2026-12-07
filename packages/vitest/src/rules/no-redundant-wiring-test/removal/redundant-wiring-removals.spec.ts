@@ -40,13 +40,13 @@ describe(redundantWiringRemovals, () => {
 		const source = 'it("a", () => {});\nit("b", () => {});\n';
 		const first = recordedTest({
 			source,
-			statement: 'it("a", () => {})',
+			statement: 'it("a", () => {});',
 			suite,
 			wiring: true
 		});
 		const second = recordedTest({
 			source,
-			statement: 'it("b", () => {})',
+			statement: 'it("b", () => {});',
 			suite,
 			wiring: true
 		});

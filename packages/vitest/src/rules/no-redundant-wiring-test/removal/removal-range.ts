@@ -21,10 +21,6 @@ export function removalRange(source: string, statement: ESTree.ExpressionStateme
 	}
 
 	let end = statement.range[1];
-	if (source[end] === ";") {
-		end++;
-	}
-
 	while (source[end] === " " || source[end] === "\t") {
 		end++;
 	}
