@@ -1,6 +1,7 @@
 import type { ESTree } from "@oxlint/plugins";
 
-export function template(
+/** A bare `TemplateLiteral` node with one quasi of `cooked` / `raw` text and the given `expressions`. */
+export function templateLiteral(
 	cooked: string | null,
 	raw: string,
 	expressions: ESTree.Expression[] = []
@@ -15,5 +16,5 @@ export function template(
 			}
 		],
 		type: "TemplateLiteral"
-	} as ESTree.TemplateLiteral;
+	} as unknown as ESTree.TemplateLiteral;
 }
