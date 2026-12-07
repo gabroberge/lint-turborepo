@@ -2,6 +2,7 @@ import { lines } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { preferTopLevelTypeImportsRule } from "./prefer-top-level-type-imports";
+import { fixOnce } from "./testing/fix-once";
 import { lint } from "./testing/lint";
 
 const inlineType = {
@@ -263,6 +264,87 @@ describe("prefer-top-level-type-imports", () => {
 					'} from "x";'
 				)
 			);
+		});
+	});
+
+	describe("when a line comment ends the line before a removed type", () => {
+		it("keeps the line break that ends the comment", () => {
+			expect.assertions(2);
+
+			const result = lint(lines("import {", "\tB, // about B", '\ttype A } from "x";'));
+
+			expect(result.output).toBe(
+				lines("import {", "\tB, // about B", ' } from "x";', 'import type { A } from "x";')
+			);
+			expect(lint(result.output).messages).toStrictEqual([]);
+		});
+	});
+
+	describe("when a comment sits between the default import and the braces", () => {
+		it("keeps the comment", () => {
+			expect.assertions(1);
+
+			const result = lint(lines('import D, /* important */ { type A } from "x";'));
+
+			expect(result.output).toBe(lines('import D /* important */ from "x";', 'import type { A } from "x";'));
+		});
+	});
+
+	describe("when a suppression directive depends on the line of the import", () => {
+		it.each([
+			[
+				"a directive for the next line",
+				["// eslint-disable-next-line no-restricted-imports", 'import { type A, B } from "x";']
+			],
+			[
+				"an oxlint directive for the next line",
+				["// oxlint-disable-next-line no-restricted-imports", 'import D, { type A } from "x";']
+			],
+			[
+				"a directive for its own line",
+				['import { type A, B } from "x"; // eslint-disable-line no-restricted-imports']
+			],
+			[
+				"a directive inside the braces",
+				["import {", "\ttype A, // oxlint-disable-line no-restricted-imports", "\tB,", '} from "x";']
+			],
+			["a TypeScript suppression", ["// @ts-expect-error: x has no types", 'import { type A, B } from "x";']]
+		])("reports without a fix for %s", (_, rows) => {
+			expect.assertions(2);
+
+			const code = lines(...rows);
+			const result = lint(code);
+
+			expect(result.messages).toMatchObject([inlineType]);
+			expect(result.output).toBe(code);
+		});
+
+		it("still moves type to the top, which keeps every line in place", () => {
+			expect.assertions(1);
+
+			const result = lint(
+				lines("// eslint-disable-next-line no-restricted-imports", 'import { type A } from "x";')
+			);
+
+			expect(result.output).toBe(
+				lines("// eslint-disable-next-line no-restricted-imports", 'import type { A } from "x";')
+			);
+		});
+	});
+
+	describe("when the fix is applied once", () => {
+		it.each([
+			['import { type /* a */ A, type B /* b */ } from "x";'],
+			['import { /* before */ type A /* after */, B, type C } from "x"; // note'],
+			['import D /* d */, /* e */ { type A /* a */ } from "x";'],
+			["import {", "\t// the A type", "\ttype A,", "\tB, // a value", "\ttype C // the C type", '} from "x";'],
+			["import {", "\tB, // about B", '\ttype A } from "x";']
+		])("leaves valid code with nothing left to fix: %s", (...rows) => {
+			expect.assertions(1);
+
+			const fixed = fixOnce(lines(...rows));
+
+			expect(lint(fixed).messages).toStrictEqual([]);
 		});
 	});
 

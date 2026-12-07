@@ -1,6 +1,7 @@
 import { listItemRemovalRange, namedSpecifiers } from "@gabroberge/oxlint-estree";
 import type { ESTree, Fix, Fixer, Ranged, SourceCode } from "@oxlint/plugins";
 
+import { keepLineBreak } from "./keep-line-break";
 import { removeBraces } from "./remove-braces";
 import { specifierSpan } from "./specifier-span";
 
@@ -18,7 +19,7 @@ export function removeFromBraces(
 	const removed = new Set(inlineTypes);
 
 	if (named.every((specifier) => removed.has(specifier))) {
-		return [removeBraces(fixer, sourceCode, node)];
+		return removeBraces(fixer, sourceCode, node);
 	}
 
 	const spans: Ranged[] = [];
@@ -34,7 +35,7 @@ export function removeFromBraces(
 	const fixes: Fix[] = [];
 	for (const [index, span] of spans.entries()) {
 		if (removedSpans.has(span)) {
-			fixes.push(fixer.removeRange(listItemRemovalRange(spans, removedSpans, index)));
+			fixes.push(fixer.removeRange(keepLineBreak(sourceCode, listItemRemovalRange(spans, removedSpans, index))));
 		}
 	}
 
