@@ -1,9 +1,7 @@
 import type { SourceFile } from "typescript";
 import { isExportDeclaration, isNamedExports, isStringLiteral } from "typescript";
 
-import { readSource } from "../source/read-source";
-import { resolveModule } from "../source/resolve-module";
-import { exportedClass } from "./exported-class";
+import { exportedClassFrom } from "./exported-class-from";
 import { locateClass } from "./locate-class";
 import type { Located } from "./located";
 
@@ -24,17 +22,7 @@ export function followReexport(source: SourceFile, exportName: string, visited: 
 
 			const localName = specifier.propertyName?.text ?? specifier.name.text;
 			if (statement.moduleSpecifier && isStringLiteral(statement.moduleSpecifier)) {
-				const resolved = resolveModule(source.fileName, statement.moduleSpecifier.text);
-				if (resolved === null) {
-					return null;
-				}
-
-				const other = readSource(resolved);
-				if (other === null) {
-					return null;
-				}
-
-				return exportedClass(other, localName, visited);
+				return exportedClassFrom(source, statement.moduleSpecifier.text, localName, visited);
 			}
 
 			return locateClass(source, localName, visited);

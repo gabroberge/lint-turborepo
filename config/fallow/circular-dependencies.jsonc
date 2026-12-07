@@ -27,15 +27,18 @@
 			],
 			// Class resolution follows default exports, re-exports and imports across modules.
 			[
+				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/exported-class-from.ts",
 				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/exported-class.ts",
 				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/exported-default.ts",
 				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/locate-class.ts"
 			],
 			[
+				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/exported-class-from.ts",
 				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/exported-class.ts",
 				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/follow-reexport.ts"
 			],
 			[
+				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/exported-class-from.ts",
 				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/exported-class.ts",
 				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/follow-reexport.ts",
 				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/locate-class.ts"
