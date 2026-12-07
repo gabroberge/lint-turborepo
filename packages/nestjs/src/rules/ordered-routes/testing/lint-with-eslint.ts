@@ -1,8 +1,8 @@
+import { ruleEntry } from "@gabroberge/oxlint-testing";
 import { Linter } from "eslint";
 import tseslint from "typescript-eslint";
 
 import plugin from "../../../index";
-import { ruleSeverityAndOptions } from "./rule-severity-and-options";
 
 export interface LintCase {
 	code: string;
@@ -17,7 +17,7 @@ export interface RuleOptions {
 const linter = new Linter({ configType: "flat" });
 
 export function lintWithEslint(testCase: LintCase): { fixed: boolean; messages: unknown[]; output: string } {
-	const ruleConfig = ruleSeverityAndOptions(testCase.options);
+	const ruleConfig = ruleEntry(testCase.options);
 
 	return linter.verifyAndFix(
 		testCase.code,

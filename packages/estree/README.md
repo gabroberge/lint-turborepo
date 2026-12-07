@@ -48,13 +48,21 @@ traverse(program, (child) => {
 
 ### Imports and lists
 
-| Export                   | Role                                                                       |
-| ------------------------ | -------------------------------------------------------------------------- |
-| `namedSpecifiers`        | The `{ … }` specifiers of an import                                        |
-| `defaultSpecifier`       | The default specifier of an import, or `null`                              |
-| `inlineTypeSpecifiers`   | The named specifiers written with an inline `type`                         |
-| `inlineTypeKeywordRange` | The inline `type` keyword of an import or export specifier, with its space |
-| `listItemRemovalRange`   | The range that removes one item and one comma from a comma-separated list  |
+| Export                   | Role                                                                                     |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `namedSpecifiers`        | The `{ … }` specifiers of an import                                                      |
+| `defaultSpecifier`       | The default specifier of an import, or `null`                                            |
+| `inlineTypeSpecifiers`   | The named specifiers written with an inline `type`                                       |
+| `inlineTypeKeywordRange` | The inline `type` keyword of an import or export specifier, with the whitespace after it |
+| `listItemRemovalRange`   | The range that removes one item and one comma from a comma-separated list                |
+
+### Comments
+
+| Export              | Role                                                                                                                               |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `endOfLineComments` | Where a node's line ends: after the node, or after the comments that follow it on that line                                        |
+| `hasLineDirective`  | Whether a line-scoped suppression (`eslint-`/`oxlint-disable-line`, `-next-line`, `@ts-expect-error`, `@ts-ignore`) touches a node |
+| `keepLineBreak`     | A removal range moved to the next line when it would otherwise comment out code after a line comment                               |
 
 ### Shape
 
