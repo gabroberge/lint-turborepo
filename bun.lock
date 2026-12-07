@@ -38,6 +38,9 @@
         "@gabroberge/oxlint-plugin": "workspace:*",
         "@oxlint/plugins": "^1.86.0",
       },
+      "devDependencies": {
+        "@gabroberge/oxlint-testing": "workspace:*",
+      },
     },
     "packages/ast": {
       "name": "@gabroberge/typescript-ast",
@@ -62,6 +65,7 @@
         "@oxlint/plugins": "^1.86.0",
       },
       "devDependencies": {
+        "@gabroberge/oxlint-testing": "workspace:*",
         "@nestjs/common": "^12.2.0",
         "@nestjs/core": "^12.2.0",
         "@nestjs/platform-express": "^12.2.0",
@@ -75,6 +79,16 @@
         "@oxlint/plugins": "^1.86.0",
       },
     },
+    "packages/testing": {
+      "name": "@gabroberge/oxlint-testing",
+      "version": "0.0.0",
+      "dependencies": {
+        "@oxlint/plugins": "^1.86.0",
+      },
+      "peerDependencies": {
+        "eslint": "^10.13.0",
+      },
+    },
     "packages/typescript": {
       "name": "@gabroberge/eslint-plugin-typescript",
       "version": "0.1.2",
@@ -82,6 +96,9 @@
         "@gabroberge/oxlint-estree": "workspace:*",
         "@gabroberge/oxlint-plugin": "workspace:*",
         "@oxlint/plugins": "^1.86.0",
+      },
+      "devDependencies": {
+        "@gabroberge/oxlint-testing": "workspace:*",
       },
     },
     "packages/vitest": {
@@ -95,6 +112,7 @@
         "typescript": "6.0.3",
       },
       "devDependencies": {
+        "@gabroberge/oxlint-testing": "workspace:*",
         "oxlint": "^1.86.0",
       },
     },
@@ -221,6 +239,8 @@
     "@gabroberge/oxlint-estree": ["@gabroberge/oxlint-estree@workspace:packages/estree"],
 
     "@gabroberge/oxlint-plugin": ["@gabroberge/oxlint-plugin@workspace:packages/plugin"],
+
+    "@gabroberge/oxlint-testing": ["@gabroberge/oxlint-testing@workspace:packages/testing"],
 
     "@gabroberge/typescript-ast": ["@gabroberge/typescript-ast@workspace:packages/ast"],
 

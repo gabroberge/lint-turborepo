@@ -1,7 +1,7 @@
+import { lines } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { expectedOutput, lintRuleCase, projectMessages } from "../../rule-case";
-import { lines } from "../../testing/lines";
 import { noArrangeInTestRule } from "./no-arrange-in-test";
 
 describe("no-arrange-in-test", () => {

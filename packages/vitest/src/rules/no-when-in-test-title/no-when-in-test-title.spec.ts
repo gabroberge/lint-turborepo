@@ -1,7 +1,7 @@
+import { lines } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { expectedOutput, lintRuleCase, projectMessages } from "../../rule-case";
-import { lines } from "../../testing/lines";
 import { noWhenInTestTitleRule } from "./no-when-in-test-title";
 import { promoted } from "./testing/promoted";
 import { wrapped } from "./testing/wrapped";

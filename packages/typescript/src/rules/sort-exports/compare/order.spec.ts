@@ -1,9 +1,9 @@
+import { lines } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { modulePath } from "../statement/module-path";
 import { names } from "../statement/names";
 import { groupOf } from "../testing/group-of";
-import { lines } from "../testing/lines";
 import { parse } from "../testing/parse";
 import { isSorted } from "./is-sorted";
 import { order } from "./order";

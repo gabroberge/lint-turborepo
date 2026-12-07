@@ -46,5 +46,8 @@
 		"@gabroberge/oxlint-estree": "workspace:*",
 		"@gabroberge/oxlint-plugin": "workspace:*",
 		"@oxlint/plugins": "^1.86.0"
+	},
+	"devDependencies": {
+		"@gabroberge/oxlint-testing": "workspace:*"
 	}
 }

@@ -1,6 +1,6 @@
+import { lines } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { lines } from "../testing/lines";
 import { pair } from "../testing/pair";
 import { compare } from "./compare";
 

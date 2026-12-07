@@ -1,9 +1,9 @@
+import { eslintRule } from "@gabroberge/oxlint-testing";
 import type { Linter } from "eslint";
 import { Linter as ESLintLinter } from "eslint";
 import tseslint from "typescript-eslint";
 
 import { requireArraySpeciesRule } from "../require-array-species";
-import { eslintRule } from "./eslint-rule";
 
 const linter = new ESLintLinter({ configType: "flat" });
 

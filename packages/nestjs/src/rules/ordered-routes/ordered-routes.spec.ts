@@ -1,7 +1,7 @@
+import { lines } from "@gabroberge/oxlint-testing";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { lines } from "./testing/lines";
 import type { LintCase } from "./testing/lint-with-eslint";
 import { lintWithEslint } from "./testing/lint-with-eslint";
 import { lintWithOxlint } from "./testing/lint-with-oxlint";

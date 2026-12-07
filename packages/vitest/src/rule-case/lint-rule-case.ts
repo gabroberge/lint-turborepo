@@ -1,9 +1,9 @@
+import { eslintRule } from "@gabroberge/oxlint-testing";
 import type { Rule } from "@oxlint/plugins";
 import type { Linter } from "eslint";
 import { Linter as ESLintLinter } from "eslint";
 import tseslint from "typescript-eslint";
 
-import { eslintRule } from "./eslint-rule";
 import type { ExpectedMessage } from "./project-messages";
 import { ruleEntry } from "./rule-entry";
 

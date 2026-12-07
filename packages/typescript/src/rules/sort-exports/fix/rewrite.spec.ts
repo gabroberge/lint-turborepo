@@ -1,7 +1,7 @@
+import { lines } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { groupOf } from "../testing/group-of";
-import { lines } from "../testing/lines";
 import { parse } from "../testing/parse";
 import { requireSource } from "../testing/require-source";
 import { analyze } from "./analyze";

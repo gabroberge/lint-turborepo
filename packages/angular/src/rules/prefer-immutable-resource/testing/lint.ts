@@ -1,9 +1,9 @@
+import { eslintRule } from "@gabroberge/oxlint-testing";
 import type { Linter } from "eslint";
 import { Linter as ESLintLinter } from "eslint";
 import tseslint from "typescript-eslint";
 
 import { preferImmutableResourceRule } from "../prefer-immutable-resource";
-import { eslintRule } from "./eslint-rule";
 
 const linter = new ESLintLinter({ configType: "flat" });
 
