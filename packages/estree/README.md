@@ -32,6 +32,7 @@ traverse(program, (child) => {
 | `identifierName`           | The text of an identifier                                         |
 | `namespacedIdentifierName` | `B` for `B` or `ns.B` (non-computed, one level), otherwise `null` |
 | `staticKey`                | A static property key                                             |
+| `staticMemberName`         | The property a member access reads, if static                     |
 | `staticString`             | A string literal or expression-free template                      |
 | `staticTextMatches`        | Whether static text equals a value                                |
 | `typeReferenceName`        | The name of a type reference                                      |
@@ -94,7 +95,9 @@ traverse(program, (child) => {
 | Export                            | Role                                                                               |
 | --------------------------------- | ---------------------------------------------------------------------------------- |
 | `isFunctionNode` / `FunctionNode` | Function declaration, expression, or arrow                                         |
+| `functionBodyNodes`               | The statements of a function body, or an arrow's expression body                   |
 | `functionKeywords`                | The keywords that open a function (`async`, `function`, `*`), for writing it again |
 | `isNode`                          | A value that looks like an ESTree node                                             |
+| `callsInChain`                    | The calls of a method chain, outermost first                                       |
 | `containsNodeType`                | Whether a subtree contains a node type                                             |
 | `traverse`                        | Walk a tree; return `"skip"` to ignore children                                    |

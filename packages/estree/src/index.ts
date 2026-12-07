@@ -1,7 +1,9 @@
+export { callsInChain } from "./call/calls-in-chain";
 export { endOfLineComments } from "./comment/end-of-line-comments";
 export { hasLineDirective } from "./comment/has-line-directive";
 export { keepLineBreak } from "./comment/keep-line-break";
 export { decoratorTarget } from "./decorator/decorator-target";
+export { functionBodyNodes } from "./function/function-body-nodes";
 export { functionKeywords } from "./function/function-keywords";
 export type { FunctionNode } from "./function/function-node";
 export { isFunctionNode } from "./function/is-function-node";
@@ -18,6 +20,7 @@ export { exportedName } from "./name/exported-name";
 export { identifierName } from "./name/identifier-name";
 export { namespacedIdentifierName } from "./name/namespaced-identifier-name";
 export { staticKey } from "./name/static-key";
+export { staticMemberName } from "./name/static-member-name";
 export { staticString } from "./name/static-string";
 export { staticTextMatches } from "./name/static-text-matches";
 export { typeReferenceName } from "./name/type-reference-name";
