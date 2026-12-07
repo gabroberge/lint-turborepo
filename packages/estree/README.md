@@ -35,7 +35,6 @@ traverse(program, (child) => {
 | `staticString`             | A string literal or expression-free template                      |
 | `staticTextMatches`        | Whether static text equals a value                                |
 | `typeReferenceName`        | The name of a type reference                                      |
-| `variableInScope`          | The variable a name refers to from a scope                        |
 
 ### Ranges and unwrap
 
