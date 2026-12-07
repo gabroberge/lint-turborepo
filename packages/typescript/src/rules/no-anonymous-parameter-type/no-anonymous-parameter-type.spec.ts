@@ -114,6 +114,7 @@ describe("no-anonymous-parameter-type", () => {
 			["a named type", "type User = { id: string };\nfunction save(user: User): void {}"],
 			["no parameter type", "const save = (user) => user;"],
 			["a Record", "function save(users: Record<string, number>): void {}"],
+			["an empty object type", "function save(user: {}): void {}"],
 			["an object type in a return type", "function load(): { id: string } { return { id: '' }; }"],
 			["an object type in a variable", "const user: { id: string } = { id: '' };"],
 			[
