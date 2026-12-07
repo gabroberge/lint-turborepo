@@ -1,6 +1,6 @@
 # @gabroberge/eslint-plugin-nestjs
 
-Lint rules for NestJS controllers. The plugin registers as `nestjs`.
+Lint rules for NestJS applications. The plugin registers as `nestjs`.
 
 ## Install
 
@@ -38,9 +38,10 @@ export default [nestjs.configs.recommended];
 
 ## Rules
 
-| Rule                    | Recommended | Fix | Default | What it reports                                                                   |
-| ----------------------- | ----------- | --- | ------- | --------------------------------------------------------------------------------- |
-| `nestjs/ordered-routes` | yes         | yes | error   | Controller handlers that are not ordered by HTTP method, then by path specificity |
+| Rule                                   | Recommended | Fix | Default | What it reports                                                                   |
+| -------------------------------------- | ----------- | --- | ------- | --------------------------------------------------------------------------------- |
+| `nestjs/ordered-routes`                | yes         | yes | error   | Controller handlers that are not ordered by HTTP method, then by path specificity |
+| `nestjs/no-manual-field-instantiation` |             |     | error   | An instance field of a NestJS-managed class initialized with `new`                |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -48,6 +49,16 @@ Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method
 {
 	rules: {
 		"nestjs/ordered-routes": ["error", { methodOrder: ["POST", "GET", "PATCH", "PUT", "DELETE"] }]
+	}
+}
+```
+
+`no-manual-field-instantiation` checks controllers, injectables, exception filters, gateways, resolvers, CQRS handlers and queue processors, recognized by a decorator imported from its NestJS package. Static fields, methods and constructors are not checked. `allowedClasses` lists class names that may still be instantiated, such as `Logger`. A name also matches a single-level namespace member, so `Logger` allows `new nest.Logger()`.
+
+```js
+{
+	rules: {
+		"nestjs/no-manual-field-instantiation": ["error", { allowedClasses: ["Logger"] }]
 	}
 }
 ```

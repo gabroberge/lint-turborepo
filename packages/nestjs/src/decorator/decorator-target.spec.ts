@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { callExpression } from "../testing/call-expression";
-import { identifier } from "../testing/identifier";
 import { decoratorTarget } from "./decorator-target";
+import { callExpression } from "./testing/call-expression";
+import { identifier } from "./testing/identifier";
 
 describe(decoratorTarget, () => {
 	describe("when the expression is a call", () => {
