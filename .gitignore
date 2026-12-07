@@ -18,6 +18,3 @@ dist
 # Cursor
 .cursor/hooks
 .agent/
-
-# Temporary files
-.tmp-*
