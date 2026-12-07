@@ -1,9 +1,11 @@
 export { arrayExpression } from "./array-expression";
 export { arrowFunctionExpression } from "./arrow-function-expression";
+export { awaitExpression } from "./await-expression";
 export { bigIntLiteral } from "./big-int-literal";
 export { blockStatement } from "./block-statement";
 export { booleanLiteral } from "./boolean-literal";
 export { callExpression } from "./call-expression";
+export { emptyStatement } from "./empty-statement";
 export { eslintRule } from "./eslint-rule";
 export { expressionStatement } from "./expression-statement";
 export { identifier } from "./identifier";

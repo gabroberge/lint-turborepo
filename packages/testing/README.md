@@ -12,6 +12,8 @@ Test helpers shared by the lint plugin packages. Private: it is not published, a
 | `arrowFunctionExpression`   | A bare `ArrowFunctionExpression` node, an empty block body by default, with overrides       |
 | `blockStatement`            | A bare `BlockStatement` node                                                                |
 | `expressionStatement`       | A bare `ExpressionStatement` node                                                           |
+| `emptyStatement`            | A bare `EmptyStatement` node                                                                |
+| `awaitExpression`           | A bare `AwaitExpression` node                                                               |
 | `staticBlock`               | A bare class `StaticBlock` node                                                             |
 | `propertyDefinition`        | A bare class field `PropertyDefinition` node, with overrides                                |
 | `methodDefinition`          | A bare class `MethodDefinition` node without its function, with overrides                   |

@@ -1,6 +1,6 @@
+import { callsInChain } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
-import { callsInChain } from "../chain/calls-in-chain";
 import { isArrangeCall } from "./is-arrange-call";
 
 /** Mock configuration or `vi.fn` / `jest.fn` in the chain. Bare `spyOn` is separate. */
