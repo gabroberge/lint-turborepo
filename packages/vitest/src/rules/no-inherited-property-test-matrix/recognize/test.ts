@@ -1,7 +1,7 @@
-import { type FunctionNode, lastFunctionArgument } from "@gabroberge/oxlint-estree";
+import type { FunctionNode } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
-import { isTestFactoryCall, testFunctionName } from "../../../test-call";
+import { testCallCallback } from "../../../test-call";
 import { type CaseCount, caseCountOf } from "../each/case-count";
 
 export interface RecognizedTest {
@@ -12,15 +12,7 @@ export interface RecognizedTest {
 }
 
 export function recognizeTest(node: ESTree.CallExpression): RecognizedTest | null {
-	if (isTestFactoryCall(node)) {
-		return null;
-	}
-
-	if (testFunctionName(node.callee) === null) {
-		return null;
-	}
-
-	const callback = lastFunctionArgument(node);
+	const callback = testCallCallback(node);
 	if (callback?.body == null) {
 		return null;
 	}

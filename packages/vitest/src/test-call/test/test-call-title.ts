@@ -1,8 +1,10 @@
+import { expressionArgument } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
-import { isTestFactoryCall, testFunctionName } from "../../../test-call";
+import { isTestFactoryCall } from "./test-factory-call";
+import { testFunctionName } from "./test-function-name";
 
-export interface TestTitle {
+export interface TestCallTitle {
 	callee: "it" | "test";
 	title: ESTree.Expression;
 }
@@ -12,7 +14,7 @@ export interface TestTitle {
  * titled test. Factory calls (`skipIf`, `runIf`, `each`, `for`) receive a
  * condition or table, not a title. `describe` is ignored.
  */
-export function testTitleFromCall(node: ESTree.CallExpression): TestTitle | null {
+export function testCallTitle(node: ESTree.CallExpression): TestCallTitle | null {
 	if (isTestFactoryCall(node)) {
 		return null;
 	}
@@ -22,8 +24,8 @@ export function testTitleFromCall(node: ESTree.CallExpression): TestTitle | null
 		return null;
 	}
 
-	const title = node.arguments[0];
-	if (title === undefined || title.type === "SpreadElement") {
+	const title = expressionArgument(node.arguments[0]);
+	if (title === null) {
 		return null;
 	}
 

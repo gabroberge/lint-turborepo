@@ -1,9 +1,9 @@
 import { callExpression, identifier, memberExpression, spreadElement, stringLiteral } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { testTitleFromCall } from "./from-call";
+import { testCallTitle } from "./test-call-title";
 
-describe(testTitleFromCall, () => {
+describe(testCallTitle, () => {
 	describe("titled call", () => {
 		it("should return the it title argument", () => {
 			expect.assertions(1);
@@ -11,7 +11,7 @@ describe(testTitleFromCall, () => {
 			const titleNode = stringLiteral("returns false");
 			const node = callExpression(identifier("it"), [titleNode]);
 
-			expect(testTitleFromCall(node)).toStrictEqual({ callee: "it", title: titleNode });
+			expect(testCallTitle(node)).toStrictEqual({ callee: "it", title: titleNode });
 		});
 
 		it("should return the test title argument", () => {
@@ -20,7 +20,7 @@ describe(testTitleFromCall, () => {
 			const titleNode = stringLiteral("returns the fallback");
 			const node = callExpression(identifier("test"), [titleNode]);
 
-			expect(testTitleFromCall(node)).toStrictEqual({ callee: "test", title: titleNode });
+			expect(testCallTitle(node)).toStrictEqual({ callee: "test", title: titleNode });
 		});
 
 		it("should return the title of it.skip", () => {
@@ -29,7 +29,7 @@ describe(testTitleFromCall, () => {
 			const titleNode = stringLiteral("returns false");
 			const node = callExpression(memberExpression(identifier("it"), identifier("skip")), [titleNode]);
 
-			expect(testTitleFromCall(node)).toStrictEqual({ callee: "it", title: titleNode });
+			expect(testCallTitle(node)).toStrictEqual({ callee: "it", title: titleNode });
 		});
 
 		it("should return the title after a factory call", () => {
@@ -39,7 +39,7 @@ describe(testTitleFromCall, () => {
 			const factory = callExpression(memberExpression(identifier("it"), identifier("each")));
 			const node = callExpression(factory, [titleNode]);
 
-			expect(testTitleFromCall(node)).toStrictEqual({ callee: "it", title: titleNode });
+			expect(testCallTitle(node)).toStrictEqual({ callee: "it", title: titleNode });
 		});
 	});
 
@@ -49,21 +49,19 @@ describe(testTitleFromCall, () => {
 
 			const factory = callExpression(memberExpression(identifier("it"), identifier("each")));
 
-			expect(testTitleFromCall(factory)).toBeNull();
+			expect(testCallTitle(factory)).toBeNull();
 		});
 
 		it("should ignore describe", () => {
 			expect.assertions(1);
 
-			expect(
-				testTitleFromCall(callExpression(identifier("describe"), [stringLiteral("invalid value")]))
-			).toBeNull();
+			expect(testCallTitle(callExpression(identifier("describe"), [stringLiteral("invalid value")]))).toBeNull();
 		});
 
 		it("should ignore a call with no arguments", () => {
 			expect.assertions(1);
 
-			expect(testTitleFromCall(callExpression(identifier("it")))).toBeNull();
+			expect(testCallTitle(callExpression(identifier("it")))).toBeNull();
 		});
 
 		it("should ignore a spread first argument", () => {
@@ -71,7 +69,7 @@ describe(testTitleFromCall, () => {
 
 			const node = callExpression(identifier("it"), [spreadElement(identifier("titles"))]);
 
-			expect(testTitleFromCall(node)).toBeNull();
+			expect(testCallTitle(node)).toBeNull();
 		});
 	});
 });

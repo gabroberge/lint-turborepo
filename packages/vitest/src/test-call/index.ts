@@ -7,5 +7,7 @@ export { isTableCall } from "./table/is-table-call";
 export { staticTableRows } from "./table/static-table-rows";
 export { isTodoTestCall } from "./test/is-todo-test-call";
 export { testCallCallback } from "./test/test-call-callback";
+export type { TestCallTitle } from "./test/test-call-title";
+export { testCallTitle } from "./test/test-call-title";
 export { isTestFactoryCall } from "./test/test-factory-call";
 export { testFunctionName } from "./test/test-function-name";
