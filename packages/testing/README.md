@@ -18,6 +18,7 @@ Test helpers shared by the lint plugin packages. Private: it is not published, a
 | `staticBlock`               | A bare class `StaticBlock` node                                                             |
 | `propertyDefinition`        | A bare class field `PropertyDefinition` node, with overrides                                |
 | `methodDefinition`          | A bare class `MethodDefinition` node without its function, with overrides                   |
+| `decorator`                 | A bare `Decorator` node                                                                     |
 | `arrayExpression`           | A bare `ArrayExpression` node; `null` elements are holes                                    |
 | `objectExpression`          | A bare `ObjectExpression` node                                                              |
 | `property`                  | A bare plain `key: value` `Property` node, with overrides for computed, method, or accessor |
