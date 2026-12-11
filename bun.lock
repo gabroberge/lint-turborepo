@@ -10,7 +10,7 @@
         "@commitlint/cli": "^21.2.2",
         "@commitlint/config-conventional": "^21.2.2",
         "@eslint/js": "^10.0.1",
-        "@softarc/eslint-plugin-sheriff": "^0.20.0",
+        "@softarc/eslint-plugin-sheriff": "^0.20.1",
         "@softarc/sheriff-core": "^0.19.6",
         "@types/node": "^26.6.5",
         "@vitest/coverage-v8": "^5.0.5",
@@ -404,7 +404,7 @@
 
     "@simple-libs/stream-utils": ["@simple-libs/stream-utils@2.0.0", "", {}, "sha512-fCTuZK4QBa+39Oz9l4OGfJfz+GpwCp3AqO7Zch3to99xHPgstVsRFpeQ8LNd2o1Gv8raL2mCFwiaHh7bFSp5DQ=="],
 
-    "@softarc/eslint-plugin-sheriff": ["@softarc/eslint-plugin-sheriff@0.20.0", "", { "peerDependencies": { "@softarc/sheriff-core": "0.20.0", "@typescript-eslint/utils": "^5.48.2 || ^6.0.0 || ^7.0.0 || ^8.0.0-alpha.20", "eslint": "^8.0.0 || ^9.0.0 || ^10.0.0" } }, "sha512-l0PiMLANwigPtTTPuOQUzQFbgXrmnhZhFWpTCmOfwO9aADorZoY9NdU0FJkq5G5O9Dg+Xnu0oIkMHrxFwQYDog=="],
+    "@softarc/eslint-plugin-sheriff": ["@softarc/eslint-plugin-sheriff@0.20.1", "", { "peerDependencies": { "@softarc/sheriff-core": "0.20.1", "@typescript-eslint/utils": "^5.48.2 || ^6.0.0 || ^7.0.0 || ^8.0.0-alpha.20", "eslint": "^8.0.0 || ^9.0.0 || ^10.0.0" } }, "sha512-B04TUbjUPnxkdIZEAjF25gFB7KttN2I7jzFAjs2f3TklecktDtvh4k02K8rVYgfXNfF3FIkfMkb+PmGtD9IyYA=="],
 
     "@softarc/sheriff-core": ["@softarc/sheriff-core@0.19.6", "", { "peerDependencies": { "typescript": ">=4.8" }, "bin": { "sheriff": "src/bin/main.js" } }, "sha512-KACxHG9sS7kNWgnnBODzdr14kMLMrJVlQKc+tViUP03p2fRwNhESOA49bz51Yn7dro1mbtMmmFjICLmZSJDZZA=="],
 
