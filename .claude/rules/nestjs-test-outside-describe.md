@@ -1,8 +1,7 @@
 ---
 description: Resolve nestjs/no-test-outside-describe by nesting the test inside a describe below the suite describe. Structural nesting does not require title splitting or a when scenario.
-globs:
+paths:
     - "**/*.spec.ts"
-alwaysApply: false
 ---
 
 # `nestjs/no-test-outside-describe`

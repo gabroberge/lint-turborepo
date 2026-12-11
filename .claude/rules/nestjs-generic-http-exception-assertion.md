@@ -1,14 +1,14 @@
 ---
 description: Resolve generic Nest HTTP exception assertions that require behavioral inspection.
-globs: "**/*.spec.ts"
-alwaysApply: false
+paths:
+    - "**/*.spec.ts"
 ---
 
 # Generic HTTP exception assertions
 
 Run the lint rule first.
 
-For remaining `nestjs/no-generic-http-exception-assertion` warnings, use the [fix-nestjs-generic-http-exception-assertion](.cursor/skills/fix-nestjs-generic-http-exception-assertion/SKILL.md) skill.
+For remaining `nestjs/no-generic-http-exception-assertion` warnings, use the [fix-nestjs-generic-http-exception-assertion](.claude/skills/fix-nestjs-generic-http-exception-assertion/SKILL.md) skill.
 
 The diagnostic is the destination. Do not choose a different assertion shape.
 

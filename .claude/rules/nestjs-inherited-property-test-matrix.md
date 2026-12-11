@@ -1,12 +1,12 @@
 ---
 description: Resolve nestjs/no-inherited-property-test-matrix by keeping detailed coverage on the declaring type and reducing subclass coverage to composition or wiring
-globs: "**/*.spec.ts"
-alwaysApply: false
+paths:
+    - "**/*.spec.ts"
 ---
 
 # `nestjs/no-inherited-property-test-matrix`
 
-When ESLint reports inherited-property coverage in `*.spec.ts`, follow the repository skill [fix-nestjs-inherited-property-test-matrix](.cursor/skills/fix-nestjs-inherited-property-test-matrix/SKILL.md).
+When ESLint reports inherited-property coverage in `*.spec.ts`, follow the repository skill [fix-nestjs-inherited-property-test-matrix](.claude/skills/fix-nestjs-inherited-property-test-matrix/SKILL.md).
 
 **Remember:** detailed behavioral coverage belongs to the type that declares the property. A lint finding is an inspection point. Do not mechanically delete every reported test.
 

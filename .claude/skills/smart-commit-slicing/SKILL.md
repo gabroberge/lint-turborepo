@@ -22,26 +22,23 @@ Split staged/unstaged changes into small, coherent commits with accurate message
 
 ## Procedure
 
-1. **Enforce guardrails first**
-    - Check that `.cursor/hooks/block-dangerous-git.sh` exists.
-    - If missing, run the `.cursor/skills/git/git-guardrails/SKILL.md` skill (project scope) before any git commit workflow steps.
-2. **Inspect**
+1. **Inspect**
     - Read `git status`, full `git diff`, and recent `git log`.
     - Identify independent intent groups (feature, fix, docs, refactor, tests, config).
-3. **Propose commit plan**
+2. **Propose commit plan**
     - Draft a short ordered list of commits.
     - Keep each commit build-safe when possible.
-4. **Slice by intent**
+3. **Slice by intent**
     - Stage only files/hunks for the first intent.
     - Avoid mixing unrelated docs/code/test changes in one commit.
-5. **Message each commit**
+4. **Message each commit**
     - Follow `@commitlint/config-conventional` from `commitlint.config.mjs`: `type(scope): outcome`, lowercase header.
     - Focus the header on one primary outcome.
     - Put secondary details in the commit body when needed.
-6. **Validate**
+5. **Validate**
     - Run commit hooks.
     - If commit hooks fail, fix and retry before proceeding.
-7. **Repeat**
+6. **Repeat**
     - Continue until all intent groups are committed.
     - End with clean `git status` (or explicitly explain remaining changes).
 

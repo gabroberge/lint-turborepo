@@ -1,8 +1,7 @@
 ---
 description: Vitest spies must be created in beforeEach
-globs:
+paths:
     - "**/*.spec.ts"
-alwaysApply: false
 ---
 
 # Vitest spies
@@ -24,13 +23,13 @@ Declare the reference at the narrowest relevant `describe` scope and assign it i
 let methodSpy: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
-    methodSpy = vi.spyOn(service, "method");
+	methodSpy = vi.spyOn(service, "method");
 });
 
 it("should call the method", async () => {
-    await service.execute();
+	await service.execute();
 
-    expect(methodSpy).toHaveBeenCalledWith("value");
+	expect(methodSpy).toHaveBeenCalledWith("value");
 });
 ```
 
@@ -40,7 +39,7 @@ Do not introduce a variable unnecessarily.
 
 ```ts
 beforeEach(() => {
-    vi.spyOn(service, "method").mockResolvedValue(value);
+	vi.spyOn(service, "method").mockResolvedValue(value);
 });
 ```
 
@@ -52,7 +51,7 @@ Prefer:
 
 ```ts
 beforeEach(() => {
-    methodSpy = vi.spyOn(service, "method").mockResolvedValue(value);
+	methodSpy = vi.spyOn(service, "method").mockResolvedValue(value);
 });
 ```
 
@@ -62,7 +61,7 @@ over:
 const methodSpy = vi.spyOn(service, "method");
 
 beforeEach(() => {
-    methodSpy.mockResolvedValue(value);
+	methodSpy.mockResolvedValue(value);
 });
 ```
 

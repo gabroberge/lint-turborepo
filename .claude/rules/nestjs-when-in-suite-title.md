@@ -1,12 +1,12 @@
 ---
 description: Resolve nestjs/no-when-in-suite-title by naming the suite describe for the file or unit and nesting the when condition
-globs: "**/*.spec.ts"
-alwaysApply: false
+paths:
+    - "**/*.spec.ts"
 ---
 
 # `nestjs/no-when-in-suite-title`
 
-When ESLint reports a suite `describe` title that starts with `when` in `*.spec.ts`, follow [fix-nestjs-when-in-suite-title](.cursor/skills/fix-nestjs-when-in-suite-title/SKILL.md).
+When ESLint reports a suite `describe` title that starts with `when` in `*.spec.ts`, follow [fix-nestjs-when-in-suite-title](.claude/skills/fix-nestjs-when-in-suite-title/SKILL.md).
 
 **Remember:** the outermost `describe` is the suite. A title whose first word is `when` is a scenario condition. The rule does not autofix, because it cannot invent the suite name.
 
