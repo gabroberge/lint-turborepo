@@ -1,5 +1,7 @@
-import { identifierName, unwrapExpression } from "@gabroberge/oxlint-estree";
+import { unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
+
+import { isExpectCallee } from "./is-expect-callee";
 
 /**
  * The `expect(...)` call a matcher call applies to, through any member chain
@@ -17,7 +19,7 @@ function expectCallBelow(node: ESTree.Node): ESTree.CallExpression | null {
 		return expectCallBelow(current.object);
 	}
 
-	if (current.type === "CallExpression" && identifierName(unwrapExpression(current.callee)) === "expect") {
+	if (current.type === "CallExpression" && isExpectCallee(current.callee)) {
 		return current;
 	}
 

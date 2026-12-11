@@ -1,3 +1,4 @@
+import { expressionArgument } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import type { EqualityMatcher } from "./equality-matcher-name";
@@ -29,13 +30,13 @@ export function equalityAssertionFromCall(node: ESTree.CallExpression): Equality
 		return null;
 	}
 
-	const actual = expectCall.arguments[0];
-	if (actual === undefined || actual.type === "SpreadElement") {
+	const actual = expressionArgument(expectCall.arguments[0]);
+	if (actual === null) {
 		return null;
 	}
 
-	const expected = node.arguments[0];
-	if (expected === undefined || expected.type === "SpreadElement") {
+	const expected = expressionArgument(node.arguments[0]);
+	if (expected === null) {
 		return null;
 	}
 

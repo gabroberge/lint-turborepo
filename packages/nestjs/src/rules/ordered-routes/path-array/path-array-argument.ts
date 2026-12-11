@@ -1,4 +1,4 @@
-import { unwrapExpression } from "@gabroberge/oxlint-estree";
+import { expressionArgument, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 export function pathArrayArgument(decorator: ESTree.Decorator): ESTree.ArrayExpression | null {
@@ -7,8 +7,8 @@ export function pathArrayArgument(decorator: ESTree.Decorator): ESTree.ArrayExpr
 		return null;
 	}
 
-	const first = expression.arguments[0];
-	if (first === undefined || first.type === "SpreadElement") {
+	const first = expressionArgument(expression.arguments[0]);
+	if (first === null) {
 		return null;
 	}
 

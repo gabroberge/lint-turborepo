@@ -1,0 +1,53 @@
+{
+	"$schema": "../../node_modules/fallow/schema.json",
+	"circularDependencies": {
+		// Mutual recursion split across one-function files. These modules only declare
+		// functions, so no import is read before its module has evaluated. See docs/fallow.md.
+		// Any other cycle, or a change to the files of one of these, still fails.
+		// Paths are relative to the project root, not to this file.
+		"allow": [
+			// Side-effect check of an object property recurses into its value.
+			[
+				"packages/estree/src/shape/is-side-effect-free-property.ts",
+				"packages/estree/src/shape/is-side-effect-free.ts"
+			],
+			// Shape comparison of members recurses into their objects and computed properties.
+			[
+				"packages/estree/src/shape/same-member-property.ts",
+				"packages/estree/src/shape/same-safe-shape.ts",
+				"packages/estree/src/shape/same-member-shape.ts"
+			],
+			["packages/estree/src/shape/same-member-shape.ts", "packages/estree/src/shape/same-safe-shape.ts"],
+			// Static keys of arrays and objects recurse into their elements and property values.
+			["packages/estree/src/static-value/array-key.ts", "packages/estree/src/static-value/static-value-key.ts"],
+			[
+				"packages/estree/src/static-value/object-key.ts",
+				"packages/estree/src/static-value/property-key.ts",
+				"packages/estree/src/static-value/static-value-key.ts"
+			],
+			// Class resolution follows default exports, re-exports and imports across modules.
+			[
+				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/exported-class-from.ts",
+				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/exported-class.ts",
+				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/exported-default.ts",
+				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/locate-class.ts"
+			],
+			[
+				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/exported-class-from.ts",
+				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/exported-class.ts",
+				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/follow-reexport.ts"
+			],
+			[
+				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/exported-class-from.ts",
+				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/exported-class.ts",
+				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/follow-reexport.ts",
+				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/locate-class.ts"
+			],
+			// Ancestor ownership recurses up the heritage chain.
+			[
+				"packages/vitest/src/rules/no-inherited-property-test-matrix/ownership/ancestor-ownership.ts",
+				"packages/vitest/src/rules/no-inherited-property-test-matrix/ownership/merge-heritage.ts"
+			]
+		]
+	}
+}

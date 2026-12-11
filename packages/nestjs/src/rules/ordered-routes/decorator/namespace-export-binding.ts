@@ -1,3 +1,4 @@
+import { nonComputedMemberName } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import type { Binding } from "../binding/binding-from-exported-name";
@@ -7,7 +8,8 @@ export function namespaceExportBinding(
 	expression: ESTree.MemberExpression,
 	bindings: ReadonlyMap<string, Binding>
 ): Binding | null {
-	if (expression.computed || expression.object.type !== "Identifier" || expression.property.type !== "Identifier") {
+	const exportName = nonComputedMemberName(expression);
+	if (exportName === null || expression.object.type !== "Identifier") {
 		return null;
 	}
 
@@ -16,5 +18,5 @@ export function namespaceExportBinding(
 		return null;
 	}
 
-	return bindingFromExportedName(expression.property.name);
+	return bindingFromExportedName(exportName);
 }

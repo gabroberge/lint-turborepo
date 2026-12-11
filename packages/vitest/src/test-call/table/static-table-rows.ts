@@ -1,4 +1,4 @@
-import { unwrapExpression } from "@gabroberge/oxlint-estree";
+import { expressionArgument, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 /**
@@ -8,11 +8,12 @@ import type { ESTree } from "@oxlint/plugins";
 export function staticTableRows(
 	table: ESTree.Expression | ESTree.SpreadElement | undefined
 ): ESTree.ArrayExpressionElement[] | null {
-	if (table === undefined || table.type === "SpreadElement") {
+	const expression = expressionArgument(table);
+	if (expression === null) {
 		return null;
 	}
 
-	const unwrapped = unwrapExpression(table);
+	const unwrapped = unwrapExpression(expression);
 	if (unwrapped.type !== "ArrayExpression") {
 		return null;
 	}

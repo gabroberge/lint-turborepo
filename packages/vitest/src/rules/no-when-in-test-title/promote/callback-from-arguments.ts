@@ -1,4 +1,4 @@
-import { type FunctionNode, unwrapExpression } from "@gabroberge/oxlint-estree";
+import { expressionArgument, type FunctionNode, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { hasComment } from "../source/has-comment";
@@ -16,21 +16,17 @@ export interface TestCallbackSource {
 export function callbackFromArguments(source: string, testCall: ESTree.CallExpression): TestCallbackSource | null {
 	const args = testCall.arguments;
 
-	const titleArg = args[0];
-	if (titleArg === undefined) {
+	const titleArg = expressionArgument(args[0]);
+	if (titleArg === null) {
 		return null;
 	}
 
-	const callbackArg = args[1];
-	if (callbackArg === undefined) {
+	const callbackArg = expressionArgument(args[1]);
+	if (callbackArg === null) {
 		return null;
 	}
 
 	if (args.length < 2 || args.length > 3) {
-		return null;
-	}
-
-	if (titleArg.type === "SpreadElement" || callbackArg.type === "SpreadElement") {
 		return null;
 	}
 
@@ -47,8 +43,8 @@ export function callbackFromArguments(source: string, testCall: ESTree.CallExpre
 		return { extraSource: "", node: unwrapped };
 	}
 
-	const extra = args[2];
-	if (extra === undefined || extra.type === "SpreadElement") {
+	const extra = expressionArgument(args[2]);
+	if (extra === null) {
 		return null;
 	}
 

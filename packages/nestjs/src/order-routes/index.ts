@@ -5,4 +5,3 @@ export type { HttpMethod } from "./method/known-http-methods";
 export { resolveMethodOrder } from "./method/resolve-method-order";
 export { comparePaths } from "./path/compare-paths";
 export { leastSpecificPath } from "./path/least-specific-path";
-export { patternsCanMatch } from "./path/patterns-can-match";

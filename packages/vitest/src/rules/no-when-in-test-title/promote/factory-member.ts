@@ -1,3 +1,4 @@
+import { nonComputedMemberName } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 export interface FactoryMember {
@@ -11,18 +12,17 @@ export interface FactoryMember {
  * not an equivalent factory.
  */
 export function factoryMember(node: ESTree.Node): FactoryMember | null {
-	if (
-		node.type !== "MemberExpression" ||
-		node.computed ||
-		node.optional ||
-		node.property.type !== "Identifier" ||
-		(node.property.name !== "each" && node.property.name !== "for")
-	) {
+	if (node.type !== "MemberExpression" || node.optional) {
+		return null;
+	}
+
+	const name = nonComputedMemberName(node);
+	if (name !== "each" && name !== "for") {
 		return null;
 	}
 
 	return {
-		name: node.property.name,
+		name,
 		object: node.object,
 		rangeEnd: node.range[1]
 	};

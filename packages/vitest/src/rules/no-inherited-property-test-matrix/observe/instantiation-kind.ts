@@ -1,4 +1,4 @@
-import { unwrapAwaitedExpression } from "@gabroberge/oxlint-estree";
+import { nonComputedMemberName, unwrapAwaitedExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 const PLAIN_TO_CLASS = new Set(["plainToInstance", "plainToClass"]);
@@ -12,15 +12,20 @@ export function instantiationKind(call: ESTree.CallExpression): InstantiationKin
 		return "plain";
 	}
 
-	if (callee.type !== "MemberExpression" || callee.computed || callee.property.type !== "Identifier") {
+	if (callee.type !== "MemberExpression") {
 		return null;
 	}
 
-	if (PLAIN_TO_CLASS.has(callee.property.name)) {
+	const method = nonComputedMemberName(callee);
+	if (method === null) {
+		return null;
+	}
+
+	if (PLAIN_TO_CLASS.has(method)) {
 		return "plain";
 	}
 
-	if (callee.property.name === "transform") {
+	if (method === "transform") {
 		return "transform";
 	}
 

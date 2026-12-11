@@ -1,12 +1,14 @@
+import { nonComputedMemberName } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { FACTORY_MODIFIERS } from "./factory-modifiers";
 
 export function isFactoryModifier(callee: ESTree.Node): boolean {
-	return (
-		callee.type === "MemberExpression" &&
-		!callee.computed &&
-		callee.property.type === "Identifier" &&
-		FACTORY_MODIFIERS.has(callee.property.name)
-	);
+	if (callee.type !== "MemberExpression") {
+		return false;
+	}
+
+	const modifier = nonComputedMemberName(callee);
+
+	return modifier !== null && FACTORY_MODIFIERS.has(modifier);
 }

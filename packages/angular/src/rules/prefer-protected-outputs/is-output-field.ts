@@ -1,6 +1,7 @@
+import { annotatedTypeName } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
-import { fieldTypeName, initializerCalleeName } from "../../field";
+import { initializerCalleeName } from "../../field";
 
 /**
  * True when the field is an Angular output that is not already `protected`:
@@ -11,7 +12,7 @@ export function isOutputField(node: ESTree.PropertyDefinition): boolean {
 		return false;
 	}
 
-	if (fieldTypeName(node) === "OutputEmitterRef") {
+	if (annotatedTypeName(node) === "OutputEmitterRef") {
 		return true;
 	}
 

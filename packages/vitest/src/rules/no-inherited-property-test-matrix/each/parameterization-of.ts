@@ -1,6 +1,5 @@
+import { expressionArgument, nonComputedMemberName } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
-
-import { expressionArgument } from "./expression-argument";
 
 export interface Parameterization {
 	modifier: "each" | "for";
@@ -21,14 +20,12 @@ export function parameterizationOf(node: ESTree.CallExpression): Parameterizatio
 		if (current.type === "CallExpression") {
 			const callee: ESTree.Node = current.callee;
 
-			if (
-				callee.type === "MemberExpression" &&
-				!callee.computed &&
-				callee.property.type === "Identifier" &&
-				(callee.property.name === "each" || callee.property.name === "for")
-			) {
-				modifier = callee.property.name;
-				table = expressionArgument(current.arguments[0]);
+			if (callee.type === "MemberExpression") {
+				const name = nonComputedMemberName(callee);
+				if (name === "each" || name === "for") {
+					modifier = name;
+					table = expressionArgument(current.arguments[0]);
+				}
 			}
 
 			current = callee;
@@ -42,7 +39,7 @@ export function parameterizationOf(node: ESTree.CallExpression): Parameterizatio
 			continue;
 		}
 
-		if (current.type === "MemberExpression" && !current.computed && current.property.type === "Identifier") {
+		if (current.type === "MemberExpression" && nonComputedMemberName(current) !== null) {
 			current = current.object;
 			continue;
 		}

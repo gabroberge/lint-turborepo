@@ -1,7 +1,7 @@
-import { isExported, unwrapExpression } from "@gabroberge/typescript-ast";
+import { isExported } from "@gabroberge/typescript-ast";
 import type { SourceFile } from "typescript";
-import { isClassDeclaration, isClassExpression, isIdentifier, isVariableStatement } from "typescript";
 
+import { boundClass } from "./bound-class";
 import { exportedDefault } from "./exported-default";
 import { followReexport } from "./follow-reexport";
 import type { Located } from "./located";
@@ -21,25 +21,17 @@ export function exportedClass(source: SourceFile, exportName: string, visited: S
 	}
 
 	for (const statement of source.statements) {
-		if (isClassDeclaration(statement) && statement.name?.text === exportName && isExported(statement)) {
-			return { displayName: statement.name.text, node: statement, source };
-		}
-
-		if (!isVariableStatement(statement) || !isExported(statement)) {
+		if (!isExported(statement)) {
 			continue;
 		}
 
-		for (const declaration of statement.declarationList.declarations) {
-			if (!isIdentifier(declaration.name) || declaration.name.text !== exportName || !declaration.initializer) {
-				continue;
-			}
+		const bound = boundClass(statement, exportName, source);
+		if (bound === "unresolved") {
+			return null;
+		}
 
-			const expression = unwrapExpression(declaration.initializer);
-			if (!isClassExpression(expression)) {
-				continue;
-			}
-
-			return { displayName: expression.name?.text ?? exportName, node: expression, source };
+		if (bound !== null) {
+			return bound;
 		}
 	}
 

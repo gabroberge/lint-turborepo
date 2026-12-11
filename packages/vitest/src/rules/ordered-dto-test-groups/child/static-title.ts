@@ -1,4 +1,4 @@
-import { unwrapExpression } from "@gabroberge/oxlint-estree";
+import { expressionArgument, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 /**
@@ -6,8 +6,8 @@ import type { ESTree } from "@oxlint/plugins";
  * uninterpolated template. Other first arguments are not a title.
  */
 export function staticTitle(call: ESTree.CallExpression): string | null {
-	const first = call.arguments[0];
-	if (first === undefined || first.type === "SpreadElement") {
+	const first = expressionArgument(call.arguments[0]);
+	if (first === null) {
 		return null;
 	}
 

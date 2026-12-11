@@ -1,17 +1,13 @@
 import type { Context, VisitorWithHooks } from "@oxlint/plugins";
 
+import { enclosingDescribeCallbacks } from "../../test-call";
 import { isTitledDescribe } from "./suite/is-titled-describe";
-import { createOutermostDescribe } from "./suite/outermost-describe";
 import { leadingWhenTitle } from "./title/leading-when-title";
 
 export function lint(context: Context): VisitorWithHooks {
-	const outermost = createOutermostDescribe();
-
 	return {
-		...outermost.visitors,
 		CallExpression(node) {
-			outermost.note(node);
-			if (!outermost.isOutermost() || !isTitledDescribe(node)) {
+			if (!isTitledDescribe(node) || enclosingDescribeCallbacks(node).length > 0) {
 				return;
 			}
 

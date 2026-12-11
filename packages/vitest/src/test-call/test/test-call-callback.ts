@@ -1,7 +1,6 @@
-import type { FunctionNode } from "@gabroberge/oxlint-estree";
+import { type FunctionNode, lastFunctionArgument } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
-import { testCallbackFromCall } from "./test-callback-from-call";
 import { isTestFactoryCall } from "./test-factory-call";
 import { testFunctionName } from "./test-function-name";
 
@@ -15,5 +14,5 @@ export function testCallCallback(node: ESTree.CallExpression): FunctionNode | nu
 		return null;
 	}
 
-	return testCallbackFromCall(node);
+	return lastFunctionArgument(node);
 }

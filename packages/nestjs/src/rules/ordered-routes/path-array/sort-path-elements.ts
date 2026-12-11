@@ -1,6 +1,7 @@
-import { comparePaths } from "../../../order-routes";
-import type { PathElement } from "./static-path-elements";
+import type { StaticStringElement } from "@gabroberge/oxlint-estree";
 
-export function sortPathElements(elements: readonly PathElement[]): PathElement[] {
-	return elements.toSorted((left, right) => comparePaths(left.path, right.path));
+import { comparePaths } from "../../../order-routes";
+
+export function sortPathElements(elements: readonly StaticStringElement[]): StaticStringElement[] {
+	return elements.toSorted((left, right) => comparePaths(left.value, right.value));
 }

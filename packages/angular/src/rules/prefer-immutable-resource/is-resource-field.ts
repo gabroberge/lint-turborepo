@@ -1,6 +1,7 @@
+import { annotatedTypeName } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
-import { fieldTypeName, initializerCalleeName } from "../../field";
+import { initializerCalleeName } from "../../field";
 
 const resourceCallees = new Set(["resource", "rxResource"]);
 
@@ -13,7 +14,7 @@ export function isResourceField(node: ESTree.PropertyDefinition): boolean {
 		return false;
 	}
 
-	if (fieldTypeName(node) === "ResourceRef") {
+	if (annotatedTypeName(node) === "ResourceRef") {
 		return true;
 	}
 

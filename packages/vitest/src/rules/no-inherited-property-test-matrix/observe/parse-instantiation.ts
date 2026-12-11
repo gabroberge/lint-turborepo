@@ -1,4 +1,4 @@
-import { identifierName, unwrapAwaitedExpression } from "@gabroberge/oxlint-estree";
+import { expressionArgument, identifierName, unwrapAwaitedExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { metatypeOf } from "../type/metatype";
@@ -23,30 +23,40 @@ export function parseInstantiation(call: ESTree.CallExpression): ParsedInstantia
 
 	const typeArgument = typeArgumentName(call);
 	if (kind === "plain") {
-		const classArgument = call.arguments[0];
-		if (!classArgument || classArgument.type === "SpreadElement") {
-			return null;
-		}
-
-		const input = call.arguments[1];
-		if (!input || input.type === "SpreadElement") {
-			return null;
-		}
-
-		const className = identifierName(unwrapAwaitedExpression(classArgument));
-		if (className === null) {
-			return null;
-		}
-
-		if (typeArgument !== null && typeArgument !== className) {
-			return null;
-		}
-
-		return { className, input };
+		return parsePlainToInstance(call, typeArgument);
 	}
 
-	const input = call.arguments[0];
-	if (!input || input.type === "SpreadElement") {
+	return parseTransform(call, typeArgument);
+}
+
+/** `plainToInstance(Class, input)`: the class is the first argument. */
+function parsePlainToInstance(call: ESTree.CallExpression, typeArgument: string | null): ParsedInstantiation | null {
+	const classArgument = expressionArgument(call.arguments[0]);
+	if (classArgument === null) {
+		return null;
+	}
+
+	const input = expressionArgument(call.arguments[1]);
+	if (input === null) {
+		return null;
+	}
+
+	const className = identifierName(unwrapAwaitedExpression(classArgument));
+	if (className === null) {
+		return null;
+	}
+
+	if (typeArgument !== null && typeArgument !== className) {
+		return null;
+	}
+
+	return { className, input };
+}
+
+/** `transform(input, { metatype })`: the class comes from the `metatype` option or the type argument. */
+function parseTransform(call: ESTree.CallExpression, typeArgument: string | null): ParsedInstantiation | null {
+	const input = expressionArgument(call.arguments[0]);
+	if (input === null) {
 		return null;
 	}
 
@@ -55,13 +65,13 @@ export function parseInstantiation(call: ESTree.CallExpression): ParsedInstantia
 		return null;
 	}
 
-	if (typeArgument !== null && metatype.kind === "name" && metatype.name !== typeArgument) {
+	if (metatype.kind === "absent") {
+		return { className: typeArgument, input };
+	}
+
+	if (typeArgument !== null && metatype.name !== typeArgument) {
 		return null;
 	}
 
-	if (metatype.kind === "name") {
-		return { className: metatype.name, input };
-	}
-
-	return { className: typeArgument, input };
+	return { className: metatype.name, input };
 }

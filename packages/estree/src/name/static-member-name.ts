@@ -1,5 +1,6 @@
 import type { ESTree } from "@oxlint/plugins";
 
+import { nonComputedMemberName } from "./non-computed-member-name";
 import { staticString } from "./static-string";
 
 /**
@@ -12,9 +13,5 @@ export function staticMemberName(member: ESTree.MemberExpression): string | null
 		return staticString(member.property);
 	}
 
-	if (member.property.type === "Identifier") {
-		return member.property.name;
-	}
-
-	return null;
+	return nonComputedMemberName(member);
 }

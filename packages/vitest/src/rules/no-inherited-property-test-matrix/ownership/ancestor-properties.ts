@@ -1,18 +1,17 @@
-import { propertyName } from "@gabroberge/typescript-ast";
-import type { ClassLikeDeclaration } from "typescript";
+import type { ClassElement, ClassLikeDeclaration, ConstructorDeclaration } from "typescript";
 import {
 	getCombinedModifierFlags,
 	isConstructorDeclaration,
 	isGetAccessor,
 	isIdentifier,
-	isIndexSignatureDeclaration,
 	isMethodDeclaration,
 	isPropertyDeclaration,
 	isSetAccessor,
 	ModifierFlags
 } from "typescript";
 
-import { isNonInstanceMember } from "./is-non-instance-member";
+import { declaredProperty } from "./declared-property";
+import { ownedProperties } from "./owned-properties";
 
 /**
  * Instance fields an ancestor can own, including constructor parameter
@@ -20,50 +19,38 @@ import { isNonInstanceMember } from "./is-non-instance-member";
  * computed name makes ownership unknown.
  */
 export function ancestorProperties(node: ClassLikeDeclaration): Set<string> | null {
-	const names = new Set<string>();
+	return ownedProperties(node, ancestorMemberProperties);
+}
 
-	for (const member of node.members) {
-		if (isNonInstanceMember(member)) {
+function ancestorMemberProperties(member: ClassElement): readonly string[] | null {
+	if (isConstructorDeclaration(member)) {
+		return parameterProperties(member);
+	}
+
+	if (isMethodDeclaration(member)) {
+		return [];
+	}
+
+	if (isGetAccessor(member) || isSetAccessor(member) || isPropertyDeclaration(member)) {
+		return declaredProperty(member.name);
+	}
+
+	return null;
+}
+
+function parameterProperties(declaration: ConstructorDeclaration): readonly string[] | null {
+	const names: string[] = [];
+
+	for (const parameter of declaration.parameters) {
+		if ((getCombinedModifierFlags(parameter) & ModifierFlags.ParameterPropertyModifier) === 0) {
 			continue;
 		}
 
-		if (isIndexSignatureDeclaration(member)) {
+		if (!isIdentifier(parameter.name)) {
 			return null;
 		}
 
-		if (isConstructorDeclaration(member)) {
-			for (const parameter of member.parameters) {
-				if ((getCombinedModifierFlags(parameter) & ModifierFlags.ParameterPropertyModifier) === 0) {
-					continue;
-				}
-
-				if (!isIdentifier(parameter.name)) {
-					return null;
-				}
-
-				names.add(parameter.name.text);
-			}
-			continue;
-		}
-
-		if (isMethodDeclaration(member)) {
-			continue;
-		}
-
-		if (isGetAccessor(member) || isSetAccessor(member) || isPropertyDeclaration(member)) {
-			const property = propertyName(member.name);
-			if (property === "computed") {
-				return null;
-			}
-
-			if (property !== null) {
-				names.add(property);
-			}
-
-			continue;
-		}
-
-		return null;
+		names.push(parameter.name.text);
 	}
 
 	return names;
