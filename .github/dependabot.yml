@@ -19,3 +19,8 @@ updates:
           prefix: "chore(dependencies)"
       assignees:
           - gabroberge
+      groups:
+          vitest:
+              patterns:
+                  - "vitest"
+                  - "@vitest/*"

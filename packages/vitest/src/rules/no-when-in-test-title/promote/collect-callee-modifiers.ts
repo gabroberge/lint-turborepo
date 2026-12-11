@@ -1,3 +1,4 @@
+import { nonComputedMemberName } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 const CALL_MODIFIERS = new Set(["skipIf", "runIf"]);
@@ -26,11 +27,11 @@ export function collectCalleeModifiers(source: string, current: ESTree.Node): Ca
 		}
 
 		if (current.type === "MemberExpression") {
-			if (current.computed || current.optional || current.property.type !== "Identifier") {
+			const name = nonComputedMemberName(current);
+			if (name === null || current.optional) {
 				return null;
 			}
 
-			const name = current.property.name;
 			if (TEST_MODIFIERS_ON_INNER.has(name)) {
 				testModifiers = `.${name}${testModifiers}`;
 			} else if (DESCRIBE_MODIFIERS.has(name)) {
@@ -48,17 +49,16 @@ export function collectCalleeModifiers(source: string, current: ESTree.Node): Ca
 			}
 
 			const callee: ESTree.Expression = current.callee;
-			if (
-				callee.type !== "MemberExpression" ||
-				callee.computed ||
-				callee.optional ||
-				callee.property.type !== "Identifier" ||
-				!CALL_MODIFIERS.has(callee.property.name)
-			) {
+			if (callee.type !== "MemberExpression" || callee.optional) {
 				return null;
 			}
 
-			describeModifiers = `.${callee.property.name}${source.slice(callee.range[1], current.range[1])}${describeModifiers}`;
+			const modifier = nonComputedMemberName(callee);
+			if (modifier === null || !CALL_MODIFIERS.has(modifier)) {
+				return null;
+			}
+
+			describeModifiers = `.${modifier}${source.slice(callee.range[1], current.range[1])}${describeModifiers}`;
 			current = callee.object;
 			continue;
 		}

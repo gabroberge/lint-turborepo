@@ -584,6 +584,20 @@ describe("no-inherited-property-test-matrix", () => {
 				),
 				filename: path.join(fixtureDir, "derived.dto.spec.ts"),
 				name: "cross-file own property tests are allowed"
+			},
+			{
+				code: lines(
+					'import { mutableBaseDto } from "./mutable-base.dto";',
+					"",
+					"class DerivedDto extends mutableBaseDto {",
+					"    ownField?: number;",
+					"}",
+					"",
+					'it("first", async () => { await pipe.transform({ inheritedField: 1 }); });',
+					'it("second", async () => { await pipe.transform({ inheritedField: 2 }); });'
+				),
+				filename: path.join(fixtureDir, "mutable-base.spec.ts"),
+				name: "an exported let binding is not resolved as a class"
 			}
 		]
 	};

@@ -532,6 +532,120 @@ describe("no-when-in-test-title", () => {
 				errors: [whenInTitle],
 				name: "each timeout stays on the test",
 				output: promoted('describe.each(["a"])("when mode = %s"', "()", 'it("returns null", () => {}, 5_000)')
+			},
+			{
+				code: 'it.each([[1]])("adds when %s", (...values) => {});',
+				errors: [whenInTitle],
+				name: "each rest parameter moves to describe",
+				output: promoted('describe.each([[1]])("when %s"', "(...values)", 'it("adds", () => {})')
+			},
+			{
+				code: 'it.each([[1]])("adds when %s", function* (value) {});',
+				errors: [whenInTitle],
+				name: "generator each callback is not promoted",
+				output: null
+			},
+			{
+				code: 'it.each([[1]])("adds when %s", (value): void => {});',
+				errors: [whenInTitle],
+				name: "each callback with a return type is not promoted",
+				output: null
+			},
+			{
+				code: 'it.each([[1]])("adds when %s", <T,>(value: T) => {});',
+				errors: [whenInTitle],
+				name: "each callback with type parameters is not promoted",
+				output: null
+			},
+			{
+				code: 'it.each([[1]])("adds when %s", function (this: unknown, value) {});',
+				errors: [whenInTitle],
+				name: "each callback with a this parameter is not promoted",
+				output: null
+			},
+			{
+				code: 'it.for([[1]])("adds when %s", (...values) => {});',
+				errors: [whenInTitle],
+				name: "for rest parameter is not promoted",
+				output: null
+			},
+			{
+				code: 'it.each([[1]])("adds when %s", (value = 1) => {});',
+				errors: [whenInTitle],
+				name: "each default parameter is not promoted",
+				output: null
+			},
+			{
+				code: 'it.each([[{ a: 1 }]])("adds when %s", ({ a = 1 }) => {});',
+				errors: [whenInTitle],
+				name: "each nested default is not promoted",
+				output: null
+			},
+			{
+				code: 'it.each([[1]])("adds when %s", (/* none */) => {});',
+				errors: [whenInTitle],
+				name: "comment in an empty each parameter list is not promoted",
+				output: null
+			},
+			{
+				code: 'it.each([[1]])("adds when %s", (/* c */ value) => {});',
+				errors: [whenInTitle],
+				name: "comment before the first each parameter is not promoted",
+				output: null
+			},
+			{
+				code: 'it.each([[1]])("adds when %s", (value /* c */) => {});',
+				errors: [whenInTitle],
+				name: "comment after the last each parameter is not promoted",
+				output: null
+			},
+			{
+				code: 'it.each([[1]])("adds when %s", (value) /* c */ => {});',
+				errors: [whenInTitle],
+				name: "comment before the each arrow is not promoted",
+				output: null
+			},
+			{
+				code: 'it("returns null when missing", () => {}); /* stays */',
+				errors: [whenInTitle],
+				name: "trailing block comment stays after the wrapper",
+				output: `${wrapped("when missing", 'it("returns null", () => {})')} /* stays */`
+			},
+			{
+				code: lines('it("returns null when missing", () => {}); /* a', "b */", "next();"),
+				errors: [whenInTitle],
+				name: "trailing block comment over several lines stays after the wrapper",
+				output: lines(`${wrapped("when missing", 'it("returns null", () => {})')} /* a`, "b */", "next();")
+			},
+			{
+				code: lines('it("returns null when missing", () => {}); /* a */  ', "next();"),
+				errors: [whenInTitle],
+				name: "whitespace after a trailing block comment",
+				output: lines(`${wrapped("when missing", 'it("returns null", () => {})')} /* a */  `, "next();")
+			},
+			{
+				code: 'it("returns null when missing", () => {}); /* a */ next();',
+				errors: [whenInTitle],
+				name: "code after a trailing block comment is not wrapped",
+				output: null
+			},
+			{
+				code: 'it("returns null when missing", () => {}); /* a */ // b',
+				errors: [whenInTitle],
+				name: "line comment after a trailing block comment is not wrapped",
+				output: null
+			},
+			{
+				code: 'it("returns null when missing", () => {}); next();',
+				errors: [whenInTitle],
+				name: "code after the statement on its line is not wrapped",
+				output: null
+			},
+			{
+				code: 'it("returns null when missing", () => {});\t  \r\nnext();',
+				errors: [whenInTitle],
+				name: "trailing whitespace and a CRLF line break",
+				output: `${wrapped("when missing", 'it("returns null", () => {})')}\t  \r\nnext();`
 			}
 		],
 		valid: [

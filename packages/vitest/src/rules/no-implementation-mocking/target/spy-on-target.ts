@@ -1,4 +1,4 @@
-import { staticString } from "@gabroberge/oxlint-estree";
+import { expressionArgument, staticString } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import type { Resolve } from "../binding/binding-key";
@@ -13,12 +13,9 @@ export function spyOnTarget(call: ESTree.CallExpression, resolve: Resolve): Meth
 		return null;
 	}
 
-	const [receiverArgument, methodArgument] = call.arguments;
-	if (receiverArgument === undefined || methodArgument === undefined) {
-		return null;
-	}
-
-	if (receiverArgument.type === "SpreadElement" || methodArgument.type === "SpreadElement") {
+	const receiverArgument = expressionArgument(call.arguments[0]);
+	const methodArgument = expressionArgument(call.arguments[1]);
+	if (receiverArgument === null || methodArgument === null) {
 		return null;
 	}
 

@@ -1,8 +1,8 @@
 import type { FunctionNode } from "@gabroberge/oxlint-estree";
-import { unwrapExpression } from "@gabroberge/oxlint-estree";
+import { lastFunctionArgument, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
-import { isBeforeEachCall, lastFunctionArgument } from "../../../test-call";
+import { isBeforeEachCall } from "../../../test-call";
 import type { SuiteLevel } from "./suite-levels";
 import { suiteLevels } from "./suite-levels";
 

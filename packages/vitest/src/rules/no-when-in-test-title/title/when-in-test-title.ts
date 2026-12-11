@@ -1,37 +1,23 @@
 import { staticTextMatches, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
-import { isTestFactoryCall, testFunctionName } from "../../../test-call";
+import { type TestCallTitle, testCallTitle } from "../../../test-call";
 
 const WHEN_WORD = /\bwhen\b/iu;
-
-export interface WhenInTestTitle {
-	callee: "it" | "test";
-	title: ESTree.Expression;
-}
 
 /**
  * A titled `it` / `test` whose static title contains the word `when`.
  * Factory calls are not titled tests.
  */
-export function whenInTestTitle(node: ESTree.CallExpression): WhenInTestTitle | null {
-	if (isTestFactoryCall(node)) {
+export function whenInTestTitle(node: ESTree.CallExpression): TestCallTitle | null {
+	const testTitle = testCallTitle(node);
+	if (testTitle === null) {
 		return null;
 	}
 
-	const callee = testFunctionName(node.callee);
-	if (callee === null) {
+	if (!staticTextMatches(unwrapExpression(testTitle.title), WHEN_WORD)) {
 		return null;
 	}
 
-	const title = node.arguments[0];
-	if (title === undefined || title.type === "SpreadElement") {
-		return null;
-	}
-
-	if (!staticTextMatches(unwrapExpression(title), WHEN_WORD)) {
-		return null;
-	}
-
-	return { callee, title };
+	return testTitle;
 }

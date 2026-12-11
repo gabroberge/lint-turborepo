@@ -24,18 +24,21 @@ traverse(program, (child) => {
 
 ### Names
 
-| Export                     | Role                                                              |
-| -------------------------- | ----------------------------------------------------------------- |
-| `bindsName`                | Whether a binding introduces a name                               |
-| `decoratorTarget`          | The callee of `@X()`, or `X` itself for `@X`                      |
-| `exportedName`             | The exported name of a specifier                                  |
-| `identifierName`           | The text of an identifier                                         |
-| `namespacedIdentifierName` | `B` for `B` or `ns.B` (non-computed, one level), otherwise `null` |
-| `staticKey`                | A static property key                                             |
-| `staticMemberName`         | The property a member access reads, if static                     |
-| `staticString`             | A string literal or expression-free template                      |
-| `staticTextMatches`        | Whether static text equals a value                                |
-| `typeReferenceName`        | The name of a type reference                                      |
+| Export                                         | Role                                                                |
+| ---------------------------------------------- | ------------------------------------------------------------------- |
+| `annotatedTypeName`                            | The name of the type a binding or field is annotated with           |
+| `bindsName`                                    | Whether a binding introduces a name                                 |
+| `decoratorTarget`                              | The callee of `@X()`, or `X` itself for `@X`                        |
+| `exportedName`                                 | The exported name of a specifier                                    |
+| `identifierName`                               | The text of an identifier                                           |
+| `namespacedIdentifierName`                     | `B` for `B` or `ns.B` (non-computed, one level), otherwise `null`   |
+| `nonComputedMemberName`                        | The property of a dotted member access, or `null` when computed     |
+| `staticKey`                                    | A static property key                                               |
+| `staticMemberName`                             | The property a member access reads, if static                       |
+| `staticString`                                 | A string literal or expression-free template                        |
+| `staticStringElements` / `StaticStringElement` | Every element of an array literal with its static string, or `null` |
+| `staticTextMatches`                            | Whether static text equals a value                                  |
+| `typeReferenceName`                            | The name of a type reference                                        |
 
 ### Ranges and unwrap
 
@@ -44,6 +47,7 @@ traverse(program, (child) => {
 | `startOf` / `endOf`       | Bounds of a ranged node                                                                    |
 | `lineStartOf`             | The offset where the line containing an offset starts                                      |
 | `indentOf`                | The spaces and tabs before a node on its line, or `""`                                     |
+| `lineIndent`              | The whitespace before a node on its line, or `null` when code comes first                  |
 | `ownedLineStart`          | Where a node starts with the comments directly above it, snapped to the start of that line |
 | `Ranged`                  | Something with `range`                                                                     |
 | `unwrapExpression`        | Strip grouping and other transparent wrappers                                              |
@@ -99,6 +103,12 @@ traverse(program, (child) => {
 | `functionBodyNodes`               | The statements of a function body, or an arrow's expression body                   |
 | `functionKeywords`                | The keywords that open a function (`async`, `function`, `*`), for writing it again |
 | `isNode`                          | A value that looks like an ESTree node                                             |
+| `enclosingFunctions`              | The functions that contain a node, innermost first, through `parent`               |
+| `callOfArgument`                  | The call that receives a node as an argument, through transparent wrappers         |
+| `callbackCall`                    | The call that receives a function, when a given strategy picks it as the callback  |
 | `callsInChain`                    | The calls of a method chain, outermost first                                       |
+| `rootCallee`                      | The node a callee starts from, past member access, nested calls and wrappers       |
+| `expressionArgument`              | A call argument as an expression, or `null` when it is missing or spread           |
+| `lastFunctionArgument`            | The last function written inline as an argument of a call, or `null`               |
 | `containsNodeType`                | Whether a subtree contains a node type                                             |
-| `traverse`                        | Walk a tree; return `"skip"` to ignore children                                    |
+| `traverse`                        | Walk a tree; return `"skip"` to ignore children, or `"stop"` to end the walk       |

@@ -50,7 +50,6 @@
 		"typescript": "6.0.3"
 	},
 	"devDependencies": {
-		"@gabroberge/oxlint-testing": "workspace:*",
-		"oxlint": "^1.86.0"
+		"@gabroberge/oxlint-testing": "workspace:*"
 	}
 }

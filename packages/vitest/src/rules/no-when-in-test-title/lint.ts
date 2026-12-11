@@ -1,17 +1,12 @@
 import type { Context, VisitorWithHooks } from "@oxlint/plugins";
 
-import { createDescribeScope } from "./describe/scope";
+import { enclosingTitle } from "./describe/enclosing-title";
 import { selectFix } from "./fix/select";
 import { whenInTestTitle } from "./title/when-in-test-title";
 
 export function lint(context: Context): VisitorWithHooks {
-	const describes = createDescribeScope();
-
 	return {
-		...describes.visitors,
 		CallExpression(node) {
-			describes.note(node);
-
 			const violation = whenInTestTitle(node);
 			if (violation === null) {
 				return;
@@ -20,12 +15,7 @@ export function lint(context: Context): VisitorWithHooks {
 			context.report({
 				data: { callee: violation.callee },
 				fix(fixer) {
-					const replacement = selectFix(
-						context.sourceCode.text,
-						node,
-						violation.title,
-						describes.enclosingTitle()
-					);
+					const replacement = selectFix(context.sourceCode.text, node, violation.title, enclosingTitle(node));
 
 					if (replacement === null) {
 						return null;

@@ -1,7 +1,6 @@
-import type { FunctionNode } from "@gabroberge/oxlint-estree";
+import { type FunctionNode, lastFunctionArgument } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
-import { testCallbackFromCall } from "../../../test-call";
 import { isMinimalWiringBody } from "../wiring/is-minimal-wiring-body";
 import { isExecutableTest } from "./is-executable-test";
 
@@ -26,7 +25,7 @@ export function recordExecutableTest(
 		return null;
 	}
 
-	const callback = testCallbackFromCall(node);
+	const callback = lastFunctionArgument(node);
 	return {
 		node,
 		statement,

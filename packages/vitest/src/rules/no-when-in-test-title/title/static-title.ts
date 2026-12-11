@@ -1,4 +1,4 @@
-import { unwrapExpression } from "@gabroberge/oxlint-estree";
+import { expressionArgument, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 export interface StaticTitle {
@@ -8,8 +8,9 @@ export interface StaticTitle {
 
 export type TitleLiteral = ESTree.StringLiteral | ESTree.TemplateLiteral;
 
-export function staticTitle(expression: ESTree.CallExpression["arguments"][number] | undefined): StaticTitle | null {
-	if (expression === undefined || expression.type === "SpreadElement") {
+export function staticTitle(argument: ESTree.CallExpression["arguments"][number] | undefined): StaticTitle | null {
+	const expression = expressionArgument(argument);
+	if (expression === null) {
 		return null;
 	}
 

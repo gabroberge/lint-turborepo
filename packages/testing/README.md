@@ -14,6 +14,7 @@ Test helpers shared by the lint plugin packages. Private: it is not published, a
 | `expressionStatement`       | A bare `ExpressionStatement` node                                                           |
 | `emptyStatement`            | A bare `EmptyStatement` node                                                                |
 | `awaitExpression`           | A bare `AwaitExpression` node                                                               |
+| `chainExpression`           | A bare `ChainExpression` node around an optional call or member                             |
 | `staticBlock`               | A bare class `StaticBlock` node                                                             |
 | `propertyDefinition`        | A bare class field `PropertyDefinition` node, with overrides                                |
 | `methodDefinition`          | A bare class `MethodDefinition` node without its function, with overrides                   |
@@ -21,6 +22,12 @@ Test helpers shared by the lint plugin packages. Private: it is not published, a
 | `objectExpression`          | A bare `ObjectExpression` node                                                              |
 | `property`                  | A bare plain `key: value` `Property` node, with overrides for computed, method, or accessor |
 | `spreadElement`             | A bare `SpreadElement` node                                                                 |
+| `objectPattern`             | A bare `ObjectPattern` node, `{ … }` on the binding side                                    |
+| `bindingProperty`           | A bare `Property` node of an object pattern, binding a key to a pattern                     |
+| `arrayPattern`              | A bare `ArrayPattern` node; `null` elements are holes                                       |
+| `assignmentPattern`         | A bare `AssignmentPattern` node, a binding with a default                                   |
+| `restElement`               | A bare binding `RestElement` node                                                           |
+| `thisExpression`            | A bare `ThisExpression` node                                                                |
 | `unaryExpression`           | A bare prefix `UnaryExpression` node                                                        |
 | `tsAsExpression`            | A bare `TSAsExpression` node without its type annotation                                    |
 | `tsInstantiationExpression` | A bare `TSInstantiationExpression` node without type arguments                              |
@@ -40,3 +47,4 @@ Test helpers shared by the lint plugin packages. Private: it is not published, a
 | `booleanLiteral`            | A bare boolean `Literal` node                                                               |
 | `nullLiteral`               | A bare `null` `Literal` node                                                                |
 | `regExpLiteral`             | A bare regular expression `Literal` node with its pattern and flags                         |
+| `withParents`               | Set `parent` on every node below a built root, as the linters do; a bare root gets `null`   |

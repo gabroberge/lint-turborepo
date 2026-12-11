@@ -1,19 +1,17 @@
 import type { Context, VisitorWithHooks } from "@oxlint/plugins";
 
+import { enclosingDescribeCallbacks } from "../../test-call";
 import { redundantWiringRemovals } from "./removal/redundant-wiring-removals";
-import { createOutermostSuite } from "./suite/outermost-suite";
 import { createExecutableTests } from "./test/executable-tests";
 
 export function lint(context: Context): VisitorWithHooks {
-	const suite = createOutermostSuite();
 	const tests = createExecutableTests();
 
 	return {
-		...suite.visitors,
 		...tests.visitors,
 		CallExpression(node) {
-			suite.note(node);
-			tests.record(node, suite.outermost());
+			const suite = enclosingDescribeCallbacks(node).at(-1)?.callback ?? null;
+			tests.record(node, suite);
 		},
 		"Program:exit"() {
 			for (const removal of redundantWiringRemovals(context.sourceCode.text, tests.recorded())) {

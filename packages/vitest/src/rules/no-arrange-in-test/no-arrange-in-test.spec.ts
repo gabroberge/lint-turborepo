@@ -406,6 +406,21 @@ describe("no-arrange-in-test", () => {
 					"});"
 				),
 				name: "mock setup inside a nested function is left alone"
+			},
+			{
+				code: lines(
+					'import { describe, it } from "vitest";',
+					"",
+					"describe(Handler, () => {",
+					"\tit.skipIf(() => {",
+					"\t\trepository.exists.mockReturnValue(true);",
+					"\t\treturn false;",
+					'\t})("runs", () => {',
+					"\t\tunderTest.execute();",
+					"\t});",
+					"});"
+				),
+				name: "a function written on a factory call is not the test body"
 			}
 		]
 	};

@@ -10,7 +10,7 @@ describe(removalRange, () => {
 
 		const source = '\tit("x", () => {});\n';
 
-		expect(removalRange(source, statementCovering(source, 'it("x", () => {})'))).toStrictEqual([0, source.length]);
+		expect(removalRange(source, statementCovering(source, 'it("x", () => {});'))).toStrictEqual([0, source.length]);
 	});
 
 	it("should include leading line comments with no blank line", () => {
@@ -18,14 +18,14 @@ describe(removalRange, () => {
 
 		const source = '\t// Only checks construction.\n\tit("x", () => {});\n';
 
-		expect(removalRange(source, statementCovering(source, 'it("x", () => {})'))).toStrictEqual([0, source.length]);
+		expect(removalRange(source, statementCovering(source, 'it("x", () => {});'))).toStrictEqual([0, source.length]);
 	});
 
 	it("should stop leading comments at a blank line", () => {
 		expect.assertions(1);
 
 		const source = '\t// setup stays.\n\n\tit("x", () => {});\n';
-		const statement = statementCovering(source, 'it("x", () => {})');
+		const statement = statementCovering(source, 'it("x", () => {});');
 		const lineStart = lineStartOf(source, statement.range[0]);
 
 		expect(removalRange(source, statement)).toStrictEqual([lineStart, source.length]);
@@ -36,7 +36,7 @@ describe(removalRange, () => {
 
 		const source = '\t/* construction only */\n\tit("x", () => {});\n';
 
-		expect(removalRange(source, statementCovering(source, 'it("x", () => {})'))).toStrictEqual([0, source.length]);
+		expect(removalRange(source, statementCovering(source, 'it("x", () => {});'))).toStrictEqual([0, source.length]);
 	});
 
 	it("should reject a trailing comment on the same line", () => {
@@ -44,7 +44,7 @@ describe(removalRange, () => {
 
 		const source = '\tit("x", () => {}); // belongs beside the next test\n';
 
-		expect(removalRange(source, statementCovering(source, 'it("x", () => {})'))).toBeNull();
+		expect(removalRange(source, statementCovering(source, 'it("x", () => {});'))).toBeNull();
 	});
 
 	it("should reject a multiline block comment above the statement", () => {
@@ -52,7 +52,7 @@ describe(removalRange, () => {
 
 		const source = '\t/*\n\t * construction only\n\t */\n\tit("x", () => {});\n';
 
-		expect(removalRange(source, statementCovering(source, 'it("x", () => {})'))).toBeNull();
+		expect(removalRange(source, statementCovering(source, 'it("x", () => {});'))).toBeNull();
 	});
 
 	it("should reject another token before the statement on the same line", () => {
@@ -60,7 +60,7 @@ describe(removalRange, () => {
 
 		const source = 'const defined = it("x", () => {});\n';
 
-		expect(removalRange(source, statementCovering(source, 'it("x", () => {})'))).toBeNull();
+		expect(removalRange(source, statementCovering(source, 'it("x", () => {});'))).toBeNull();
 	});
 
 	it("should reject another token after the statement on the same line", () => {
@@ -68,7 +68,7 @@ describe(removalRange, () => {
 
 		const source = 'it("a", () => {}); it("b", () => {});';
 
-		expect(removalRange(source, statementCovering(source, 'it("a", () => {})'))).toBeNull();
+		expect(removalRange(source, statementCovering(source, 'it("a", () => {});'))).toBeNull();
 	});
 
 	it("should include a CRLF terminator", () => {
@@ -76,6 +76,6 @@ describe(removalRange, () => {
 
 		const source = '\tit("x", () => {});\r\n';
 
-		expect(removalRange(source, statementCovering(source, 'it("x", () => {})'))).toStrictEqual([0, source.length]);
+		expect(removalRange(source, statementCovering(source, 'it("x", () => {});'))).toStrictEqual([0, source.length]);
 	});
 });

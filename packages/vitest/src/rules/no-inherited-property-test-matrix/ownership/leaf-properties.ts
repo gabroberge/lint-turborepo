@@ -1,16 +1,8 @@
-import { propertyName } from "@gabroberge/typescript-ast";
-import type { ClassLikeDeclaration } from "typescript";
-import {
-	getDecorators,
-	isConstructorDeclaration,
-	isGetAccessor,
-	isIndexSignatureDeclaration,
-	isMethodDeclaration,
-	isPropertyDeclaration,
-	isSetAccessor
-} from "typescript";
+import type { ClassElement, ClassLikeDeclaration } from "typescript";
+import { getDecorators, isPropertyDeclaration } from "typescript";
 
-import { isNonInstanceMember } from "./is-non-instance-member";
+import { declaredProperty } from "./declared-property";
+import { ownedProperties } from "./owned-properties";
 
 /**
  * Instance fields declared on a subclass. A class decorator, constructor,
@@ -21,37 +13,13 @@ export function leafProperties(node: ClassLikeDeclaration): Set<string> | null {
 		return null;
 	}
 
-	const names = new Set<string>();
-	for (const member of node.members) {
-		if (isNonInstanceMember(member)) {
-			continue;
-		}
+	return ownedProperties(node, leafMemberProperties);
+}
 
-		if (
-			isConstructorDeclaration(member) ||
-			isGetAccessor(member) ||
-			isIndexSignatureDeclaration(member) ||
-			isMethodDeclaration(member) ||
-			isSetAccessor(member)
-		) {
-			return null;
-		}
-
-		if (isPropertyDeclaration(member)) {
-			const property = propertyName(member.name);
-			if (property === "computed") {
-				return null;
-			}
-
-			if (property !== null) {
-				names.add(property);
-			}
-
-			continue;
-		}
-
-		return null;
+function leafMemberProperties(member: ClassElement): readonly string[] | null {
+	if (isPropertyDeclaration(member)) {
+		return declaredProperty(member.name);
 	}
 
-	return names;
+	return null;
 }

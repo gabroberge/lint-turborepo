@@ -1,6 +1,7 @@
+import { rootCallee } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
-import { rootCallee } from "./root-callee";
+import { isExpectCallee } from "../../../test-call";
 
 /**
  * True for a call whose root callee identifier is `expect`
@@ -8,6 +9,5 @@ import { rootCallee } from "./root-callee";
  * Does not match `notExpect` or `foo.expect`.
  */
 export function isExpectCall(node: ESTree.CallExpression): boolean {
-	const root = rootCallee(node.callee);
-	return root.type === "Identifier" && root.name === "expect";
+	return isExpectCallee(rootCallee(node.callee));
 }

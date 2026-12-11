@@ -55,6 +55,8 @@ bun run lint
 bun run typecheck
 ```
 
+Codebase analysis (dead code, dependencies, duplication, complexity) runs with Fallow, locally and in CI. See [docs/fallow.md](docs/fallow.md).
+
 Releases are versioned with Changesets. A `patch` / `minor` / `major` file under `.changeset/` becomes a version PR on `master`, then `publish.yml` packs and publishes to npm.
 
 ## License

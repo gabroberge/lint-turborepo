@@ -1,4 +1,4 @@
-import { unwrapExpression } from "@gabroberge/oxlint-estree";
+import { expressionArgument, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 /**
@@ -7,11 +7,12 @@ import type { ESTree } from "@oxlint/plugins";
  */
 export function hasExecutableCallback(node: ESTree.CallExpression): boolean {
 	return node.arguments.some((argument) => {
-		if (argument.type === "SpreadElement") {
+		const expression = expressionArgument(argument);
+		if (expression === null) {
 			return false;
 		}
 
-		const value = unwrapExpression(argument);
+		const value = unwrapExpression(expression);
 		return (
 			value.type === "FunctionExpression" ||
 			value.type === "ArrowFunctionExpression" ||

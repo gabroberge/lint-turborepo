@@ -1,5 +1,7 @@
 import type { ESTree } from "@oxlint/plugins";
 
+import { nonComputedMemberName } from "./non-computed-member-name";
+
 /**
  * The name `B` of an expression `B` or `ns.B`: an identifier's name, or the
  * property name of a non-computed member whose object is an identifier.
@@ -13,13 +15,9 @@ export function namespacedIdentifierName(expression: ESTree.Expression): string 
 		return expression.name;
 	}
 
-	if (expression.type !== "MemberExpression" || expression.computed) {
+	if (expression.type !== "MemberExpression" || expression.object.type !== "Identifier") {
 		return null;
 	}
 
-	if (expression.object.type !== "Identifier" || expression.property.type !== "Identifier") {
-		return null;
-	}
-
-	return expression.property.name;
+	return nonComputedMemberName(expression);
 }

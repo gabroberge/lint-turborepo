@@ -1,4 +1,4 @@
-import { unwrapExpression } from "@gabroberge/oxlint-estree";
+import { nonComputedMemberName, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 export type EqualityMatcher = "toBe" | "toEqual" | "toStrictEqual";
@@ -15,17 +15,10 @@ export function equalityMatcherName(node: ESTree.CallExpression): EqualityMatche
 		return null;
 	}
 
-	if (callee.computed) {
+	const matcher = nonComputedMemberName(callee);
+	if (matcher === null || !EQUALITY_MATCHERS.has(matcher)) {
 		return null;
 	}
 
-	if (callee.property.type !== "Identifier") {
-		return null;
-	}
-
-	if (!EQUALITY_MATCHERS.has(callee.property.name)) {
-		return null;
-	}
-
-	return callee.property.name as EqualityMatcher;
+	return matcher as EqualityMatcher;
 }

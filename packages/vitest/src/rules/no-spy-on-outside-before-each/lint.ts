@@ -1,17 +1,12 @@
 import type { Context, VisitorWithHooks } from "@oxlint/plugins";
 
-import { createBeforeEachOwnership } from "./before-each/create-ownership";
+import { isInDirectBeforeEach } from "./before-each/is-in-direct-before-each";
 import { isViSpyOn } from "./spy-on/is-vi-spy-on";
 
 export function lint(context: Context): VisitorWithHooks {
-	const ownership = createBeforeEachOwnership();
-
 	return {
-		...ownership.visitors,
 		CallExpression(node) {
-			ownership.note(node);
-
-			if (isViSpyOn(node) && !ownership.inDirectBeforeEach()) {
+			if (isViSpyOn(node) && !isInDirectBeforeEach(node)) {
 				context.report({ messageId: "spyOnOutsideBeforeEach", node });
 			}
 		}

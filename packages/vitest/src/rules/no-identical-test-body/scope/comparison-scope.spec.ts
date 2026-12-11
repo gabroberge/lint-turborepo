@@ -1,19 +1,29 @@
-import { arrowFunctionExpression } from "@gabroberge/oxlint-testing";
+import { arrowFunctionExpression, blockStatement, expressionStatement, withParents } from "@gabroberge/oxlint-testing";
+import type { ESTree } from "@oxlint/plugins";
 import { describe, expect, it } from "vitest";
 
 import { describeCall } from "../../../testing/describe-call";
+import { itCall } from "../../../testing/it-call";
 import { createComparisonScope } from "./comparison-scope";
+
+function describeWith(statements: ESTree.Statement[]): ESTree.CallExpression {
+	return describeCall(arrowFunctionExpression(blockStatement(statements)));
+}
 
 describe(createComparisonScope, () => {
 	describe("when the same identity is recorded twice in the file", () => {
 		it("treats only the later copy as a repeat", () => {
 			expect.assertions(3);
 
+			const first = itCall();
+			const second = itCall();
+			const third = itCall();
+			withParents(blockStatement([first, second, third].map((test) => expressionStatement(test))));
 			const scope = createComparisonScope();
 
-			expect(scope.isLaterCopy("body")).toBe(false);
-			expect(scope.isLaterCopy("body")).toBe(true);
-			expect(scope.isLaterCopy("body")).toBe(true);
+			expect(scope.isLaterCopy(first, "body")).toBe(false);
+			expect(scope.isLaterCopy(second, "body")).toBe(true);
+			expect(scope.isLaterCopy(third, "body")).toBe(true);
 		});
 	});
 
@@ -21,94 +31,93 @@ describe(createComparisonScope, () => {
 		it("treats them as distinct", () => {
 			expect.assertions(2);
 
+			const first = itCall();
+			const second = itCall();
+			const third = itCall();
+			withParents(blockStatement([first, second, third].map((test) => expressionStatement(test))));
 			const scope = createComparisonScope();
-			scope.isLaterCopy("first");
+			scope.isLaterCopy(first, "first");
 
-			expect(scope.isLaterCopy("second")).toBe(false);
-			expect(scope.isLaterCopy("first")).toBe(true);
+			expect(scope.isLaterCopy(second, "second")).toBe(false);
+			expect(scope.isLaterCopy(third, "first")).toBe(true);
 		});
 	});
 
-	describe("when a describe is entered", () => {
+	describe("when a test sits in a describe", () => {
 		it("does not share identities with the file", () => {
-			expect.assertions(3);
-
-			const scope = createComparisonScope();
-			const body = arrowFunctionExpression();
-			scope.rememberDescribe(describeCall(body));
-			scope.isLaterCopy("body");
-			scope.enterFunction(body);
-
-			expect(scope.isLaterCopy("body")).toBe(false);
-			expect(scope.isLaterCopy("body")).toBe(true);
-
-			scope.exitFunction(body);
-
-			expect(scope.isLaterCopy("body")).toBe(true);
-		});
-	});
-
-	describe("when two sibling describes are entered", () => {
-		it("does not share identities between them", () => {
 			expect.assertions(2);
 
+			const inFile = itCall();
+			const inSuite = itCall();
+			const later = itCall();
+			withParents(
+				blockStatement([
+					expressionStatement(inFile),
+					expressionStatement(describeWith([expressionStatement(inSuite), expressionStatement(later)]))
+				])
+			);
 			const scope = createComparisonScope();
-			const first = arrowFunctionExpression();
-			const second = arrowFunctionExpression();
-			scope.rememberDescribe(describeCall(first));
-			scope.enterFunction(first);
-			scope.isLaterCopy("body");
-			scope.exitFunction(first);
-			scope.rememberDescribe(describeCall(second));
-			scope.enterFunction(second);
+			scope.isLaterCopy(inFile, "body");
 
-			expect(scope.isLaterCopy("body")).toBe(false);
+			expect(scope.isLaterCopy(inSuite, "body")).toBe(false);
+			expect(scope.isLaterCopy(later, "body")).toBe(true);
+		});
+	});
 
-			scope.exitFunction(second);
+	describe("when tests sit in sibling describes", () => {
+		it("does not share identities between them", () => {
+			expect.assertions(1);
 
-			expect(scope.isLaterCopy("body")).toBe(false);
+			const first = itCall();
+			const second = itCall();
+			withParents(
+				blockStatement([
+					expressionStatement(describeWith([expressionStatement(first)])),
+					expressionStatement(describeWith([expressionStatement(second)]))
+				])
+			);
+			const scope = createComparisonScope();
+			scope.isLaterCopy(first, "body");
+
+			expect(scope.isLaterCopy(second, "body")).toBe(false);
 		});
 	});
 
 	describe("when a describe is nested inside another", () => {
 		it("does not share identities with the parent", () => {
-			expect.assertions(3);
+			expect.assertions(1);
 
+			const outer = itCall();
+			const inner = itCall();
+			withParents(
+				describeWith([
+					expressionStatement(outer),
+					expressionStatement(describeWith([expressionStatement(inner)]))
+				])
+			);
 			const scope = createComparisonScope();
-			const outer = arrowFunctionExpression();
-			const inner = arrowFunctionExpression();
-			scope.rememberDescribe(describeCall(outer));
-			scope.enterFunction(outer);
-			scope.isLaterCopy("body");
-			scope.rememberDescribe(describeCall(inner));
-			scope.enterFunction(inner);
+			scope.isLaterCopy(outer, "body");
 
-			expect(scope.isLaterCopy("body")).toBe(false);
-
-			scope.exitFunction(inner);
-
-			expect(scope.isLaterCopy("body")).toBe(true);
-
-			scope.exitFunction(outer);
-
-			expect(scope.isLaterCopy("body")).toBe(false);
+			expect(scope.isLaterCopy(inner, "body")).toBe(false);
 		});
 	});
 
-	describe("when a function was never remembered as a describe", () => {
+	describe("when a test sits in a function that is not a describe callback", () => {
 		it("stays in the file scope", () => {
-			expect.assertions(2);
+			expect.assertions(1);
 
+			const inFile = itCall();
+			const inHelper = itCall();
+			withParents(
+				blockStatement([
+					expressionStatement(inFile),
+					expressionStatement(arrowFunctionExpression(blockStatement([expressionStatement(inHelper)])))
+				])
+			);
 			const scope = createComparisonScope();
-			const helper = arrowFunctionExpression();
-			scope.isLaterCopy("body");
-			scope.enterFunction(helper);
+			scope.isLaterCopy(inFile, "body");
 
-			expect(scope.isLaterCopy("body")).toBe(true);
-
-			scope.exitFunction(helper);
-
-			expect(scope.isLaterCopy("body")).toBe(true);
+			expect(scope.isLaterCopy(inHelper, "body")).toBe(true);
 		});
 	});
 });

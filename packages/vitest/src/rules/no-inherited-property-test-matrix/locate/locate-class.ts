@@ -1,10 +1,8 @@
 import type { SourceFile } from "typescript";
 
-import { readSource } from "../source/read-source";
-import { resolveModule } from "../source/resolve-module";
 import { bindingCount } from "./binding-count";
 import { declaredClass } from "./declared-class";
-import { exportedClass } from "./exported-class";
+import { exportedClassFrom } from "./exported-class-from";
 import { importedBinding } from "./imported-binding";
 import type { Located } from "./located";
 import { markVisit } from "./mark-visit";
@@ -33,15 +31,5 @@ export function locateClass(source: SourceFile, name: string, visited: Set<strin
 		return null;
 	}
 
-	const resolved = resolveModule(source.fileName, imported.specifier);
-	if (resolved === null) {
-		return null;
-	}
-
-	const other = readSource(resolved);
-	if (other === null) {
-		return null;
-	}
-
-	return exportedClass(other, imported.imported, visited);
+	return exportedClassFrom(source, imported.specifier, imported.imported, visited);
 }

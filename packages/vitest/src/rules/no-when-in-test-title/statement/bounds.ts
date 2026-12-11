@@ -1,4 +1,4 @@
-import { lineStartOf } from "@gabroberge/oxlint-estree";
+import { lineIndent } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { restOfLineIsCommentOrEmpty } from "./rest-of-line";
@@ -14,10 +14,8 @@ export interface StatementBounds {
  * shares its line with other code.
  */
 export function statementBounds(source: string, testCall: ESTree.CallExpression): StatementBounds | null {
-	const start = testCall.range[0];
-
-	const baseIndent = source.slice(lineStartOf(source, start), start);
-	if (baseIndent.trim() !== "") {
+	const baseIndent = lineIndent(source, testCall);
+	if (baseIndent === null) {
 		return null;
 	}
 
@@ -34,5 +32,5 @@ export function statementBounds(source: string, testCall: ESTree.CallExpression)
 		return null;
 	}
 
-	return { baseIndent, range: [start, end] };
+	return { baseIndent, range: [testCall.range[0], end] };
 }

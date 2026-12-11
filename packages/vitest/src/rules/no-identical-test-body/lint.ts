@@ -8,16 +8,13 @@ export function lint(context: Context): VisitorWithHooks {
 	const scope = createComparisonScope();
 
 	return {
-		...scope.visitors,
 		CallExpression(node) {
-			scope.note(node);
-
 			const body = comparableBodyFromCall(node);
 			if (body === null) {
 				return;
 			}
 
-			if (scope.isLaterCopy(structuralIdentity(body))) {
+			if (scope.isLaterCopy(node, structuralIdentity(body))) {
 				context.report({ messageId: "identicalBody", node });
 			}
 		}

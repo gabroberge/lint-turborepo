@@ -1,5 +1,7 @@
-import { unwrapExpression } from "@gabroberge/oxlint-estree";
+import { expressionArgument, nonComputedMemberName, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
+
+import { isExpectCallee } from "../../../test-call";
 
 /**
  * `expect(value).toBeDefined()` with no extra arguments, optional chaining,
@@ -13,13 +15,7 @@ export function isToBeDefinedAssertion(expression: ESTree.Expression): boolean {
 	}
 
 	const callee = unwrapExpression(call.callee);
-	if (
-		callee.type !== "MemberExpression" ||
-		callee.computed ||
-		callee.optional ||
-		callee.property.type !== "Identifier" ||
-		callee.property.name !== "toBeDefined"
-	) {
+	if (callee.type !== "MemberExpression" || callee.optional || nonComputedMemberName(callee) !== "toBeDefined") {
 		return false;
 	}
 
@@ -28,10 +24,9 @@ export function isToBeDefinedAssertion(expression: ESTree.Expression): boolean {
 		return false;
 	}
 
-	if (expectCall.arguments[0]?.type === "SpreadElement") {
+	if (expressionArgument(expectCall.arguments[0]) === null) {
 		return false;
 	}
 
-	const expectCallee = unwrapExpression(expectCall.callee);
-	return expectCallee.type === "Identifier" && expectCallee.name === "expect";
+	return isExpectCallee(expectCall.callee);
 }

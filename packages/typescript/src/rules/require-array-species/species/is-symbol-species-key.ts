@@ -1,4 +1,4 @@
-import { identifierName, unwrapExpression } from "@gabroberge/oxlint-estree";
+import { identifierName, nonComputedMemberName, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 /**
@@ -10,9 +10,8 @@ export function isSymbolSpeciesKey(node: ESTree.Node): boolean {
 
 	return (
 		key.type === "MemberExpression" &&
-		!key.computed &&
 		!key.optional &&
 		identifierName(key.object) === "Symbol" &&
-		identifierName(key.property) === "species"
+		nonComputedMemberName(key) === "species"
 	);
 }

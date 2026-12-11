@@ -1,18 +1,15 @@
 import type { Context, VisitorWithHooks } from "@oxlint/plugins";
 
-import { createDescribeNesting } from "./nesting/describe-nesting";
+import { enclosingDescribeCallbacks } from "../../test-call";
 import { recognizedTestName } from "./test/recognized-test";
 
 export function lint(context: Context): VisitorWithHooks {
-	const nesting = createDescribeNesting();
-
 	return {
-		...nesting.visitors,
 		CallExpression(node) {
-			nesting.note(node);
-
 			const calleeName = recognizedTestName(node);
-			if (calleeName === null || nesting.isBelowSuite()) {
+
+			// The outermost describe is the suite: a test belongs below it.
+			if (calleeName === null || enclosingDescribeCallbacks(node).length > 1) {
 				return;
 			}
 

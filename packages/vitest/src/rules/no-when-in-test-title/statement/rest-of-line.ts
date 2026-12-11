@@ -1,35 +1,34 @@
+const LEADING_BLANKS = /^[ \t\r]*/u;
+
 /**
  * The remainder of the line at `offset` is only whitespace, a trailing
  * comment, or empty. Anything else means the call is not the whole statement.
  */
 export function restOfLineIsCommentOrEmpty(source: string, offset: number): boolean {
-	let cursor = offset;
-	while (cursor < source.length && source[cursor] !== "\n") {
-		const current = source[cursor];
-		if (current === " " || current === "\t" || current === "\r") {
-			cursor++;
-			continue;
-		}
+	const lineEnd = endOfLine(source, offset);
+	const rest = source.slice(offset, lineEnd).replace(LEADING_BLANKS, "");
+	if (rest === "" || rest.startsWith("//")) {
+		return true;
+	}
 
-		if (current === "/" && source[cursor + 1] === "/") {
-			return true;
-		}
-
-		if (current === "/" && source[cursor + 1] === "*") {
-			const close = source.indexOf("*/", cursor + 2);
-			if (close === -1) {
-				return false;
-			}
-
-			const lineEnd = source.indexOf("\n", close + 2);
-			if (lineEnd === -1) {
-				return source.slice(close + 2).trim() === "";
-			}
-
-			return source.slice(close + 2, lineEnd).trim() === "";
-		}
-
+	if (!rest.startsWith("/*")) {
 		return false;
 	}
-	return true;
+
+	// A block comment may span lines: only the text after it, on its last line, must be blank.
+	const close = source.indexOf("*/", lineEnd - rest.length + 2);
+	if (close === -1) {
+		return false;
+	}
+
+	return source.slice(close + 2, endOfLine(source, close + 2)).trim() === "";
+}
+
+function endOfLine(source: string, from: number): number {
+	const end = source.indexOf("\n", from);
+	if (end === -1) {
+		return source.length;
+	}
+
+	return end;
 }

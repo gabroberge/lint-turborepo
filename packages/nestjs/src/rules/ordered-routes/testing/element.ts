@@ -1,8 +1,8 @@
-import type { PathElement } from "../path-array/static-path-elements";
+import type { StaticStringElement } from "@gabroberge/oxlint-estree";
 
-export function element(path: string): PathElement {
+export function element(path: string): StaticStringElement {
 	return {
-		element: { name: path, type: "Identifier" } as PathElement["element"],
-		path
+		element: { name: path, type: "Identifier" } as StaticStringElement["element"],
+		value: path
 	};
 }

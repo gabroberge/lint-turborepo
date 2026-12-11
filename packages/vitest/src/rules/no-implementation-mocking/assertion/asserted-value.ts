@@ -1,4 +1,4 @@
-import { unwrapAwaitedExpression } from "@gabroberge/oxlint-estree";
+import { expressionArgument, unwrapAwaitedExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { expectCallOfMatcher } from "../../../test-call";
@@ -15,9 +15,6 @@ export function assertedValue(step: ESTree.Node): ESTree.Expression | null {
 	}
 
 	const [value] = expectCallOfMatcher(matcherCall)?.arguments ?? [];
-	if (value === undefined || value.type === "SpreadElement") {
-		return null;
-	}
 
-	return value;
+	return expressionArgument(value);
 }
