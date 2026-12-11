@@ -15,9 +15,5 @@ coverage
 # Build Outputs
 dist
 
-# Cursor
-.cursor/hooks
-.agent/
-
 # Temporary files
 .tmp-*

@@ -1,12 +1,12 @@
 ---
 description: Resolve nestjs/no-identical-test-body by investigating test intent, not mechanical deduplication
-globs: "**/*.spec.ts"
-alwaysApply: false
+paths:
+    - "**/*.spec.ts"
 ---
 
 # `nestjs/no-identical-test-body`
 
-When ESLint reports identical test bodies in `*.spec.ts`, follow the repository skill [fix-nestjs-identical-test-body](.cursor/skills/fix-nestjs-identical-test-body/SKILL.md).
+When ESLint reports identical test bodies in `*.spec.ts`, follow the repository skill [fix-nestjs-identical-test-body](.claude/skills/fix-nestjs-identical-test-body/SKILL.md).
 
 **Remember:** identical bodies mean investigate intent—titles, `describe` context, setup, inputs, and production code—not “delete the second test” or merge every `it.each` that shares an assertion.
 

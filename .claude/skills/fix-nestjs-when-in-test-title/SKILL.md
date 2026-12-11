@@ -1,8 +1,6 @@
 ---
-description: Resolve remaining nestjs/no-when-in-test-title violations that require semantic judgment.
-globs:
-    - "**/*.spec.ts"
-alwaysApply: false
+name: fix-nestjs-when-in-test-title
+description: Resolve remaining nestjs/no-when-in-test-title violations that require semantic judgment. Use when a spec still reports a `when` in an it / test title after the ESLint autofix.
 ---
 
 # NestJS `when` in test titles

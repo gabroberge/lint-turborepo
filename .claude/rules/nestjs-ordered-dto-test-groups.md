@@ -1,12 +1,12 @@
 ---
 description: Resolve nestjs/ordered-dto-test-groups with the ESLint autofix first; inspect only violations the fixer leaves
-globs: "**/*.dto.spec.ts"
-alwaysApply: false
+paths:
+    - "**/*.dto.spec.ts"
 ---
 
 # `nestjs/ordered-dto-test-groups`
 
-First apply the ESLint autofix for `nestjs/ordered-dto-test-groups`. If violations remain, follow [fix-nestjs-ordered-dto-test-groups](.cursor/skills/fix-nestjs-ordered-dto-test-groups/SKILL.md).
+First apply the ESLint autofix for `nestjs/ordered-dto-test-groups`. If violations remain, follow [fix-nestjs-ordered-dto-test-groups](.claude/skills/fix-nestjs-ordered-dto-test-groups/SKILL.md).
 
 The rule reorders direct children of the DTO suite `describe`: setup, then DTO-level `when` groups in source order, then single-property `describe` groups alphabetically.
 

@@ -1,12 +1,12 @@
 ---
 description: Resolve nestjs/no-arrange-in-test by moving scenario setup out of it into describe/beforeEach
-globs: "**/*.spec.ts"
-alwaysApply: false
+paths:
+    - "**/*.spec.ts"
 ---
 
 # `nestjs/no-arrange-in-test`
 
-When ESLint reports Arrange inside an `it` / `test` in `*.spec.ts`, follow [fix-nestjs-arrange-in-test](.cursor/skills/fix-nestjs-arrange-in-test/SKILL.md).
+When ESLint reports Arrange inside an `it` / `test` in `*.spec.ts`, follow [fix-nestjs-arrange-in-test](.claude/skills/fix-nestjs-arrange-in-test/SKILL.md).
 
 **Remember:** a test body is Act + Assert. Scenario setup belongs in the surrounding `describe` and its `beforeEach`. Do not mechanically move every statement before the Act.
 
