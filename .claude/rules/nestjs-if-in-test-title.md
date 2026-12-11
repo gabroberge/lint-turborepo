@@ -1,12 +1,12 @@
 ---
 description: Resolve nestjs/no-if-in-test-title by separating behavioral outcomes from conditions when the test structure supports it
-globs: "**/*.spec.ts"
-alwaysApply: false
+paths:
+    - "**/*.spec.ts"
 ---
 
 # `nestjs/no-if-in-test-title`
 
-When ESLint reports an `if` in an `it` / `test` title in `*.spec.ts`, follow the repository skill [fix-nestjs-if-in-test-title](.cursor/skills/fix-nestjs-if-in-test-title/SKILL.md).
+When ESLint reports an `if` in an `it` / `test` title in `*.spec.ts`, follow the repository skill [fix-nestjs-if-in-test-title](.claude/skills/fix-nestjs-if-in-test-title/SKILL.md).
 
 **Remember:** an `if` clause is not mechanically a `when`. When it is a condition, move it to a scenario `describe` and keep the behavioral outcome in the `it` / `test` title. Suite and subject naming belong to the test grammar.
 

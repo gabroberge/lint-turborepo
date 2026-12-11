@@ -1,12 +1,12 @@
 ---
 description: Resolve nestjs/require-expect by observing the named behavior, not by adding any expect
-globs: "**/*.spec.ts"
-alwaysApply: false
+paths:
+    - "**/*.spec.ts"
 ---
 
 # `nestjs/require-expect`
 
-When ESLint reports a missing `expect` in `*.spec.ts`, follow the repository skill [fix-nestjs-require-expect](.cursor/skills/fix-nestjs-require-expect/SKILL.md).
+When ESLint reports a missing `expect` in `*.spec.ts`, follow the repository skill [fix-nestjs-require-expect](.claude/skills/fix-nestjs-require-expect/SKILL.md).
 
 **Remember:** executing code without observing an outcome is not an automated behavioral proof. The goal is not `test has no expect` → add any `expect`.
 

@@ -1,12 +1,12 @@
 ---
 description: Apply the Nest test grammar when naming suite, subject, or scenario describe blocks
-globs: "**/*.spec.ts"
-alwaysApply: false
+paths:
+    - "**/*.spec.ts"
 ---
 
 # Nest test grammar
 
-When naming or restructuring a `describe`, follow [nestjs-test-grammar](.cursor/skills/nestjs-test-grammar/SKILL.md).
+When naming or restructuring a `describe`, follow [nestjs-test-grammar](.claude/skills/nestjs-test-grammar/SKILL.md).
 
     suite describe    = file / overall suite
     nested describe   = specific subject or scenario

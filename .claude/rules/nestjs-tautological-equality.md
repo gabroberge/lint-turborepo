@@ -1,12 +1,12 @@
 ---
 description: Resolve nestjs/no-tautological-equality by making the assertion independently capable of detecting a regression
-globs: "**/*.spec.ts"
-alwaysApply: false
+paths:
+    - "**/*.spec.ts"
 ---
 
 # `nestjs/no-tautological-equality`
 
-When ESLint reports a tautological equality assertion in `*.spec.ts`, follow the repository skill [fix-nestjs-tautological-equality](.cursor/skills/fix-nestjs-tautological-equality/SKILL.md).
+When ESLint reports a tautological equality assertion in `*.spec.ts`, follow the repository skill [fix-nestjs-tautological-equality](.claude/skills/fix-nestjs-tautological-equality/SKILL.md).
 
 **Remember:** a tautological assertion is evidence that the test is not observing the behavior it claims to protect. Do not manufacture a different expected value from the actual.
 

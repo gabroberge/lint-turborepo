@@ -1,12 +1,12 @@
 ---
 description: Resolve nestjs/no-redundant-wiring-test with the ESLint autofix first; judge only violations the fixer leaves
-globs: "**/*.spec.ts"
-alwaysApply: false
+paths:
+    - "**/*.spec.ts"
 ---
 
 # `nestjs/no-redundant-wiring-test`
 
-First apply the ESLint autofix for `nestjs/no-redundant-wiring-test`. If violations remain, follow [fix-nestjs-redundant-wiring-test](.cursor/skills/fix-nestjs-redundant-wiring-test/SKILL.md).
+First apply the ESLint autofix for `nestjs/no-redundant-wiring-test`. If violations remain, follow [fix-nestjs-redundant-wiring-test](.claude/skills/fix-nestjs-redundant-wiring-test/SKILL.md).
 
 The rule reports a test whose body is only `expect(value).toBeDefined()` when its suite, the outermost `describe`, already contains another executable test. The title is ignored.
 
