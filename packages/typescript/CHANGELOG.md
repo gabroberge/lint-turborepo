@@ -1,5 +1,26 @@
 # @gabroberge/eslint-plugin-typescript
 
+## 0.2.0
+
+### Minor Changes
+
+- [`4e08d39`](https://github.com/gabroberge/lint-turborepo/commit/4e08d3955b3cd3a3d64c9e7f4a1fc02c6da4fa70) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `typescript/no-anonymous-declaration-type`: report object types written inline in a variable or class field type.
+
+- [`aa1f588`](https://github.com/gabroberge/lint-turborepo/commit/aa1f58828cb35f7593348ea08a11de240333daa2) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `typescript/no-anonymous-parameter-type`: report object types written inline in a parameter type.
+
+- [`a28c8bb`](https://github.com/gabroberge/lint-turborepo/commit/a28c8bbb36edd7504286565168c7832549be1fb0) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `typescript/no-anonymous-return-type`: report object types written inline in a function's return type.
+
+- [`35075c0`](https://github.com/gabroberge/lint-turborepo/commit/35075c0d8dc98f704d3c8605c5dae2a2acf01ef5) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `typescript/no-anonymous-type-argument`: report object types written inline in the type arguments of a call, `new` expression or tagged template.
+
+- [`dc764b4`](https://github.com/gabroberge/lint-turborepo/commit/dc764b479703d9e900576f07f3695660fb163f0c) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `typescript/no-conditional-reassignment`: report a `let` whose value is selected by reassigning it in the `if` that follows.
+
+- [`ddc518e`](https://github.com/gabroberge/lint-turborepo/commit/ddc518ec269d9285c04c73d9a8c03571796ae09c) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `typescript/prefer-top-level-type-imports`: report inline `type` specifiers in imports and fix them into a top-level `import type`.
+
+### Patch Changes
+
+- Updated dependencies [[`cf2709c`](https://github.com/gabroberge/lint-turborepo/commit/cf2709c96dd2f377405d7be55db51f4386990530), [`080e760`](https://github.com/gabroberge/lint-turborepo/commit/080e7600a2cd3af57a240530d8cabd425e9413e4), [`e02e614`](https://github.com/gabroberge/lint-turborepo/commit/e02e6146e5df345141bd28e677b200f753c1d093), [`cf2709c`](https://github.com/gabroberge/lint-turborepo/commit/cf2709c96dd2f377405d7be55db51f4386990530), [`ddc518e`](https://github.com/gabroberge/lint-turborepo/commit/ddc518ec269d9285c04c73d9a8c03571796ae09c), [`bdf6951`](https://github.com/gabroberge/lint-turborepo/commit/bdf69517359769dd42acbdabb69c5b904514b45f), [`cf2709c`](https://github.com/gabroberge/lint-turborepo/commit/cf2709c96dd2f377405d7be55db51f4386990530), [`cf2709c`](https://github.com/gabroberge/lint-turborepo/commit/cf2709c96dd2f377405d7be55db51f4386990530), [`b39c344`](https://github.com/gabroberge/lint-turborepo/commit/b39c344b2a02754eb2642ee0b5cff509ab3d4000), [`bdf6951`](https://github.com/gabroberge/lint-turborepo/commit/bdf69517359769dd42acbdabb69c5b904514b45f), [`dc764b4`](https://github.com/gabroberge/lint-turborepo/commit/dc764b479703d9e900576f07f3695660fb163f0c), [`4d22fb3`](https://github.com/gabroberge/lint-turborepo/commit/4d22fb3d38349c8c36267632a022f44949bb169b), [`cf2709c`](https://github.com/gabroberge/lint-turborepo/commit/cf2709c96dd2f377405d7be55db51f4386990530)]:
+    - @gabroberge/oxlint-estree@0.2.0
+
 ## 0.1.2
 
 ### Patch Changes
