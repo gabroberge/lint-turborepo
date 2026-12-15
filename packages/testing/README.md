@@ -17,6 +17,15 @@ Test helpers shared by the lint plugin packages. Private: it is not published, a
 | `visitCode`                 | What a visitor collects while ESLint walks code once, for a helper that needs a real source |
 | `instanceOf`                | A value typed as an instance of a class, or a thrown error that fails the test's setup      |
 | `recordingContext`          | A rule context that records its reports, for testing a reporting helper without linting     |
+| `createFileTree`            | Write files into a new temporary directory, for rules that read the file system             |
+| `pluginConfig`              | An ESLint config that parses TypeScript and turns on rules of a plugin, by unprefixed name  |
+| `lintFile`                  | The ESLint messages for a file read from disk, wherever it is, under its absolute path      |
+| `oxlintBin`                 | The `oxlint` executable of a package, or of its workspace root                              |
+| `lineMessages`              | Lint messages reduced to their line and text, for comparing what rules report               |
+| `runOxlint`                 | Run Oxlint with a package's built plugin and only the given rules on                        |
+| `importExpression`          | A bare dynamic `ImportExpression` node                                                      |
+| `exportAllDeclaration`      | A bare `ExportAllDeclaration` node, `export * from source`                                  |
+| `exportNamedDeclaration`    | A bare `ExportNamedDeclaration` node without specifiers, with or without a source           |
 | `identifier`                | A bare `Identifier` node, usable as a reference or a property name                          |
 | `privateIdentifier`         | A bare `PrivateIdentifier` node, `#name`                                                    |
 | `callExpression`            | A bare, non-optional `CallExpression` node with a callee and arguments                      |
