@@ -115,6 +115,27 @@
         "@oxlint/plugins": "^1.86.0",
       },
     },
+    "packages/sheriff": {
+      "name": "@gabroberge/oxlint-plugin-sheriff",
+      "version": "0.0.0",
+      "dependencies": {
+        "@gabroberge/oxlint-estree": "workspace:*",
+        "@gabroberge/oxlint-plugin": "workspace:*",
+        "@oxlint/plugins": "^1.86.0",
+      },
+      "devDependencies": {
+        "@gabroberge/oxlint-testing": "workspace:*",
+        "@softarc/eslint-plugin-sheriff": "^0.20.1",
+        "@softarc/sheriff-core": "^0.19.6",
+        "eslint": "^10.13.0",
+        "oxlint": "^1.86.0",
+        "typescript": "^6.0.3",
+        "typescript-eslint": "^8.68.0",
+      },
+      "peerDependencies": {
+        "typescript": ">=4.8",
+      },
+    },
     "packages/testing": {
       "name": "@gabroberge/oxlint-testing",
       "version": "0.0.0",
@@ -342,6 +363,8 @@
     "@gabroberge/oxlint-estree": ["@gabroberge/oxlint-estree@workspace:packages/estree"],
 
     "@gabroberge/oxlint-plugin": ["@gabroberge/oxlint-plugin@workspace:packages/plugin"],
+
+    "@gabroberge/oxlint-plugin-sheriff": ["@gabroberge/oxlint-plugin-sheriff@workspace:packages/sheriff"],
 
     "@gabroberge/oxlint-testing": ["@gabroberge/oxlint-testing@workspace:packages/testing"],
 
