@@ -16,7 +16,7 @@
 	},
 	"scripts": {
 		"build": "tsdown",
-		"lint": "eslint \"src/**/*.ts\"",
+		"lint": "oxlint src",
 		"test": "vitest run",
 		"test:coverage": "vitest run --coverage && bash ../../scripts/coverage-relative.sh",
 		"typecheck": "tsc -p tsconfig.json --noEmit"
