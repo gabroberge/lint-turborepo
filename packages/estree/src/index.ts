@@ -18,6 +18,8 @@ export type { ImportBinding } from "./import/import-binding";
 export { importBinding } from "./import/import-binding";
 export { inlineTypeKeywordRange } from "./import/inline-type-keyword-range";
 export { inlineTypeSpecifiers } from "./import/inline-type-specifiers";
+export { moduleSource } from "./import/module-source";
+export type { ModuleSourceNode } from "./import/module-source-node";
 export { namedSpecifiers } from "./import/named-specifiers";
 export { asArray } from "./list/as-array";
 export { listItemRemovalRange } from "./list/list-item-removal-range";

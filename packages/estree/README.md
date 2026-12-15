@@ -55,15 +55,16 @@ traverse(program, (child) => {
 
 ### Imports and lists
 
-| Export                   | Role                                                                                     |
-| ------------------------ | ---------------------------------------------------------------------------------------- |
-| `namedSpecifiers`        | The `{ … }` specifiers of an import                                                      |
-| `importBinding`          | The import declaration and specifier that solely declare a scope variable, or `null`     |
-| `defaultSpecifier`       | The default specifier of an import, or `null`                                            |
-| `inlineTypeSpecifiers`   | The named specifiers written with an inline `type`                                       |
-| `inlineTypeKeywordRange` | The inline `type` keyword of an import or export specifier, with the whitespace after it |
-| `asArray`                | The value itself when it is an array, otherwise an array that holds it                   |
-| `listItemRemovalRange`   | The range that removes one item and one comma from a comma-separated list                |
+| Export                              | Role                                                                                     |
+| ----------------------------------- | ---------------------------------------------------------------------------------------- |
+| `namedSpecifiers`                   | The `{ … }` specifiers of an import                                                      |
+| `importBinding`                     | The import declaration and specifier that solely declare a scope variable, or `null`     |
+| `defaultSpecifier`                  | The default specifier of an import, or `null`                                            |
+| `inlineTypeSpecifiers`              | The named specifiers written with an inline `type`                                       |
+| `inlineTypeKeywordRange`            | The inline `type` keyword of an import or export specifier, with the whitespace after it |
+| `moduleSource` / `ModuleSourceNode` | The string literal specifier of an import or re-export, or `null`                        |
+| `asArray`                           | The value itself when it is an array, otherwise an array that holds it                   |
+| `listItemRemovalRange`              | The range that removes one item and one comma from a comma-separated list                |
 
 ### Comments
 
