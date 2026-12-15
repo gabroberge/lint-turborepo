@@ -3,8 +3,9 @@
 	"ui": "tui",
 	"globalDependencies": [
 		".oxfmtrc.json",
+		".oxlintrc.json",
 		"bun.lock",
-		"eslint.config.mjs",
+		"config/oxlint/**",
 		"sheriff.config.ts",
 		"package.json",
 		"tsconfig.eslint.json",
@@ -18,7 +19,7 @@
 			"outputs": ["dist/**"]
 		},
 		"lint": {
-			"dependsOn": ["^lint"]
+			"dependsOn": ["^lint", "@gabroberge/oxlint-plugin-sheriff#build"]
 		},
 		"start:dev": {
 			"cache": false,
