@@ -67,26 +67,27 @@ traverse(program, (child) => {
 
 ### Imports and lists
 
-| Export                            | Role                                                                                      |
-| --------------------------------- | ----------------------------------------------------------------------------------------- |
-| `namedSpecifiers`                 | The `{ … }` specifiers of an import                                                       |
-| `importBinding`                   | The import declaration and specifier that solely declare a scope variable, or `null`      |
-| `referencedImport`                | The import an identifier refers to where it is written, or `null` when shadowed           |
-| `importedValue` / `ImportedValue` | The module and exported name `X` or `ns.X` reads through a value import, or `null`        |
-| `importedType`                    | The module and exported name a type name reads through an import, type-only or not        |
-| `defaultSpecifier`                | The default specifier of an import, or `null`                                             |
-| `inlineTypeSpecifiers`            | The named specifiers written with an inline `type`                                        |
-| `inlineTypeKeywordRange`          | The inline `type` keyword of an import or export specifier, with the whitespace after it  |
-| `importTypeKeywordRange`          | The `type` keyword of an `import type` declaration, with the whitespace after it          |
-| `isTypeOnlyImport`                | Whether an import binding comes from `import type` or an inline `type` specifier          |
-| `importSpecifierRemovalRange`     | The range that removes a named specifier, or its declaration when it imports nothing else |
-| `namedImportInsertion`            | The position and text that make a file import a value by name, or `null` when it does     |
-| `asArray`                         | The value itself when it is an array, otherwise an array that holds it                    |
-| `arrayPropertyKey`                | The static key of the property whose array literal lists a node, or `null`                |
-| `listItemRemovalRange`            | The range that removes one item and one comma from a comma-separated list                 |
-| `arrayElementRemovalRange`        | The range that removes an element of an array literal with one comma, read from tokens    |
-| `arrayPropertyInsertion`          | The position and text that append an element to the array a property of an object holds   |
-| `reorderRewrite`                  | One replacement that writes consecutive nodes as ordered groups split by blank lines      |
+| Export                              | Role                                                                                      |
+| ----------------------------------- | ----------------------------------------------------------------------------------------- |
+| `namedSpecifiers`                   | The `{ … }` specifiers of an import                                                       |
+| `importBinding`                     | The import declaration and specifier that solely declare a scope variable, or `null`      |
+| `referencedImport`                  | The import an identifier refers to where it is written, or `null` when shadowed           |
+| `importedValue` / `ImportedValue`   | The module and exported name `X` or `ns.X` reads through a value import, or `null`        |
+| `importedType`                      | The module and exported name a type name reads through an import, type-only or not        |
+| `defaultSpecifier`                  | The default specifier of an import, or `null`                                             |
+| `inlineTypeSpecifiers`              | The named specifiers written with an inline `type`                                        |
+| `inlineTypeKeywordRange`            | The inline `type` keyword of an import or export specifier, with the whitespace after it  |
+| `importTypeKeywordRange`            | The `type` keyword of an `import type` declaration, with the whitespace after it          |
+| `moduleSource` / `ModuleSourceNode` | The string literal specifier of an import or re-export, or `null`                         |
+| `isTypeOnlyImport`                  | Whether an import binding comes from `import type` or an inline `type` specifier          |
+| `importSpecifierRemovalRange`       | The range that removes a named specifier, or its declaration when it imports nothing else |
+| `namedImportInsertion`              | The position and text that make a file import a value by name, or `null` when it does     |
+| `asArray`                           | The value itself when it is an array, otherwise an array that holds it                    |
+| `arrayPropertyKey`                  | The static key of the property whose array literal lists a node, or `null`                |
+| `listItemRemovalRange`              | The range that removes one item and one comma from a comma-separated list                 |
+| `arrayElementRemovalRange`          | The range that removes an element of an array literal with one comma, read from tokens    |
+| `arrayPropertyInsertion`            | The position and text that append an element to the array a property of an object holds   |
+| `reorderRewrite`                    | One replacement that writes consecutive nodes as ordered groups split by blank lines      |
 
 ### Comments
 
