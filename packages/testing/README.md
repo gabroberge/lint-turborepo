@@ -6,6 +6,14 @@ Test helpers shared by the lint plugin packages. Private: it is not published, a
 | --------------------------- | ------------------------------------------------------------------------------------------- |
 | `lines`                     | Join source lines with `\n`, ending with a newline                                          |
 | `eslintRule`                | Hand an oxlint rule to ESLint's `Linter` in a rule test                                     |
+| `createFileTree`            | Write files into a new temporary directory, for rules that read the file system             |
+| `pluginConfig`              | An ESLint config that parses TypeScript and turns on rules of a plugin, by unprefixed name  |
+| `lintFile`                  | The ESLint messages for a file read from disk, wherever it is, under its absolute path      |
+| `oxlintBin`                 | The `oxlint` executable of a package, or of its workspace root                              |
+| `ensurePluginBuild`         | Build a plugin package unless `dist/index.mjs` exists, before loading it into Oxlint        |
+| `importExpression`          | A bare dynamic `ImportExpression` node                                                      |
+| `exportAllDeclaration`      | A bare `ExportAllDeclaration` node, `export * from source`                                  |
+| `exportNamedDeclaration`    | A bare `ExportNamedDeclaration` node without specifiers, with or without a source           |
 | `identifier`                | A bare `Identifier` node, usable as a reference or a property name                          |
 | `callExpression`            | A bare, non-optional `CallExpression` node with a callee and arguments                      |
 | `memberExpression`          | A bare `MemberExpression` node, with overrides for computed or optional                     |
