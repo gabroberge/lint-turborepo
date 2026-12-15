@@ -21,6 +21,7 @@ Test helpers shared by the lint plugin packages. Private: it is not published, a
 | `pluginConfig`              | An ESLint config that parses TypeScript and turns on rules of a plugin, by unprefixed name  |
 | `lintFile`                  | The ESLint messages for a file read from disk, wherever it is, under its absolute path      |
 | `oxlintBin`                 | The `oxlint` executable of a package, or of its workspace root                              |
+| `nextTurn`                  | Wait for the current event-loop turn to end, for code that caches until then                |
 | `lineMessages`              | Lint messages reduced to their line and text, for comparing what rules report               |
 | `runOxlint`                 | Run Oxlint with a package's built plugin and only the given rules on                        |
 | `importExpression`          | A bare dynamic `ImportExpression` node                                                      |
