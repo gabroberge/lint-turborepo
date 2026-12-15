@@ -18,7 +18,7 @@ export function staticTableRows(
 		return null;
 	}
 
-	if (unwrapped.elements.some((element) => element !== null && element.type === "SpreadElement")) {
+	if (unwrapped.elements.some((element) => element?.type === "SpreadElement")) {
 		return null;
 	}
 
