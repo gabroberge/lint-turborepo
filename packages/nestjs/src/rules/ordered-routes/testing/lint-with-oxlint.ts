@@ -1,11 +1,9 @@
-import { ruleEntry } from "@gabroberge/oxlint-testing";
+import { ensurePluginBuild, oxlintBin, ruleEntry } from "@gabroberge/oxlint-testing";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { ensurePluginBuild } from "./ensure-plugin-build";
-import { oxlintBin } from "./oxlint-bin";
 import { packageRoot } from "./package-root";
 
 interface LintCase {
@@ -20,7 +18,7 @@ interface OxlintResult {
 }
 
 export function lintWithOxlint(testCase: LintCase): OxlintResult {
-	ensurePluginBuild();
+	ensurePluginBuild(packageRoot);
 	const directory = mkdtempSync(join(tmpdir(), "ordered-routes-"));
 	const file = join(directory, "controller.ts");
 	const config = join(directory, "oxlint.config.json");
@@ -47,7 +45,7 @@ export function lintWithOxlint(testCase: LintCase): OxlintResult {
 	);
 
 	try {
-		const result = spawnSync(oxlintBin(), ["-c", config, file, "--fix"], {
+		const result = spawnSync(oxlintBin(packageRoot), ["-c", config, file, "--fix"], {
 			cwd: packageRoot,
 			encoding: "utf8"
 		});
