@@ -1,0 +1,63 @@
+{
+	"name": "@gabroberge/oxlint-plugin-sheriff",
+	"version": "0.0.0",
+	"private": false,
+	"description": "Sheriff's module boundary rules for ESLint and Oxlint, with the project analysis cached across files.",
+	"keywords": [
+		"architecture",
+		"dependency-rules",
+		"eslint",
+		"eslint-plugin",
+		"eslintplugin",
+		"modules",
+		"oxlint",
+		"sheriff"
+	],
+	"homepage": "https://github.com/gabroberge/lint-turborepo#readme",
+	"bugs": "https://github.com/gabroberge/lint-turborepo/issues",
+	"license": "MIT",
+	"author": "Gabriel Roberge",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/gabroberge/lint-turborepo.git"
+	},
+	"type": "module",
+	"main": "./dist/index.mjs",
+	"types": "./dist/index.d.mts",
+	"exports": {
+		".": {
+			"import": {
+				"types": "./dist/index.d.mts",
+				"default": "./dist/index.mjs"
+			},
+			"require": {
+				"types": "./dist/index.d.cts",
+				"default": "./dist/index.cjs"
+			},
+			"default": "./dist/index.mjs"
+		}
+	},
+	"scripts": {
+		"build": "tsdown",
+		"lint": "oxlint src",
+		"test": "vitest run",
+		"typecheck": "tsc -p tsconfig.json --noEmit"
+	},
+	"dependencies": {
+		"@gabroberge/oxlint-estree": "workspace:*",
+		"@gabroberge/oxlint-plugin": "workspace:*",
+		"@oxlint/plugins": "^1.86.0"
+	},
+	"devDependencies": {
+		"@gabroberge/oxlint-testing": "workspace:*",
+		"@softarc/eslint-plugin-sheriff": "^0.20.1",
+		"@softarc/sheriff-core": "^0.19.6",
+		"eslint": "^10.13.0",
+		"oxlint": "^1.86.0",
+		"typescript": "^6.0.3",
+		"typescript-eslint": "^8.68.0"
+	},
+	"peerDependencies": {
+		"typescript": ">=4.8"
+	}
+}
