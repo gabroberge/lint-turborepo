@@ -1,8 +1,9 @@
+import { turnCache } from "../../cache";
 import { findBarrelModules } from "./find-barrel-modules";
 
-const barrelModules = new Map<string, readonly string[]>();
+const barrelModules = turnCache<string, readonly string[]>();
 
-/** The barrel modules under `projectDirectory`, searched once per directory, barrel name and process. */
+/** The barrel modules under `projectDirectory`, searched once per directory, barrel name and event-loop turn. */
 export function barrelModulesFor(projectDirectory: string, barrelFileName: string): readonly string[] {
 	const key = `${projectDirectory}\0${barrelFileName}`;
 	const cached = barrelModules.get(key);

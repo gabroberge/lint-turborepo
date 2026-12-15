@@ -1,9 +1,10 @@
+import { turnCache } from "../../cache";
 import type { Configuration } from "../../config";
 import { findBarrelLessModules } from "./find-barrel-less-modules";
 
-const barrelLessModules = new Map<string, readonly string[]>();
+const barrelLessModules = turnCache<string, readonly string[]>();
 
-/** The barrel-less modules of the project rooted at `rootDirectory`, searched once per root and process. */
+/** The barrel-less modules of the project rooted at `rootDirectory`, searched once per root and event-loop turn. */
 export function barrelLessModulesFor(rootDirectory: string, configuration: Configuration): readonly string[] {
 	const cached = barrelLessModules.get(rootDirectory);
 

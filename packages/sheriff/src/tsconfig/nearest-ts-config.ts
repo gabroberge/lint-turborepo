@@ -1,12 +1,14 @@
 import { lstatSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-const tsConfigByDirectory = new Map<string, string>();
+import { turnCache } from "../cache";
+
+const tsConfigByDirectory = turnCache<string, string>();
 
 /**
  * The closest `tsconfig.json` file above `file`. Like Sheriff, a symlink named `tsconfig.json` does not count.
  *
- * Every directory visited on the way up is cached for the lifetime of the process.
+ * Every directory visited on the way up is cached until the event-loop turn ends.
  */
 export function nearestTsConfig(file: string): string {
 	const visited: string[] = [];

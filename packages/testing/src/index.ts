@@ -38,6 +38,7 @@ export { lintFile } from "./lint-file";
 export type { MemberExpressionOverrides } from "./member-expression";
 export { memberExpression } from "./member-expression";
 export { methodDefinition } from "./method-definition";
+export { nextTurn } from "./next-turn";
 export { nullLiteral } from "./null-literal";
 export { numericLiteral } from "./numeric-literal";
 export { objectExpression } from "./object-expression";

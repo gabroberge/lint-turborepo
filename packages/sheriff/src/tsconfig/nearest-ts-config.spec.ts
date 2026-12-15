@@ -1,7 +1,7 @@
 import type { FileTree } from "@gabroberge/oxlint-testing";
-import { createFileTree } from "@gabroberge/oxlint-testing";
-import { symlinkSync } from "node:fs";
-import { afterEach, describe, expect, it } from "vitest";
+import { createFileTree, nextTurn } from "@gabroberge/oxlint-testing";
+import { symlinkSync, writeFileSync } from "node:fs";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { nearestTsConfig } from "./nearest-ts-config";
 
@@ -47,6 +47,38 @@ describe(nearestTsConfig, () => {
 			nearestTsConfig(tree.path("src/a/main.ts"));
 
 			expect(nearestTsConfig(tree.path("src/b.ts"))).toBe(tree.path("tsconfig.json"));
+		});
+	});
+
+	describe("closer config added after a lookup", () => {
+		let main: string;
+		let rootConfig: string;
+		let closerConfig: string;
+
+		beforeEach(() => {
+			const added = createFileTree({ "app/main.ts": "", "tsconfig.json": "{}" });
+
+			tree = added;
+			main = added.path("app/main.ts");
+			rootConfig = added.path("tsconfig.json");
+			closerConfig = added.path("app/tsconfig.json");
+
+			nearestTsConfig(main);
+			writeFileSync(closerConfig, "{}");
+		});
+
+		it("keeps the config found first during the turn", () => {
+			expect.assertions(1);
+
+			expect(nearestTsConfig(main)).toBe(rootConfig);
+		});
+
+		it("returns the closer config in the next turn", async () => {
+			expect.assertions(1);
+
+			await nextTurn();
+
+			expect(nearestTsConfig(main)).toBe(closerConfig);
 		});
 	});
 });
