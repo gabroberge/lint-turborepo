@@ -37,7 +37,7 @@
 		"eslint-plugin-perfectionist": "^5.13.0",
 		"fallow": "^3.54.0",
 		"husky": "^9.1.7",
-		"lint-staged": "^17.6.0",
+		"lint-staged": "^17.7.0",
 		"oxfmt": "^0.72.0",
 		"tsc-files": "^1.1.4",
 		"tsdown": "^0.23.0",
