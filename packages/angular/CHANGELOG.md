@@ -1,5 +1,11 @@
 # @gabroberge/eslint-plugin-angular
 
+## 0.4.1
+
+### Patch Changes
+
+- [`2e6e852`](https://github.com/gabroberge/lint-turborepo/commit/2e6e852c37c19b8b0a495c781269066d81f4cbb1) Thanks [@gabroberge](https://github.com/gabroberge)! - `no-template-method-calls` no longer leaves a component file without its type information when ESLint lints its template file first in a single run, such as `CI=true` or `npx eslint`. Other typed rules could crash on that component file or see unresolved imports.
+
 ## 0.4.0
 
 ### Minor Changes
