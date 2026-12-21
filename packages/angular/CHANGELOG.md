@@ -1,5 +1,30 @@
 # @gabroberge/eslint-plugin-angular
 
+## 0.3.0
+
+### Minor Changes
+
+- [`99b338d`](https://github.com/gabroberge/lint-turborepo/commit/99b338dd59923b22d8ee31d989ad124e8e478826) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `no-template-method-calls`, which reports method calls in component templates and allows signal reads. It needs typed linting with ESLint and typescript-eslint.
+
+- [`a8c8275`](https://github.com/gabroberge/lint-turborepo/commit/a8c8275d06896b41ba985aab6ba58c76e8f60708) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `angular/ordered-computeds`: sort the fields initialized with `computed()` by name, within groups of consecutive fields with the same modifiers.
+
+- [`43794c3`](https://github.com/gabroberge/lint-turborepo/commit/43794c3d00479d6393bf3df7a1d16ae10310fbf4) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `angular/ordered-injections`: sort the properties initialized with `inject()` by name, within groups of consecutive fields with the same modifiers. The `functionNames` option sets the injection functions.
+
+- [`5554c5b`](https://github.com/gabroberge/lint-turborepo/commit/5554c5ba9d35d4559cde0768b124b337c0f7c376) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `angular/ordered-inputs`: sort the fields initialized with `input()`, `model()`, `input.required()` or `model.required()` by name, within groups of consecutive fields with the same modifiers.
+
+- [`3cea631`](https://github.com/gabroberge/lint-turborepo/commit/3cea631434e8888521cfe3f2b1108afbf28e951e) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `angular/ordered-linked-signals`: sort the fields initialized with `linkedSignal()` by name, within groups of consecutive fields with the same modifiers.
+
+- [`c91552f`](https://github.com/gabroberge/lint-turborepo/commit/c91552fec46d25d1fcc23c26be0360bbaef2ee76) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `angular/ordered-outputs`: sort the fields initialized with `output()` or `outputFromObservable()` by name, within groups of consecutive fields with the same modifiers.
+
+- [`02bd956`](https://github.com/gabroberge/lint-turborepo/commit/02bd95633ff269c7a9c116fbacfea8cae93494c2) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `angular/ordered-queries`: sort the fields initialized with `viewChild()`, `viewChildren()`, `contentChild()`, `contentChildren()` or their `required` forms by name, within groups of consecutive fields with the same modifiers.
+
+- [`7dbf8a9`](https://github.com/gabroberge/lint-turborepo/commit/7dbf8a90f1ae1419966da915b1682e366eda992b) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `angular/ordered-signals`: sort the fields initialized with `signal()` by name, within groups of consecutive fields with the same modifiers, splitting a group with blank lines where an initial value needs another signal of the group first.
+
+### Patch Changes
+
+- Updated dependencies [[`93a1483`](https://github.com/gabroberge/lint-turborepo/commit/93a1483133f23a33311ed858be5413fa9237c84e), [`99b338d`](https://github.com/gabroberge/lint-turborepo/commit/99b338dd59923b22d8ee31d989ad124e8e478826), [`99b338d`](https://github.com/gabroberge/lint-turborepo/commit/99b338dd59923b22d8ee31d989ad124e8e478826)]:
+    - @gabroberge/oxlint-estree@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes

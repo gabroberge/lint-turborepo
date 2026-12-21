@@ -1,5 +1,16 @@
 # @gabroberge/eslint-plugin-nestjs
 
+## 0.2.1
+
+### Patch Changes
+
+- [`93a1483`](https://github.com/gabroberge/lint-turborepo/commit/93a1483133f23a33311ed858be5413fa9237c84e) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `classMemberName`, `dottedName`, `thisMemberNames`, `ownedStart`, `ownedRange`, `reorderRewrite`, `fieldsReadBy`, `keepsFieldReadOrder`, `instanceReferences`, `isInlineFunction` and `initializerCalleeName`.
+
+    `nestjs/ordered-routes` now moves a comment at the end of a handler's last line with that handler, instead of with the next one.
+
+- Updated dependencies [[`93a1483`](https://github.com/gabroberge/lint-turborepo/commit/93a1483133f23a33311ed858be5413fa9237c84e), [`99b338d`](https://github.com/gabroberge/lint-turborepo/commit/99b338dd59923b22d8ee31d989ad124e8e478826), [`99b338d`](https://github.com/gabroberge/lint-turborepo/commit/99b338dd59923b22d8ee31d989ad124e8e478826)]:
+    - @gabroberge/oxlint-estree@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes

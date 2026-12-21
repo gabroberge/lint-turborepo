@@ -1,5 +1,12 @@
 # @gabroberge/eslint-plugin-typescript
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [[`93a1483`](https://github.com/gabroberge/lint-turborepo/commit/93a1483133f23a33311ed858be5413fa9237c84e), [`99b338d`](https://github.com/gabroberge/lint-turborepo/commit/99b338dd59923b22d8ee31d989ad124e8e478826), [`99b338d`](https://github.com/gabroberge/lint-turborepo/commit/99b338dd59923b22d8ee31d989ad124e8e478826)]:
+    - @gabroberge/oxlint-estree@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes

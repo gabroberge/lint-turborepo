@@ -1,5 +1,17 @@
 # @gabroberge/oxlint-estree
 
+## 0.3.0
+
+### Minor Changes
+
+- [`93a1483`](https://github.com/gabroberge/lint-turborepo/commit/93a1483133f23a33311ed858be5413fa9237c84e) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `classMemberName`, `dottedName`, `thisMemberNames`, `ownedStart`, `ownedRange`, `reorderRewrite`, `fieldsReadBy`, `keepsFieldReadOrder`, `instanceReferences`, `isInlineFunction` and `initializerCalleeName`.
+
+    `nestjs/ordered-routes` now moves a comment at the end of a handler's last line with that handler, instead of with the next one.
+
+- [`99b338d`](https://github.com/gabroberge/lint-turborepo/commit/99b338dd59923b22d8ee31d989ad124e8e478826) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `offsetPosition`, the 1-based line and column of an offset in a text.
+
+- [`99b338d`](https://github.com/gabroberge/lint-turborepo/commit/99b338dd59923b22d8ee31d989ad124e8e478826) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `staticProperties`, the `key: value` properties of an object literal whose key is static.
+
 ## 0.2.0
 
 ### Minor Changes
