@@ -1,6 +1,6 @@
 # @gabroberge/eslint-plugin-angular
 
-Lint rules that keep Angular resources immutable, outputs protected and metadata arrays sorted. The plugin registers as `angular`.
+Lint rules that keep Angular resources immutable, outputs protected, and injected properties and metadata arrays sorted. The plugin registers as `angular`.
 
 ## Install
 
@@ -24,6 +24,7 @@ export default [angular.configs.recommended];
 {
 	"jsPlugins": ["@gabroberge/eslint-plugin-angular"],
 	"rules": {
+		"angular/ordered-injections": "error",
 		"angular/prefer-immutable-resource": "error",
 		"angular/prefer-protected-outputs": "error",
 		"angular/sort-metadata-arrays": "error"
@@ -42,6 +43,7 @@ export default [angular.configs.recommended];
 
 | Rule                                | Recommended | Fix | Default | What it reports                                                                          |
 | ----------------------------------- | ----------- | --- | ------- | ---------------------------------------------------------------------------------------- |
+| `angular/ordered-injections`        | yes         | yes | error   | A group of properties initialized with `inject()` that is not sorted by name             |
 | `angular/prefer-immutable-resource` | yes         | yes | error   | A `resource` / `rxResource` field, or a `ResourceRef` annotation, that is not `readonly` |
 | `angular/prefer-protected-outputs`  | yes         | yes | error   | An `output()` field, or an `OutputEmitterRef` annotation, that is not `protected`        |
 | `angular/sort-metadata-arrays`      | yes         | yes | error   | A metadata array of `@NgModule`, `@Component` or `@Directive` that is not sorted         |
@@ -49,6 +51,37 @@ export default [angular.configs.recommended];
 `prefer-immutable-resource` only recognizes a direct `resource` / `rxResource` / `ResourceRef` identifier. Autofix inserts `readonly` before the property name.
 
 `prefer-protected-outputs` only recognizes a direct `output` / `OutputEmitterRef` identifier. Autofix rewrites `public` / `private` to `protected`, or inserts `protected` when no accessibility keyword is present.
+
+### `ordered-injections`
+
+An injection is a field initialized by a direct call to `inject`, with or without type arguments and options: `inject(Router)`, `inject<Token>(TOKEN)` or `inject(Router, { optional: true })`. An access on the result, such as `inject(Store).state`, a call through a member and an assignment in the constructor are not injections.
+
+Injections sort by name with `localeCompare(name, "en")`, within groups of consecutive fields. A member that is not an injection, such as an `input()`, a plain field or a method, a change of accessibility, `readonly` or `static`, or a blank line starts a new group. Groups are never merged or reordered.
+
+```ts
+export class ExampleComponent {
+	private readonly api = inject(ApiService);
+	private readonly router = inject(Router);
+
+	private readonly config = inject(ConfigService);
+	private readonly session = inject(SessionService);
+
+	protected readonly logger = inject(Logger);
+	protected readonly translate = inject(TranslateService);
+}
+```
+
+The `functionNames` option replaces the list of injection functions, `["inject"]` by default:
+
+```json
+{
+	"rules": {
+		"angular/ordered-injections": ["error", { "functionNames": ["inject", "injectQuery"] }]
+	}
+}
+```
+
+Each unsorted group gets one report, and autofix rewrites it in one edit. A field moves with the comments above it and at the end of its line, and the line breaks and indentation between fields stay. When a field's initializer reads another field of its group through `this`, and sorting would move one past the other, the group is reported without a fix. A read through destructuring or the class name is not detected. Functions are recognized by name, not by their import.
 
 ### `sort-metadata-arrays`
 
