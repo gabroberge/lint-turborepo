@@ -1,6 +1,6 @@
 # @gabroberge/eslint-plugin-angular
 
-Lint rules that keep Angular resources immutable, outputs protected, and computeds, injections, inputs, linked signals, outputs, queries, signals and metadata arrays sorted. The plugin registers as `angular`.
+Lint rules that keep Angular resources immutable, outputs protected, templates free of method calls, and computeds, injections, inputs, linked signals, outputs, queries, signals and metadata arrays sorted. The plugin registers as `angular`.
 
 ## Install
 
@@ -49,6 +49,7 @@ export default [angular.configs.recommended];
 
 | Rule                                | Recommended | Fix | Default | What it reports                                                                          |
 | ----------------------------------- | ----------- | --- | ------- | ---------------------------------------------------------------------------------------- |
+| `angular/no-template-method-calls`  | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed      |
 | `angular/ordered-computeds`         | yes         | yes | error   | A group of `computed()` fields that is not sorted by name                                |
 | `angular/ordered-injections`        | yes         | yes | error   | A group of properties initialized with `inject()` that is not sorted by name             |
 | `angular/ordered-inputs`            | yes         | yes | error   | A group of `input()` / `model()` fields that is not sorted by name                       |
@@ -191,3 +192,47 @@ Calls, such as `RouterModule.forRoot(routes)` or `provideRouter(routes)`, come f
 Autofix swaps elements between their slots, so line breaks, indentation and a trailing comma stay. An array with a comment inside it is reported without a fix.
 
 The decorator is recognized by name, not by its import, and only a metadata object literal written as its first argument is read. A standalone component's `imports` are treated as order-free, even when an imported NgModule brings providers.
+
+### `no-template-method-calls`
+
+Reports a method call in a component template, such as `{{ formatTotal(order) }}`, `@if (isValid())` or `[class.active]="isActive(item)"`, and allows signal reads such as `{{ title() }}` or `@for (item of items(); track item.id)`. It replaces `@angular-eslint/template/no-call-expression`, which compares names only and cannot tell the two apart.
+
+The rule lints the component's `.ts` file. It parses the `template` or `templateUrl` of `@Component` with `@angular/compiler`, then asks the TypeScript type checker for the type of each callee. A callee is a signal when its type carries Angular's `SIGNAL` brand, so `signal`, `input`, `input.required`, `model`, `computed`, `linkedSignal`, `toSignal`, a resource's `value` and any `Signal<T>` are allowed, including through a chain such as `user().name()` or `store.items()`.
+
+It needs type information, so it runs only under ESLint with typescript-eslint and `parserOptions.projectService` (or `project`). Without it, or under Oxlint, it throws. It is not in `configs.recommended`. `configs.all` turns it on, so use `configs.all` only in a typed config. `@angular/compiler` is a peer dependency.
+
+```js
+import angular from "@gabroberge/eslint-plugin-angular";
+import tseslint from "typescript-eslint";
+
+export default [
+	{
+		files: ["**/*.ts"],
+		languageOptions: {
+			parser: tseslint.parser,
+			parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname }
+		},
+		plugins: { angular },
+		rules: { "angular/no-template-method-calls": "error" }
+	}
+];
+```
+
+What is not reported:
+
+- Event bindings, such as `(click)="save()"`: calling a method is what a handler is for.
+- A callee whose type is unknown. A callee of unknown type is never reported.
+- `$any(x)`, and anything called on its result.
+- `let-x` variables of an `ng-template`, whose type comes from the directive that renders it.
+- A `#ref` that names a directive (`#form="ngForm"`) or sits on an element whose name has a dash, which may be a component. A `#ref` on a native element, such as `<input #box>`, is typed as that element. A component matched by an attribute selector on a native element is not detected.
+- A `@for` collection that is not array-like, such as a `Set` or a `Map`: its items have no known type.
+- Signal Forms fields: `form()` and `form.email()` return a `FieldState`, which reads reactive state.
+- `@HostBinding` members, and the `host` of a `@Directive`. Pipe results.
+
+Names the template declares take the type of what declares them: the value of a `@let`, the items of a `@for` collection, the condition of an `@if (…; as x)` and the native element of a `#ref`. So `item.label()` inside `@for (item of items(); …)` is reported when `label` is a method, and allowed when it is a signal. A local name that shadows a component member is not mistaken for it. Keyed reads are followed too: `items()[0].label()`.
+
+Beyond the template, the rule checks the `track` expression of `@for` and the property bindings of the decorator's `host` object, such as `"[class.active]": "isActive()"`.
+
+Methods on a non-signal value are reported, including `resource.hasValue()`, a `protected` method and a function-valued property.
+
+A call in an inline template is reported at its position. When an escape sequence in the string shifts positions, it is reported on the whole template. A call in a `templateUrl` file is reported on `templateUrl`, and the message gives the line and column in the HTML file. ESLint's cache does not track that file, so edit the component or lint without `--cache` to see changes made only to the HTML.

@@ -7,6 +7,10 @@ Test helpers shared by the lint plugin packages. Private: it is not published, a
 | `lines`                     | Join source lines with `\n`, ending with a newline                                          |
 | `classSource`               | An exported class's source, with each member row indented by a tab                          |
 | `eslintRule`                | Hand an oxlint rule to ESLint's `Linter` in a rule test                                     |
+| `typeAwareRuleConfig`       | A one-rule ESLint config with typed linting, from a fixture directory's `tsconfig.json`     |
+| `typedSource`               | A TypeScript checker over in-memory code, and the type of its top-level declarations        |
+| `instanceOf`                | A value typed as an instance of a class, or a thrown error that fails the test's setup      |
+| `recordingContext`          | A rule context that records its reports, for testing a reporting helper without linting     |
 | `identifier`                | A bare `Identifier` node, usable as a reference or a property name                          |
 | `privateIdentifier`         | A bare `PrivateIdentifier` node, `#name`                                                    |
 | `callExpression`            | A bare, non-optional `CallExpression` node with a callee and arguments                      |
@@ -54,3 +58,4 @@ Test helpers shared by the lint plugin packages. Private: it is not published, a
 | `nullLiteral`               | A bare `null` `Literal` node                                                                |
 | `regExpLiteral`             | A bare regular expression `Literal` node with its pattern and flags                         |
 | `withParents`               | Set `parent` on every node below a built root, as the linters do; a bare root gets `null`   |
+| `withRange`                 | A built node with a source range, for code that reads where the node sits in its source     |

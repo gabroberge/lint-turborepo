@@ -37,6 +37,7 @@ traverse(program, (child) => {
 | `nonComputedMemberName`                        | The property of a dotted member access, or `null` when computed     |
 | `staticKey`                                    | A static property key                                               |
 | `staticMemberName`                             | The property a member access reads, if static                       |
+| `staticProperties` / `StaticProperty`          | The `key: value` properties of an object literal with a static key  |
 | `staticString`                                 | A string literal or expression-free template                        |
 | `staticStringElements` / `StaticStringElement` | Every element of an array literal with its static string, or `null` |
 | `staticTextMatches`                            | Whether static text equals a value                                  |
@@ -49,6 +50,7 @@ traverse(program, (child) => {
 | ------------------------- | ------------------------------------------------------------------------------------------ |
 | `startOf` / `endOf`       | Bounds of a ranged node                                                                    |
 | `lineStartOf`             | The offset where the line containing an offset starts                                      |
+| `offsetPosition`          | The 1-based line and column of an offset in a text                                         |
 | `indentOf`                | The spaces and tabs before a node on its line, or `""`                                     |
 | `lineIndent`              | The whitespace before a node on its line, or `null` when code comes first                  |
 | `ownedLineStart`          | Where a node starts with the comments directly above it, snapped to the start of that line |

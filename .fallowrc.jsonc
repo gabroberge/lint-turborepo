@@ -7,6 +7,9 @@
 	// plugins. Only the tooling it cannot see needs listing here.
 	// `@softarc/eslint-plugin-sheriff` loads `sheriff.config.ts` by convention, not by import.
 	"supportEntry": ["sheriff.config.ts"],
+	// The type-aware Angular rule's tests type their component sources against these packages,
+	// which only the linted fixture code imports.
+	"ignoreDependencies": ["@angular/core", "@angular/forms", "rxjs"],
 	"duplicates": {
 		// Label clone groups in shared and rule-local test helpers as `test`, so they read
 		// apart from production clones. Specs stay excluded by Fallow's default ignores.

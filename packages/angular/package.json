@@ -50,6 +50,13 @@
 		"@oxlint/plugins": "^1.86.0"
 	},
 	"devDependencies": {
-		"@gabroberge/oxlint-testing": "workspace:*"
+		"@angular/compiler": "^22.3.3",
+		"@angular/core": "^22.3.3",
+		"@angular/forms": "^22.3.3",
+		"@gabroberge/oxlint-testing": "workspace:*",
+		"rxjs": "^7.8.2"
+	},
+	"peerDependencies": {
+		"@angular/compiler": "^22.0.0"
 	}
 }

@@ -1,6 +1,7 @@
 import type { ConfiguredPlugin } from "@gabroberge/oxlint-plugin";
 import { defineConfiguredPlugin } from "@gabroberge/oxlint-plugin";
 
+import { noTemplateMethodCallsRule } from "./rules/no-template-method-calls/no-template-method-calls";
 import { orderedComputedsRule } from "./rules/ordered-computeds/ordered-computeds";
 import { orderedInjectionsRule } from "./rules/ordered-injections/ordered-injections";
 import { orderedInputsRule } from "./rules/ordered-inputs/ordered-inputs";
@@ -13,6 +14,7 @@ import { preferProtectedOutputsRule } from "./rules/prefer-protected-outputs/pre
 import { sortMetadataArraysRule } from "./rules/sort-metadata-arrays/sort-metadata-arrays";
 
 const plugin: ConfiguredPlugin = defineConfiguredPlugin("angular", [
+	noTemplateMethodCallsRule,
 	orderedComputedsRule,
 	orderedInjectionsRule,
 	orderedInputsRule,
