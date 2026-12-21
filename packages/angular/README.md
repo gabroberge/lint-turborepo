@@ -248,3 +248,5 @@ A call in an inline template is reported at its position. When an escape sequenc
 The component of a template file is searched for in the template's directory only. A template file in another directory, such as `templateUrl: "../card.html"`, is checked from the component instead: its calls are reported on `templateUrl`, with the line and column in the HTML file.
 
 A template file is typed against its components as saved on disk. ESLint's cache does not track the component either: after changing only the component, lint its templates without `--cache`, or edit them, to see the change. In an editor, an open template is checked again once it is edited or reopened.
+
+The rule parses a template file's components outside typescript-eslint's single run, so ESLint's own lint of those components keeps their program. `TSESTREE_SINGLE_RUN=true` forces the single run on every parse: with it and `parserOptions.project`, a component linted after its template file is typed without its imports. Leave that variable unset, or use `projectService`.

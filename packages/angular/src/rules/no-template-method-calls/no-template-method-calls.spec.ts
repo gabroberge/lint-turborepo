@@ -1,11 +1,16 @@
+import templateParser from "@angular-eslint/template-parser";
 import { offsetPosition } from "@gabroberge/oxlint-estree";
-import { lintAndFix, singleRuleConfig } from "@gabroberge/oxlint-testing";
-import { describe, expect, it } from "vitest";
+import { eslintRule, lintAndFix, singleRuleConfig } from "@gabroberge/oxlint-testing";
+import typescriptParser from "@typescript-eslint/parser";
+import { Linter } from "eslint";
+import { readFileSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
 
 import { noTemplateMethodCallsRule } from "./no-template-method-calls";
 import { componentSource } from "./testing/component-source";
 import { inlineComponent } from "./testing/inline-component";
 import { lint } from "./testing/lint";
+import { templateFileDir } from "./testing/template-file-dir";
 
 const methodCall = {
 	messageId: "methodCall",
@@ -280,6 +285,34 @@ describe("no-template-method-calls", { timeout: 30_000 }, () => {
 			expect.assertions(1);
 
 			expect(lint(componentSource(`host: { ${binding} }`)).messages).toStrictEqual([]);
+		});
+	});
+
+	describe("in a single run", () => {
+		it("leaves the component file its program once its template file is linted", () => {
+			expect.assertions(1);
+
+			const parserOptions = { project: ["tsconfig.json"], tsconfigRootDir: templateFileDir };
+			const plugins = {
+				angular: { rules: { "no-template-method-calls": eslintRule(noTemplateMethodCallsRule) } }
+			};
+			const rules: Linter.RulesRecord = { "angular/no-template-method-calls": "error" };
+			const config: Linter.Config[] = [
+				{ files: ["**/*.html"], languageOptions: { parser: templateParser, parserOptions }, plugins, rules },
+				{ files: ["**/*.ts"], languageOptions: { parser: typescriptParser, parserOptions }, plugins, rules }
+			];
+			const linter = new Linter({ configType: "flat" });
+			const lintFile = (file: string): Linter.LintMessage[] =>
+				linter.verify(readFileSync(file, "utf8"), config, { filename: file });
+
+			vi.stubEnv("CI", "true");
+			lintFile(`${templateFileDir}/panel.html`);
+			const messages = lintFile(`${templateFileDir}/panel.ts`);
+			vi.unstubAllEnvs();
+
+			expect(messages).toMatchObject([
+				{ ...methodCall, message: expect.stringContaining("`isActive`") as string }
+			]);
 		});
 	});
 

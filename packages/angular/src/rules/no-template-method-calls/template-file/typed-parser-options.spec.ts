@@ -12,6 +12,7 @@ describe(typedParserOptions, () => {
 
 		expect(typedParserOptions(templateFileContext("/cwd", parserOptions), "/repo/card.ts")).toStrictEqual({
 			...parserOptions,
+			disallowAutomaticSingleRunInference: true,
 			filePath: "/repo/card.ts"
 		});
 	});
@@ -23,6 +24,7 @@ describe(typedParserOptions, () => {
 		expect.assertions(1);
 
 		expect(typedParserOptions(templateFileContext("/cwd", parserOptions), "/repo/card.ts")).toStrictEqual({
+			disallowAutomaticSingleRunInference: true,
 			filePath: "/repo/card.ts",
 			projectService: true,
 			tsconfigRootDir: "/cwd"
