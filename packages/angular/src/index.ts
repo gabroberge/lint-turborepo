@@ -7,6 +7,7 @@ import { orderedInputsRule } from "./rules/ordered-inputs/ordered-inputs";
 import { orderedLinkedSignalsRule } from "./rules/ordered-linked-signals/ordered-linked-signals";
 import { orderedOutputsRule } from "./rules/ordered-outputs/ordered-outputs";
 import { orderedQueriesRule } from "./rules/ordered-queries/ordered-queries";
+import { orderedSignalsRule } from "./rules/ordered-signals/ordered-signals";
 import { preferImmutableResourceRule } from "./rules/prefer-immutable-resource/prefer-immutable-resource";
 import { preferProtectedOutputsRule } from "./rules/prefer-protected-outputs/prefer-protected-outputs";
 import { sortMetadataArraysRule } from "./rules/sort-metadata-arrays/sort-metadata-arrays";
@@ -18,6 +19,7 @@ const plugin: ConfiguredPlugin = defineConfiguredPlugin("angular", [
 	orderedLinkedSignalsRule,
 	orderedOutputsRule,
 	orderedQueriesRule,
+	orderedSignalsRule,
 	preferImmutableResourceRule,
 	preferProtectedOutputsRule,
 	sortMetadataArraysRule

@@ -1,6 +1,6 @@
 # @gabroberge/eslint-plugin-angular
 
-Lint rules that keep Angular resources immutable, outputs protected, and computeds, injections, inputs, linked signals, outputs, queries and metadata arrays sorted. The plugin registers as `angular`.
+Lint rules that keep Angular resources immutable, outputs protected, and computeds, injections, inputs, linked signals, outputs, queries, signals and metadata arrays sorted. The plugin registers as `angular`.
 
 ## Install
 
@@ -30,6 +30,7 @@ export default [angular.configs.recommended];
 		"angular/ordered-linked-signals": "error",
 		"angular/ordered-outputs": "error",
 		"angular/ordered-queries": "error",
+		"angular/ordered-signals": "error",
 		"angular/prefer-immutable-resource": "error",
 		"angular/prefer-protected-outputs": "error",
 		"angular/sort-metadata-arrays": "error"
@@ -54,6 +55,7 @@ export default [angular.configs.recommended];
 | `angular/ordered-linked-signals`    | yes         | yes | error   | A group of `linkedSignal()` fields that is not sorted by name                            |
 | `angular/ordered-outputs`           | yes         | yes | error   | A group of `output()` / `outputFromObservable()` fields that is not sorted by name       |
 | `angular/ordered-queries`           | yes         | yes | error   | A group of `viewChild()` / `contentChildren()` and other query fields not sorted by name |
+| `angular/ordered-signals`           | yes         | yes | error   | A group of `signal()` fields that is not sorted by name                                  |
 | `angular/prefer-immutable-resource` | yes         | yes | error   | A `resource` / `rxResource` field, or a `ResourceRef` annotation, that is not `readonly` |
 | `angular/prefer-protected-outputs`  | yes         | yes | error   | An `output()` field, or an `OutputEmitterRef` annotation, that is not `protected`        |
 | `angular/sort-metadata-arrays`      | yes         | yes | error   | A metadata array of `@NgModule`, `@Component` or `@Directive` that is not sorted         |
@@ -153,6 +155,20 @@ export class TabsComponent {
 	private readonly tabs = viewChildren(TabComponent);
 }
 ```
+
+#### `ordered-signals`
+
+A signal is a field initialized by a direct call to `signal`, with or without type arguments and options. Its initial value is evaluated when the field initializes, so a signal that reads another one of its group through `this` must stay on the same side of it. When sorting by name would move one past the other, the fix splits the group with blank lines into the fewest groups sorted by name that keep every such pair in written order, including through transitive reads. Compatible reads stay in the same group, and existing groups are never merged.
+
+```ts
+export class PriceComponent {
+	protected readonly source = signal(42);
+
+	protected readonly amount = signal(this.source() * 2);
+}
+```
+
+The group is reported without a fix when an initial value reaches the instance in a way the rule cannot follow: a call of a member that is not a signal field, a read of an accessor, `this` on its own or with a computed key, or `super`. A call on a member's value, as in `this.store.items()`, is not followed. A read inside an arrow function counts as a dependency, even when the function only runs later.
 
 ### `sort-metadata-arrays`
 
