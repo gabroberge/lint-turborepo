@@ -1,5 +1,17 @@
 # @gabroberge/eslint-plugin-angular
 
+## 0.4.0
+
+### Minor Changes
+
+- [`f8926a0`](https://github.com/gabroberge/lint-turborepo/commit/f8926a07a0edb8818156b27fa186bbdebfbc7596) Thanks [@gabroberge](https://github.com/gabroberge)! - `no-template-method-calls` now lints `.html` template files and reports each method call where the HTML writes it, with the same typing as before. A `templateUrl` file next to its component is no longer checked from the component: lint `**/*.html` with a template parser and the new `configs.templates`. A template file in another directory is still reported on `templateUrl`. `@typescript-eslint/parser` is a new optional peer dependency, used to type the components of a template file.
+
+### Patch Changes
+
+- [`f8926a0`](https://github.com/gabroberge/lint-turborepo/commit/f8926a07a0edb8818156b27fa186bbdebfbc7596) Thanks [@gabroberge](https://github.com/gabroberge)! - `no-template-method-calls` now gives the right callee and position for a call in an interpolation that follows a line break or indentation in the template.
+- Updated dependencies [[`f8926a0`](https://github.com/gabroberge/lint-turborepo/commit/f8926a07a0edb8818156b27fa186bbdebfbc7596)]:
+    - @gabroberge/oxlint-plugin@0.2.0
+
 ## 0.3.0
 
 ### Minor Changes

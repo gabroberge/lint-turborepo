@@ -1,5 +1,11 @@
 # @gabroberge/oxlint-plugin
 
+## 0.2.0
+
+### Minor Changes
+
+- [`f8926a0`](https://github.com/gabroberge/lint-turborepo/commit/f8926a07a0edb8818156b27fa186bbdebfbc7596) Thanks [@gabroberge](https://github.com/gabroberge)! - Export `configFor`, which builds a preset for some rules of a plugin.
+
 ## 0.1.2
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @gabroberge/eslint-plugin-vitest
 
+## 0.2.2
+
+### Patch Changes
+
+- Updated dependencies [[`f8926a0`](https://github.com/gabroberge/lint-turborepo/commit/f8926a07a0edb8818156b27fa186bbdebfbc7596)]:
+    - @gabroberge/oxlint-plugin@0.2.0
+
 ## 0.2.1
 
 ### Patch Changes
