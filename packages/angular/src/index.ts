@@ -4,6 +4,7 @@ import { defineConfiguredPlugin } from "@gabroberge/oxlint-plugin";
 import { orderedComputedsRule } from "./rules/ordered-computeds/ordered-computeds";
 import { orderedInjectionsRule } from "./rules/ordered-injections/ordered-injections";
 import { orderedInputsRule } from "./rules/ordered-inputs/ordered-inputs";
+import { orderedLinkedSignalsRule } from "./rules/ordered-linked-signals/ordered-linked-signals";
 import { orderedOutputsRule } from "./rules/ordered-outputs/ordered-outputs";
 import { orderedQueriesRule } from "./rules/ordered-queries/ordered-queries";
 import { preferImmutableResourceRule } from "./rules/prefer-immutable-resource/prefer-immutable-resource";
@@ -14,6 +15,7 @@ const plugin: ConfiguredPlugin = defineConfiguredPlugin("angular", [
 	orderedComputedsRule,
 	orderedInjectionsRule,
 	orderedInputsRule,
+	orderedLinkedSignalsRule,
 	orderedOutputsRule,
 	orderedQueriesRule,
 	preferImmutableResourceRule,

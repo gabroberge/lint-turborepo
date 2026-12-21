@@ -1,6 +1,6 @@
 # @gabroberge/eslint-plugin-angular
 
-Lint rules that keep Angular resources immutable, outputs protected, and computeds, injections, inputs, outputs, queries and metadata arrays sorted. The plugin registers as `angular`.
+Lint rules that keep Angular resources immutable, outputs protected, and computeds, injections, inputs, linked signals, outputs, queries and metadata arrays sorted. The plugin registers as `angular`.
 
 ## Install
 
@@ -27,6 +27,7 @@ export default [angular.configs.recommended];
 		"angular/ordered-computeds": "error",
 		"angular/ordered-injections": "error",
 		"angular/ordered-inputs": "error",
+		"angular/ordered-linked-signals": "error",
 		"angular/ordered-outputs": "error",
 		"angular/ordered-queries": "error",
 		"angular/prefer-immutable-resource": "error",
@@ -50,6 +51,7 @@ export default [angular.configs.recommended];
 | `angular/ordered-computeds`         | yes         | yes | error   | A group of `computed()` fields that is not sorted by name                                |
 | `angular/ordered-injections`        | yes         | yes | error   | A group of properties initialized with `inject()` that is not sorted by name             |
 | `angular/ordered-inputs`            | yes         | yes | error   | A group of `input()` / `model()` fields that is not sorted by name                       |
+| `angular/ordered-linked-signals`    | yes         | yes | error   | A group of `linkedSignal()` fields that is not sorted by name                            |
 | `angular/ordered-outputs`           | yes         | yes | error   | A group of `output()` / `outputFromObservable()` fields that is not sorted by name       |
 | `angular/ordered-queries`           | yes         | yes | error   | A group of `viewChild()` / `contentChildren()` and other query fields not sorted by name |
 | `angular/prefer-immutable-resource` | yes         | yes | error   | A `resource` / `rxResource` field, or a `ResourceRef` annotation, that is not `readonly` |
@@ -114,6 +116,17 @@ export class FieldComponent {
 	readonly disabled = input(false, { transform: booleanAttribute });
 	readonly label = input.required<string>();
 	readonly value = model<string>();
+}
+```
+
+#### `ordered-linked-signals`
+
+A linked signal is a field initialized by a direct call to `linkedSignal`, in its callback or options form, with or without type arguments. As with `ordered-computeds`, its source, computation and equality functions run on first read, so the fix applies whatever they read, as long as every linked signal of the group writes them inline and nothing else it passes uses the instance's `this` or `super`. Such an expression runs during initialization: a source passed as `this.items` captures a field that may not exist yet, and a read of another linked signal runs its computation early. The group is then reported without a fix, even when sorting it would be safe.
+
+```ts
+export class ListComponent {
+	protected readonly page = linkedSignal({ source: () => this.filter(), computation: () => 0 });
+	protected readonly selected = linkedSignal(() => this.items()[0]);
 }
 ```
 
