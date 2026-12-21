@@ -1,6 +1,6 @@
 # @gabroberge/eslint-plugin-angular
 
-Lint rules that keep Angular resources immutable, outputs protected, and injections, inputs, outputs and metadata arrays sorted. The plugin registers as `angular`.
+Lint rules that keep Angular resources immutable, outputs protected, and injections, inputs, outputs, queries and metadata arrays sorted. The plugin registers as `angular`.
 
 ## Install
 
@@ -27,6 +27,7 @@ export default [angular.configs.recommended];
 		"angular/ordered-injections": "error",
 		"angular/ordered-inputs": "error",
 		"angular/ordered-outputs": "error",
+		"angular/ordered-queries": "error",
 		"angular/prefer-immutable-resource": "error",
 		"angular/prefer-protected-outputs": "error",
 		"angular/sort-metadata-arrays": "error"
@@ -48,6 +49,7 @@ export default [angular.configs.recommended];
 | `angular/ordered-injections`        | yes         | yes | error   | A group of properties initialized with `inject()` that is not sorted by name             |
 | `angular/ordered-inputs`            | yes         | yes | error   | A group of `input()` / `model()` fields that is not sorted by name                       |
 | `angular/ordered-outputs`           | yes         | yes | error   | A group of `output()` / `outputFromObservable()` fields that is not sorted by name       |
+| `angular/ordered-queries`           | yes         | yes | error   | A group of `viewChild()` / `contentChildren()` and other query fields not sorted by name |
 | `angular/prefer-immutable-resource` | yes         | yes | error   | A `resource` / `rxResource` field, or a `ResourceRef` annotation, that is not `readonly` |
 | `angular/prefer-protected-outputs`  | yes         | yes | error   | An `output()` field, or an `OutputEmitterRef` annotation, that is not `protected`        |
 | `angular/sort-metadata-arrays`      | yes         | yes | error   | A metadata array of `@NgModule`, `@Component` or `@Directive` that is not sorted         |
@@ -110,6 +112,18 @@ export class DialogComponent {
 	protected readonly closed = output<void>();
 	protected readonly opened = output<void>();
 	protected readonly selected = outputFromObservable(this.selection$);
+}
+```
+
+#### `ordered-queries`
+
+A query is a field initialized by a direct call to `viewChild`, `viewChildren`, `contentChild`, `contentChildren`, `viewChild.required` or `contentChild.required`, with or without type arguments and options. View and content queries sort together.
+
+```ts
+export class TabsComponent {
+	private readonly header = contentChild(HeaderDirective);
+	private readonly panel = viewChild.required(PanelComponent);
+	private readonly tabs = viewChildren(TabComponent);
 }
 ```
 
