@@ -1,6 +1,6 @@
 # @gabroberge/eslint-plugin-angular
 
-Lint rules that keep Angular resources immutable, outputs protected, and injections, inputs and metadata arrays sorted. The plugin registers as `angular`.
+Lint rules that keep Angular resources immutable, outputs protected, and injections, inputs, outputs and metadata arrays sorted. The plugin registers as `angular`.
 
 ## Install
 
@@ -26,6 +26,7 @@ export default [angular.configs.recommended];
 	"rules": {
 		"angular/ordered-injections": "error",
 		"angular/ordered-inputs": "error",
+		"angular/ordered-outputs": "error",
 		"angular/prefer-immutable-resource": "error",
 		"angular/prefer-protected-outputs": "error",
 		"angular/sort-metadata-arrays": "error"
@@ -46,6 +47,7 @@ export default [angular.configs.recommended];
 | ----------------------------------- | ----------- | --- | ------- | ---------------------------------------------------------------------------------------- |
 | `angular/ordered-injections`        | yes         | yes | error   | A group of properties initialized with `inject()` that is not sorted by name             |
 | `angular/ordered-inputs`            | yes         | yes | error   | A group of `input()` / `model()` fields that is not sorted by name                       |
+| `angular/ordered-outputs`           | yes         | yes | error   | A group of `output()` / `outputFromObservable()` fields that is not sorted by name       |
 | `angular/prefer-immutable-resource` | yes         | yes | error   | A `resource` / `rxResource` field, or a `ResourceRef` annotation, that is not `readonly` |
 | `angular/prefer-protected-outputs`  | yes         | yes | error   | An `output()` field, or an `OutputEmitterRef` annotation, that is not `protected`        |
 | `angular/sort-metadata-arrays`      | yes         | yes | error   | A metadata array of `@NgModule`, `@Component` or `@Directive` that is not sorted         |
@@ -56,7 +58,7 @@ export default [angular.configs.recommended];
 
 ### Ordered fields
 
-`ordered-injections` and `ordered-inputs` sort fields by name with `localeCompare(name, "en")`, within groups of consecutive fields the rule selects. Any other member, such as a plain field, a method or a field another of these rules selects, a change of accessibility, `readonly` or `static`, or a blank line starts a new group. Groups are never merged or reordered.
+The `ordered-*` rules sort fields by name with `localeCompare(name, "en")`, within groups of consecutive fields the rule selects. Any other member, such as a plain field, a method or a field another of these rules selects, a change of accessibility, `readonly` or `static`, or a blank line starts a new group. Groups are never merged or reordered.
 
 Each unsorted group gets one report, and autofix rewrites it in one edit. A field moves with the comments above it and at the end of its line, and the line breaks and indentation between fields stay. When a field's initializer reads another field of its group through `this`, and sorting would move one past the other, the group is reported without a fix. A read through destructuring or the class name is not detected. Functions are recognized by name, not by their import.
 
@@ -96,6 +98,18 @@ export class FieldComponent {
 	readonly disabled = input(false, { transform: booleanAttribute });
 	readonly label = input.required<string>();
 	readonly value = model<string>();
+}
+```
+
+#### `ordered-outputs`
+
+An output is a field initialized by a direct call to `output` or `outputFromObservable`, with or without type arguments and options.
+
+```ts
+export class DialogComponent {
+	protected readonly closed = output<void>();
+	protected readonly opened = output<void>();
+	protected readonly selected = outputFromObservable(this.selection$);
 }
 ```
 
