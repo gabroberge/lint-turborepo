@@ -1,7 +1,5 @@
-import { annotatedTypeName } from "@gabroberge/oxlint-estree";
+import { annotatedTypeName, initializerCalleeName } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
-
-import { initializerCalleeName } from "../../field";
 
 const resourceCallees = new Set(["resource", "rxResource"]);
 

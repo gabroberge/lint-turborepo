@@ -11,7 +11,7 @@ function computed(property: ESTree.Expression): ESTree.MemberExpression {
 }
 
 function dotted(property: ESTree.IdentifierName | ESTree.PrivateIdentifier): ESTree.MemberExpression {
-	return memberExpression(object, property as ESTree.IdentifierName);
+	return memberExpression(object, property);
 }
 
 function privateName(name: string): ESTree.PrivateIdentifier {

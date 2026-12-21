@@ -5,17 +5,21 @@ Test helpers shared by the lint plugin packages. Private: it is not published, a
 | Export                      | Role                                                                                        |
 | --------------------------- | ------------------------------------------------------------------------------------------- |
 | `lines`                     | Join source lines with `\n`, ending with a newline                                          |
+| `classSource`               | An exported class's source, with each member row indented by a tab                          |
 | `eslintRule`                | Hand an oxlint rule to ESLint's `Linter` in a rule test                                     |
 | `identifier`                | A bare `Identifier` node, usable as a reference or a property name                          |
+| `privateIdentifier`         | A bare `PrivateIdentifier` node, `#name`                                                    |
 | `callExpression`            | A bare, non-optional `CallExpression` node with a callee and arguments                      |
 | `memberExpression`          | A bare `MemberExpression` node, with overrides for computed or optional                     |
 | `arrowFunctionExpression`   | A bare `ArrowFunctionExpression` node, an empty block body by default, with overrides       |
+| `functionExpression`        | A bare anonymous `FunctionExpression` node, an empty block body by default                  |
 | `blockStatement`            | A bare `BlockStatement` node                                                                |
 | `expressionStatement`       | A bare `ExpressionStatement` node                                                           |
 | `emptyStatement`            | A bare `EmptyStatement` node                                                                |
 | `awaitExpression`           | A bare `AwaitExpression` node                                                               |
 | `chainExpression`           | A bare `ChainExpression` node around an optional call or member                             |
 | `staticBlock`               | A bare class `StaticBlock` node                                                             |
+| `classExpression`           | A bare anonymous `ClassExpression` node with its members, without a superclass              |
 | `propertyDefinition`        | A bare class field `PropertyDefinition` node, with overrides                                |
 | `methodDefinition`          | A bare class `MethodDefinition` node without its function, with overrides                   |
 | `decorator`                 | A bare `Decorator` node                                                                     |
@@ -29,6 +33,7 @@ Test helpers shared by the lint plugin packages. Private: it is not published, a
 | `assignmentPattern`         | A bare `AssignmentPattern` node, a binding with a default                                   |
 | `restElement`               | A bare binding `RestElement` node                                                           |
 | `thisExpression`            | A bare `ThisExpression` node                                                                |
+| `superNode`                 | A bare `Super` node                                                                         |
 | `unaryExpression`           | A bare prefix `UnaryExpression` node                                                        |
 | `tsAsExpression`            | A bare `TSAsExpression` node without its type annotation                                    |
 | `tsInstantiationExpression` | A bare `TSInstantiationExpression` node without type arguments                              |

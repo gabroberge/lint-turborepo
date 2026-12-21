@@ -236,6 +236,31 @@ const cases: LintCases = {
 				"\tfindActive() {}",
 				"}"
 			)
+		},
+		{
+			code: lines(
+				'import { Controller, Get } from "@nestjs/common";',
+				"",
+				'@Controller("users")',
+				"export class UsersController {",
+				'\t@Get(":id")',
+				"\tfindOne() {} // by id",
+				'\t@Get("active")',
+				"\tfindActive() {} // static",
+				"}"
+			),
+			name: "a comment at the end of a handler's last line moves with the handler",
+			output: lines(
+				'import { Controller, Get } from "@nestjs/common";',
+				"",
+				'@Controller("users")',
+				"export class UsersController {",
+				'\t@Get("active")',
+				"\tfindActive() {} // static",
+				'\t@Get(":id")',
+				"\tfindOne() {} // by id",
+				"}"
+			)
 		}
 	],
 	valid: [

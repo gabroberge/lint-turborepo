@@ -28,7 +28,9 @@ traverse(program, (child) => {
 | ---------------------------------------------- | ------------------------------------------------------------------- |
 | `annotatedTypeName`                            | The name of the type a binding or field is annotated with           |
 | `bindsName`                                    | Whether a binding introduces a name                                 |
+| `classMemberName`                              | `x` or `#x` for a class member key or member access, if static      |
 | `decoratorTarget`                              | The callee of `@X()`, or `X` itself for `@X`                        |
+| `dottedName`                                   | `a` or `a.b` as written (non-computed, one level), otherwise `null` |
 | `exportedName`                                 | The exported name of a specifier                                    |
 | `identifierName`                               | The text of an identifier                                           |
 | `namespacedIdentifierName`                     | `B` for `B` or `ns.B` (non-computed, one level), otherwise `null`   |
@@ -38,6 +40,7 @@ traverse(program, (child) => {
 | `staticString`                                 | A string literal or expression-free template                        |
 | `staticStringElements` / `StaticStringElement` | Every element of an array literal with its static string, or `null` |
 | `staticTextMatches`                            | Whether static text equals a value                                  |
+| `thisMemberNames`                              | The class members a node reads through `this`                       |
 | `typeReferenceName`                            | The name of a type reference                                        |
 
 ### Ranges and unwrap
@@ -49,6 +52,8 @@ traverse(program, (child) => {
 | `indentOf`                | The spaces and tabs before a node on its line, or `""`                                     |
 | `lineIndent`              | The whitespace before a node on its line, or `null` when code comes first                  |
 | `ownedLineStart`          | Where a node starts with the comments directly above it, snapped to the start of that line |
+| `ownedStart`              | Where a node starts with its own leading comments, past the previous token's line          |
+| `ownedRange`              | The text a node takes when it moves: from `ownedStart` to the end of its line comments     |
 | `Ranged`                  | Something with `range`                                                                     |
 | `unwrapExpression`        | Strip grouping and other transparent wrappers                                              |
 | `unwrapAwaitedExpression` | Also unwrap `await`                                                                        |
@@ -64,6 +69,7 @@ traverse(program, (child) => {
 | `inlineTypeKeywordRange` | The inline `type` keyword of an import or export specifier, with the whitespace after it |
 | `asArray`                | The value itself when it is an array, otherwise an array that holds it                   |
 | `listItemRemovalRange`   | The range that removes one item and one comma from a comma-separated list                |
+| `reorderRewrite`         | One replacement that writes consecutive nodes as ordered groups split by blank lines     |
 
 ### Comments
 
@@ -91,6 +97,9 @@ traverse(program, (child) => {
 | `followingStatement`          | The statement right after another in its statement list, if any                      |
 | `soleStatement`               | The only statement of a branch, with or without braces, or `null`                    |
 | `isReadWithin`                | Whether a scope variable is read anywhere inside a node                              |
+| `fieldsReadBy`                | The fields among a list that a field's initializer reads through `this`              |
+| `keepsFieldReadOrder`         | Whether reordering class fields keeps each `this` read between them on the same side |
+| `instanceReferences`          | The `this` and `super` of a node that mean its own instance, outside nested `this`   |
 | `isWrittenFromNestedFunction` | Whether a function other than the declaring one assigns a variable                   |
 | `variableInScope`             | The variable a name refers to from a scope                                           |
 | `isGlobalUndefined`           | Whether a scope sees the global `undefined`                                          |
@@ -100,6 +109,7 @@ traverse(program, (child) => {
 | Export                            | Role                                                                               |
 | --------------------------------- | ---------------------------------------------------------------------------------- |
 | `isFunctionNode` / `FunctionNode` | Function declaration, expression, or arrow                                         |
+| `isInlineFunction`                | A function written inline as an expression: a function expression or an arrow      |
 | `functionBodyNodes`               | The statements of a function body, or an arrow's expression body                   |
 | `functionKeywords`                | The keywords that open a function (`async`, `function`, `*`), for writing it again |
 | `isNode`                          | A value that looks like an ESTree node                                             |
@@ -109,6 +119,7 @@ traverse(program, (child) => {
 | `callsInChain`                    | The calls of a method chain, outermost first                                       |
 | `rootCallee`                      | The node a callee starts from, past member access, nested calls and wrappers       |
 | `expressionArgument`              | A call argument as an expression, or `null` when it is missing or spread           |
+| `initializerCalleeName`           | The dotted name of the function a field initializer calls directly, or `null`      |
 | `lastFunctionArgument`            | The last function written inline as an argument of a call, or `null`               |
 | `containsNodeType`                | Whether a subtree contains a node type                                             |
 | `traverse`                        | Walk a tree; return `"skip"` to ignore children, or `"stop"` to end the walk       |

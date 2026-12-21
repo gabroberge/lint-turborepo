@@ -1,6 +1,6 @@
 import type { Context, VisitorWithHooks } from "@oxlint/plugins";
 
-import { slotReplacements } from "./fix/slot-replacements";
+import { runRewrites } from "./fix/run-rewrites";
 import { metadataArrays } from "./metadata/metadata-arrays";
 import { sortOrderSensitiveOption } from "./options/sort-order-sensitive-option";
 import { sortableRuns } from "./order/sortable-runs";
@@ -11,8 +11,8 @@ export function lint(context: Context): VisitorWithHooks {
 	return {
 		Decorator(node) {
 			for (const metadata of metadataArrays(node, sortOrderSensitive)) {
-				const replacements = slotReplacements(context.sourceCode.text, sortableRuns(metadata.array));
-				if (replacements.length === 0) {
+				const rewrites = runRewrites(context.sourceCode, sortableRuns(metadata.array));
+				if (rewrites.length === 0) {
 					continue;
 				}
 
@@ -26,9 +26,7 @@ export function lint(context: Context): VisitorWithHooks {
 							return null;
 						}
 
-						return replacements.map((replacement) =>
-							fixer.replaceTextRange(replacement.range, replacement.text)
-						);
+						return rewrites.map((rewrite) => fixer.replaceTextRange(rewrite.range, rewrite.text));
 					},
 					messageId: "unsorted",
 					node: metadata.key

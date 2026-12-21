@@ -1,6 +1,7 @@
 import type { ESTree } from "@oxlint/plugins";
 
 import type { FunctionNode } from "../function/function-node";
+import { isInlineFunction } from "../function/is-inline-function";
 import { unwrapExpression } from "../unwrap/unwrap-expression";
 import { expressionArgument } from "./expression-argument";
 
@@ -17,7 +18,7 @@ export function lastFunctionArgument(node: ESTree.CallExpression): FunctionNode 
 		}
 
 		const unwrapped = unwrapExpression(argument);
-		if (unwrapped.type === "FunctionExpression" || unwrapped.type === "ArrowFunctionExpression") {
+		if (isInlineFunction(unwrapped)) {
 			return unwrapped;
 		}
 	}
