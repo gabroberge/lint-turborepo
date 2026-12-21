@@ -7,12 +7,17 @@ import { sortedFields } from "./sorted-fields";
 /**
  * Reports each group of fields selected by `isSorted` that is not sorted by
  * name, once, with the `unsorted` message on its first misplaced field. The
- * fix rewrites the whole group, unless a field reads another one of the group
- * through `this` and sorting would move one past the other.
+ * fix rewrites the whole group when `isReorderSafe` accepts the sorted order.
+ * By default, that is unless a field reads another one of the group through
+ * `this` and sorting would move one past the other.
  */
 export function orderedFieldsVisitor(
 	context: Context,
-	isSorted: (field: ESTree.PropertyDefinition) => boolean
+	isSorted: (field: ESTree.PropertyDefinition) => boolean,
+	isReorderSafe: (
+		fields: readonly ESTree.PropertyDefinition[],
+		order: readonly ESTree.PropertyDefinition[]
+	) => boolean = keepsFieldReadOrder
 ): VisitorWithHooks {
 	return {
 		ClassBody(node) {
@@ -28,7 +33,7 @@ export function orderedFieldsVisitor(
 
 				context.report({
 					fix(fixer) {
-						if (!keepsFieldReadOrder(fields, order)) {
+						if (!isReorderSafe(fields, order)) {
 							return null;
 						}
 

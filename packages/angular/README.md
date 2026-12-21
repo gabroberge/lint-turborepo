@@ -1,6 +1,6 @@
 # @gabroberge/eslint-plugin-angular
 
-Lint rules that keep Angular resources immutable, outputs protected, and injections, inputs, outputs, queries and metadata arrays sorted. The plugin registers as `angular`.
+Lint rules that keep Angular resources immutable, outputs protected, and computeds, injections, inputs, outputs, queries and metadata arrays sorted. The plugin registers as `angular`.
 
 ## Install
 
@@ -24,6 +24,7 @@ export default [angular.configs.recommended];
 {
 	"jsPlugins": ["@gabroberge/eslint-plugin-angular"],
 	"rules": {
+		"angular/ordered-computeds": "error",
 		"angular/ordered-injections": "error",
 		"angular/ordered-inputs": "error",
 		"angular/ordered-outputs": "error",
@@ -46,6 +47,7 @@ export default [angular.configs.recommended];
 
 | Rule                                | Recommended | Fix | Default | What it reports                                                                          |
 | ----------------------------------- | ----------- | --- | ------- | ---------------------------------------------------------------------------------------- |
+| `angular/ordered-computeds`         | yes         | yes | error   | A group of `computed()` fields that is not sorted by name                                |
 | `angular/ordered-injections`        | yes         | yes | error   | A group of properties initialized with `inject()` that is not sorted by name             |
 | `angular/ordered-inputs`            | yes         | yes | error   | A group of `input()` / `model()` fields that is not sorted by name                       |
 | `angular/ordered-outputs`           | yes         | yes | error   | A group of `output()` / `outputFromObservable()` fields that is not sorted by name       |
@@ -63,6 +65,18 @@ export default [angular.configs.recommended];
 The `ordered-*` rules sort fields by name with `localeCompare(name, "en")`, within groups of consecutive fields the rule selects. Any other member, such as a plain field, a method or a field another of these rules selects, a change of accessibility, `readonly` or `static`, or a blank line starts a new group. Groups are never merged or reordered.
 
 Each unsorted group gets one report, and autofix rewrites it in one edit. A field moves with the comments above it and at the end of its line, and the line breaks and indentation between fields stay. When a field's initializer reads another field of its group through `this`, and sorting would move one past the other, the group is reported without a fix. A read through destructuring or the class name is not detected. Functions are recognized by name, not by their import.
+
+#### `ordered-computeds`
+
+A computed is a field initialized by a direct call to `computed`, with or without type arguments and options. A `computed()` callback runs on first read, not when the field initializes, so this rule replaces the read check above: the fix applies whatever the callbacks read, as long as every computed of the group writes its callback inline and passes no other argument that uses the instance's `this` or `super` (a `this` inside a `function` is that function's own). Such an argument runs during initialization and could read another computed, running its callback before the fields it reads exist, so the group is then reported without a fix. The guard does not follow which computed such an argument reaches: these groups are reported without a fix even when sorting them would be safe.
+
+```ts
+export class CartComponent {
+	protected readonly count = computed(() => this.items().length);
+	protected readonly subtotal = computed(() => sum(this.items()));
+	protected readonly total = computed(() => this.subtotal() * 1.15);
+}
+```
 
 #### `ordered-injections`
 

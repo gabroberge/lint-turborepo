@@ -1,6 +1,7 @@
 import type { ConfiguredPlugin } from "@gabroberge/oxlint-plugin";
 import { defineConfiguredPlugin } from "@gabroberge/oxlint-plugin";
 
+import { orderedComputedsRule } from "./rules/ordered-computeds/ordered-computeds";
 import { orderedInjectionsRule } from "./rules/ordered-injections/ordered-injections";
 import { orderedInputsRule } from "./rules/ordered-inputs/ordered-inputs";
 import { orderedOutputsRule } from "./rules/ordered-outputs/ordered-outputs";
@@ -10,6 +11,7 @@ import { preferProtectedOutputsRule } from "./rules/prefer-protected-outputs/pre
 import { sortMetadataArraysRule } from "./rules/sort-metadata-arrays/sort-metadata-arrays";
 
 const plugin: ConfiguredPlugin = defineConfiguredPlugin("angular", [
+	orderedComputedsRule,
 	orderedInjectionsRule,
 	orderedInputsRule,
 	orderedOutputsRule,
