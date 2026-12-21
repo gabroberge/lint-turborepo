@@ -66,6 +66,9 @@ jobs:
 
             - name: Build, lint, test, and typecheck
               run: bunx turbo run build lint test typecheck --affected
+              env:
+                  # Turbo guesses the base from the event's branch name, which the checkout has no local branch for.
+                  TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
 
     # The three Fallow jobs are independent, so each one reports even when another fails.
     # Dead code and duplication read the sources directly and need no build.
