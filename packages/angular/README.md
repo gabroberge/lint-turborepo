@@ -44,6 +44,7 @@ export default [angular.configs.recommended];
 | --------------------- | --------------------------------------------------------- |
 | `configs.recommended` | Rules marked recommended, at each rule's default severity |
 | `configs.all`         | Every rule, at each rule's default severity               |
+| `configs.templates`   | The rules that lint template files, for `**/*.html`       |
 
 ## Rules
 
@@ -197,25 +198,32 @@ The decorator is recognized by name, not by its import, and only a metadata obje
 
 Reports a method call in a component template, such as `{{ formatTotal(order) }}`, `@if (isValid())` or `[class.active]="isActive(item)"`, and allows signal reads such as `{{ title() }}` or `@for (item of items(); track item.id)`. It replaces `@angular-eslint/template/no-call-expression`, which compares names only and cannot tell the two apart.
 
-The rule lints the component's `.ts` file. It parses the `template` or `templateUrl` of `@Component` with `@angular/compiler`, then asks the TypeScript type checker for the type of each callee. A callee is a signal when its type carries Angular's `SIGNAL` brand, so `signal`, `input`, `input.required`, `model`, `computed`, `linkedSignal`, `toSignal`, a resource's `value` and any `Signal<T>` are allowed, including through a chain such as `user().name()` or `store.items()`.
+The rule lints both kinds of files. In a component's `.ts` file, it checks the inline `template` and the `host` bindings of `@Component`. In an `.html` file, it checks the template against each component next to it that names it in `templateUrl`, and reports each call where the HTML writes it. Either way, it parses the template with `@angular/compiler`, then asks the TypeScript type checker for the type of each callee. A callee is a signal when its type carries Angular's `SIGNAL` brand, so `signal`, `input`, `input.required`, `model`, `computed`, `linkedSignal`, `toSignal`, a resource's `value` and any `Signal<T>` are allowed, including through a chain such as `user().name()` or `store.items()`.
 
 It needs type information, so it runs only under ESLint with typescript-eslint and `parserOptions.projectService` (or `project`). Without it, or under Oxlint, it throws. It is not in `configs.recommended`. `configs.all` turns it on, so use `configs.all` only in a typed config. `@angular/compiler` is a peer dependency.
 
+The `.html` files need their own config, with a template parser such as `@angular-eslint/template-parser`, and `configs.templates`. To type a template, the rule parses its component with `@typescript-eslint/parser`, an optional peer dependency that typescript-eslint installs. It uses the `parserOptions` of the `.html` config when they set `projectService` or `project`, so the component shares the program of the `.ts` files; otherwise, it uses the project service from the working directory.
+
 ```js
 import angular from "@gabroberge/eslint-plugin-angular";
+import angularEslint from "angular-eslint";
+import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 
-export default [
+export default defineConfig(
 	{
 		files: ["**/*.ts"],
+		extends: [angular.configs.all],
 		languageOptions: {
 			parser: tseslint.parser,
 			parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname }
-		},
-		plugins: { angular },
-		rules: { "angular/no-template-method-calls": "error" }
+		}
+	},
+	{
+		files: ["**/*.html"],
+		extends: [angularEslint.configs.templateAll, angular.configs.templates]
 	}
-];
+);
 ```
 
 What is not reported:
@@ -235,4 +243,8 @@ Beyond the template, the rule checks the `track` expression of `@for` and the pr
 
 Methods on a non-signal value are reported, including `resource.hasValue()`, a `protected` method and a function-valued property.
 
-A call in an inline template is reported at its position. When an escape sequence in the string shifts positions, it is reported on the whole template. A call in a `templateUrl` file is reported on `templateUrl`, and the message gives the line and column in the HTML file. ESLint's cache does not track that file, so edit the component or lint without `--cache` to see changes made only to the HTML.
+A call in an inline template is reported at its position. When an escape sequence in the string shifts positions, it is reported on the whole template. A call in a `templateUrl` file is reported in that file. An inline template that angular-eslint's `processInlineTemplates` extracts is skipped, since the `.ts` file reports it.
+
+The component of a template file is searched for in the template's directory only. A template file in another directory, such as `templateUrl: "../card.html"`, is checked from the component instead: its calls are reported on `templateUrl`, with the line and column in the HTML file.
+
+A template file is typed against its components as saved on disk. ESLint's cache does not track the component either: after changing only the component, lint its templates without `--cache`, or edit them, to see the change. In an editor, an open template is checked again once it is edited or reopened.

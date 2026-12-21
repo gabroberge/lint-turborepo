@@ -7,6 +7,8 @@
 	// plugins. Only the tooling it cannot see needs listing here.
 	// `@softarc/eslint-plugin-sheriff` loads `sheriff.config.ts` by convention, not by import.
 	"supportEntry": ["sheriff.config.ts"],
+	// Fixtures are code the tests lint, not code of the project.
+	"ignorePatterns": ["packages/*/fixtures/**"],
 	// The type-aware Angular rule's tests type their component sources against these packages,
 	// which only the linted fixture code imports.
 	"ignoreDependencies": ["@angular/core", "@angular/forms", "rxjs"],

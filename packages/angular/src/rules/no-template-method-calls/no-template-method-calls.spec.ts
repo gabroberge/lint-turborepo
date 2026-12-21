@@ -214,10 +214,16 @@ describe("no-template-method-calls", { timeout: 30_000 }, () => {
 	});
 
 	describe("templateUrl", () => {
-		it("reports a method call on templateUrl with its position in the file", () => {
+		it("leaves a template file next to the component to the template file's own lint", () => {
 			expect.assertions(1);
 
-			const code = componentSource('templateUrl: "./method-call.html"');
+			expect(lint(componentSource('templateUrl: "./sibling.html"')).messages).toStrictEqual([]);
+		});
+
+		it("reports a method call of a template file in another directory on templateUrl, with its position in the file", () => {
+			expect.assertions(1);
+
+			const code = componentSource('templateUrl: "./templates/method-call.html"');
 
 			expect(lint(code).messages).toMatchObject([
 				{
@@ -225,15 +231,15 @@ describe("no-template-method-calls", { timeout: 30_000 }, () => {
 						"`formatTotal` is called in the template at method-call.html:2:7"
 					) as string,
 					messageId: "methodCallInTemplateFile",
-					...offsetPosition(code, code.indexOf('"./method-call.html"'))
+					...offsetPosition(code, code.indexOf('"./templates/method-call.html"'))
 				}
 			]);
 		});
 
-		it("accepts a template file that only reads signals", () => {
+		it("accepts a template file in another directory that only reads signals", () => {
 			expect.assertions(1);
 
-			expect(lint(componentSource('templateUrl: "./signal-read.html"')).messages).toStrictEqual([]);
+			expect(lint(componentSource('templateUrl: "./templates/signal-read.html"')).messages).toStrictEqual([]);
 		});
 
 		it("ignores a template file that does not exist", () => {

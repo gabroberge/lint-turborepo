@@ -1,4 +1,4 @@
-import { identifier, recordingContext, typedSource } from "@gabroberge/oxlint-testing";
+import { identifier, typedSource } from "@gabroberge/oxlint-testing";
 import type { ESTree } from "@oxlint/plugins";
 import type ts from "typescript";
 import { describe, expect, it } from "vitest";
@@ -14,9 +14,7 @@ describe(typeServices, () => {
 		const esNode = identifier("total");
 		const tsNode = {} as ts.Node;
 		const nodes = new Map<ESTree.Node, ts.Node>([[esNode, tsNode]]);
-		const services = typeServices(
-			recordingContext({ parserServices: { esTreeNodeToTSNodeMap: nodes, program } }).context
-		);
+		const services = typeServices({ esTreeNodeToTSNodeMap: nodes, program });
 
 		it("gives the program's type checker", () => {
 			expect.assertions(1);
@@ -37,8 +35,6 @@ describe(typeServices, () => {
 	])("asks for typed linting with %s", (_name, parserServices) => {
 		expect.assertions(1);
 
-		expect(() => typeServices(recordingContext({ parserServices }).context)).toThrow(
-			"angular/no-template-method-calls needs type information"
-		);
+		expect(() => typeServices(parserServices)).toThrow("angular/no-template-method-calls needs type information");
 	});
 });

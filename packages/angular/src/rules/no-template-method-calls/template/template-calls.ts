@@ -16,7 +16,8 @@ export interface TemplateCalls {
  * not parse gives no calls, since the Angular compiler reports it already.
  */
 export function templateCalls(template: string, templateUrl: string): TemplateCalls {
-	const parsed = parseTemplate(template, templateUrl);
+	// Collapsing whitespace would shift the spans of the expressions that follow it away from the template's text.
+	const parsed = parseTemplate(template, templateUrl, { preserveWhitespaces: true });
 	const bound = new R3TargetBinder(null).bind({ template: parsed.nodes });
 
 	if (parsed.errors !== null && parsed.errors.length > 0) {

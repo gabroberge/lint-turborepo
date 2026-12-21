@@ -50,13 +50,21 @@
 		"@oxlint/plugins": "^1.86.0"
 	},
 	"devDependencies": {
+		"@angular-eslint/template-parser": "^22.8.0",
 		"@angular/compiler": "^22.3.3",
 		"@angular/core": "^22.3.3",
 		"@angular/forms": "^22.3.3",
 		"@gabroberge/oxlint-testing": "workspace:*",
+		"@typescript-eslint/parser": "^8.77.0",
 		"rxjs": "^7.8.2"
 	},
 	"peerDependencies": {
-		"@angular/compiler": "^22.0.0"
+		"@angular/compiler": "^22.0.0",
+		"@typescript-eslint/parser": "^8.0.0"
+	},
+	"peerDependenciesMeta": {
+		"@typescript-eslint/parser": {
+			"optional": true
+		}
 	}
 }

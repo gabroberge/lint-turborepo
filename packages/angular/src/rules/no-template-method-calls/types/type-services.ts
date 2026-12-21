@@ -1,4 +1,4 @@
-import type { Context, ESTree } from "@oxlint/plugins";
+import type { ESTree } from "@oxlint/plugins";
 import type ts from "typescript";
 
 export interface TypeServices {
@@ -16,12 +16,12 @@ interface ParserServices {
 }
 
 /**
- * The type checker typescript-eslint hands to rules when the ESLint config
- * sets `parserOptions.projectService` or `project`. Oxlint offers no parser
+ * The type checker in the `parserServices` typescript-eslint produces when its
+ * `parserOptions` set `projectService` or `project`. Oxlint offers no parser
  * services, so the rule cannot run there.
  */
-export function typeServices(context: Context): TypeServices {
-	const services = context.sourceCode.parserServices as ParserServices;
+export function typeServices(parserServices: object): TypeServices {
+	const services = parserServices as ParserServices;
 	const nodeMap = services.esTreeNodeToTSNodeMap;
 	const program = services.program;
 

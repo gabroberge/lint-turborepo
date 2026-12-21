@@ -6,12 +6,12 @@ import { fixtureDir } from "../testing/fixture-dir";
 import { externalTemplate } from "./external-template";
 
 describe(externalTemplate, () => {
-	const node = stringLiteral("./method-call.html");
+	const node = stringLiteral("./templates/method-call.html");
 
 	it("reads the template file", () => {
 		expect.assertions(1);
 
-		const file = `${fixtureDir}/method-call.html`;
+		const file = `${fixtureDir}/templates/method-call.html`;
 
 		expect(externalTemplate(node, file)).toStrictEqual({
 			file,

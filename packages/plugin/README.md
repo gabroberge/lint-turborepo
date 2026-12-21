@@ -43,6 +43,7 @@ Each config is a flat-config fragment: `{ plugins, rules }`.
 | Name                     | Kind     | Role                                               |
 | ------------------------ | -------- | -------------------------------------------------- |
 | `defineConfiguredPlugin` | function | Build the plugin and its configs                   |
+| `configFor`              | function | A preset for some rules of a plugin                |
 | `ConfiguredPlugin`       | type     | Plugin plus `configs.all` / `configs.recommended`  |
 | `PluginRule`             | type     | An Oxlint `Rule` with `name` and `defaultSeverity` |
 | `DefaultSeverity`        | type     | `"error"` or `"warn"`                              |

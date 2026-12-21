@@ -40,8 +40,8 @@ describe(componentTemplate, () => {
 		it("reads the file, resolved from the component file", () => {
 			expect.assertions(1);
 
-			const url = stringLiteral("./method-call.html");
-			const file = `${fixtureDir}/method-call.html`;
+			const url = stringLiteral("./templates/method-call.html");
+			const file = `${fixtureDir}/templates/method-call.html`;
 
 			expect(
 				componentTemplate(objectExpression([property(identifier("templateUrl"), url)]), "", filename)

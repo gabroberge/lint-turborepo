@@ -1,5 +1,5 @@
-import type { ConfiguredPlugin } from "@gabroberge/oxlint-plugin";
-import { defineConfiguredPlugin } from "@gabroberge/oxlint-plugin";
+import type { ConfiguredPlugin, PluginConfigs, Preset } from "@gabroberge/oxlint-plugin";
+import { configFor, defineConfiguredPlugin } from "@gabroberge/oxlint-plugin";
 
 import { noTemplateMethodCallsRule } from "./rules/no-template-method-calls/no-template-method-calls";
 import { orderedComputedsRule } from "./rules/ordered-computeds/ordered-computeds";
@@ -13,7 +13,14 @@ import { preferImmutableResourceRule } from "./rules/prefer-immutable-resource/p
 import { preferProtectedOutputsRule } from "./rules/prefer-protected-outputs/prefer-protected-outputs";
 import { sortMetadataArraysRule } from "./rules/sort-metadata-arrays/sort-metadata-arrays";
 
-const plugin: ConfiguredPlugin = defineConfiguredPlugin("angular", [
+export interface AngularPlugin extends ConfiguredPlugin {
+	configs: PluginConfigs & {
+		/** The rules that lint template files, for the config of the `.html` files. */
+		templates: Preset;
+	};
+}
+
+const configuredPlugin = defineConfiguredPlugin("angular", [
 	noTemplateMethodCallsRule,
 	orderedComputedsRule,
 	orderedInjectionsRule,
@@ -26,5 +33,12 @@ const plugin: ConfiguredPlugin = defineConfiguredPlugin("angular", [
 	preferProtectedOutputsRule,
 	sortMetadataArraysRule
 ]);
+
+const plugin: AngularPlugin = Object.assign(configuredPlugin, {
+	configs: {
+		...configuredPlugin.configs,
+		templates: configFor("angular", configuredPlugin, [noTemplateMethodCallsRule])
+	}
+});
 
 export default plugin;

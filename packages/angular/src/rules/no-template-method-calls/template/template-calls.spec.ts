@@ -22,6 +22,14 @@ describe(templateCalls, () => {
 		expect(callTexts(template, templateCalls(template, "component.ts").calls)).toStrictEqual(expected);
 	});
 
+	it("keeps the offsets of an interpolation that follows collapsible whitespace", () => {
+		expect.assertions(1);
+
+		const template = '<p></p>\n\n\t{{ select("") }}';
+
+		expect(callTexts(template, templateCalls(template, "component.ts").calls)).toStrictEqual(['select("")']);
+	});
+
 	it("skips event bindings", () => {
 		expect.assertions(1);
 

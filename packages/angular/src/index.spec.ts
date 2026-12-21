@@ -1,0 +1,19 @@
+import { describe, expect, it } from "vitest";
+
+import plugin from "./index";
+
+describe("angular plugin", () => {
+	describe("templates preset", () => {
+		it("turns on only the rules that lint template files", () => {
+			expect.assertions(1);
+
+			expect(plugin.configs.templates.rules).toStrictEqual({ "angular/no-template-method-calls": "error" });
+		});
+
+		it("registers the plugin", () => {
+			expect.assertions(1);
+
+			expect(plugin.configs.templates.plugins).toStrictEqual({ angular: plugin });
+		});
+	});
+});
