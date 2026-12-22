@@ -65,6 +65,7 @@ export default [angular.configs.recommended];
 | `angular/no-unsafe-template-call`                | no          | no  | error   | A call of a template value typed `any`                                                          |
 | `angular/no-unsafe-template-member-access`       | no          | no  | error   | A member read from a template value typed `any`                                                 |
 | `angular/no-unstable-track-expression`           | no          | no  | error   | A `@for` key that is a new object each time, or a function that is not called                   |
+| `angular/no-unused-component-members`            | no          | no  | error   | A private or protected component member that its class, template and host bindings do not use   |
 | `angular/no-unwrapped-template-async-values`     | no          | no  | error   | An observable or a promise that a template uses as a value without unwrapping it                |
 | `angular/ordered-computeds`                      | yes         | yes | error   | A group of `computed()` fields that is not sorted by name                                       |
 | `angular/ordered-injections`                     | yes         | yes | error   | A group of properties initialized with `inject()` that is not sorted by name                    |
@@ -975,3 +976,43 @@ Not reported:
 - Only components are judged, not directives.
 - A use from another component's template, through a `#ref` or an `exportAs`, is not seen, and neither is a use from a file outside the program, such as a spec that another `tsconfig` compiles, or a destructuring of the component.
 - A component that a library exports is used by consumers the program does not hold: turn the rule off for the public components of a library.
+
+### `no-unused-component-members`
+
+Reports a `private` or `protected` member of a component that nothing uses: not its class, not its template, inline or in a template file, and not its host bindings. Such a member can only be used there, and the rule reads all of it.
+
+TypeScript cannot tell, because it does not see the template. With `noUnusedLocals`, it reports a `private` member that only the template reads, and never reports an unused `protected` member, the visibility the Angular style guide recommends for template members:
+
+```ts
+@Component({ selector: "app-x", template: `{{ secret }} {{ shown }}` })
+export class X {
+	private secret = 1; // TS6133, though the template reads it
+	private unusedPrivate = 2; // TS6133
+	protected shown = 3;
+	protected unusedProtected = 4; // no diagnostic
+}
+```
+
+This rule reports `unusedPrivate` and `unusedProtected`, on their name: "Nothing in its class, its template or its host bindings uses `unusedProtected`: remove it."
+
+What the template uses is what Angular resolves its names to, with `track` expressions, `@let` declarations, event listeners and two-way bindings; a `@let` or a `#ref` named like a member is not the member. In the class, any identifier with the member's name outside the member's own declarations is a use, as is the string key of an element access such as `this["total"]`: a method that only calls itself is unused. A write is a use. Parameter properties are judged like fields. The rule lints the component's TypeScript file and is not in `configs.templates`. It errors by default, has no option and no fix.
+
+Not judged, the whole class being skipped:
+
+- A class that is `abstract`, or that a class of the program extends.
+- A class that reads `this[key]` with a key that names no member statically.
+- A component whose template Angular could not read in full: a syntax error, or a template file it could not find.
+
+Not reported:
+
+- Public members, which code outside the class may use: [`prefer-protected-template-members`](#prefer-protected-template-members) moves template-only members to `protected`, where this rule can judge them.
+- Inputs, outputs, models and queries, decorated and `static` members, members marked `override` or whose name a type the class extends or implements declares, and the lifecycle hooks (`ngOnInit`, `ngOnChanges`, `ngDoCheck`, `ngAfterContentInit`, `ngAfterContentChecked`, `ngAfterViewInit`, `ngAfterViewChecked`, `ngOnDestroy`).
+- A field kept for what its initializer starts: its type is the `EffectRef` of `effect()`, the `AfterRenderRef` of `afterNextRender()` and the other render hooks, or an RxJS `Subscription`.
+
+#### Limitations
+
+- Only components are judged, not directives.
+- A member that is only written, or a signal that is only `set`, is used.
+- A local variable or a parameter named like a member counts as a use of the member.
+- A spec that reaches a protected member with `fixture.componentInstance["clear"]()` is not seen.
+- ES `#private` members are left to ESLint's `no-unused-private-class-members`, and the unused names of a template to Angular's NG8112 and NG8113.

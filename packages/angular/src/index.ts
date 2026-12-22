@@ -16,6 +16,7 @@ import { noUnsafeTemplateAssignmentRule } from "./rules/no-unsafe-template-assig
 import { noUnsafeTemplateCallRule } from "./rules/no-unsafe-template-call/no-unsafe-template-call";
 import { noUnsafeTemplateMemberAccessRule } from "./rules/no-unsafe-template-member-access/no-unsafe-template-member-access";
 import { noUnstableTrackExpressionRule } from "./rules/no-unstable-track-expression/no-unstable-track-expression";
+import { noUnusedComponentMembersRule } from "./rules/no-unused-component-members/no-unused-component-members";
 import { noUnwrappedTemplateAsyncValuesRule } from "./rules/no-unwrapped-template-async-values/no-unwrapped-template-async-values";
 import { orderedComputedsRule } from "./rules/ordered-computeds/ordered-computeds";
 import { orderedInjectionsRule } from "./rules/ordered-injections/ordered-injections";
@@ -50,6 +51,7 @@ const configuredPlugin = defineConfiguredPlugin("angular", [
 	noSignalWritesInRenderingContextRule,
 	noTemplateMethodCallsRule,
 	noUnstableTrackExpressionRule,
+	noUnusedComponentMembersRule,
 	noUnnecessaryTemplateTypeAssertionRule,
 	noUnwrappedTemplateAsyncValuesRule,
 	noUnsafeTemplateArgumentRule,

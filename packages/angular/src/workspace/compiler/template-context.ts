@@ -18,6 +18,7 @@ import type { CallSignatures } from "./call-signatures";
 import { callSignatures } from "./call-signatures";
 import type { ComponentScope } from "./component-scope";
 import { componentScope } from "./component-scope";
+import { hasWholeTemplate } from "./has-whole-template";
 import type { ImportableDirective } from "./importable-directives";
 import { importableDirectives } from "./importable-directives";
 import { inputAcceptedType } from "./input-accepted-type";
@@ -52,6 +53,12 @@ export interface TemplateContext {
 	component: string;
 	/** The declaration of the component class, in the program `checker` checks. */
 	declaration: ts.ClassDeclaration;
+	/**
+	 * Whether Angular parsed the whole template of the component: false
+	 * without a template, for a template file it could not read, and for a
+	 * template with a syntax error.
+	 */
+	hasWholeTemplate: () => boolean;
 	/** Every directive and component of the program that a component can import. */
 	importableDirectives: () => readonly ImportableDirective[];
 	/** Whether the member of the component class is one of its inputs, which Angular sets and checks the template for. */
@@ -178,6 +185,7 @@ export function templateContext(
 		compilerOptions: program.getTsProgram().getCompilerOptions(),
 		component: component.name?.text ?? "",
 		declaration: component,
+		hasWholeTemplate: () => hasWholeTemplate(program, component),
 		importableDirectives: () => importableDirectives(program),
 		isInput(member) {
 			const metadata = typeChecker.getDirectiveMetadata(component);

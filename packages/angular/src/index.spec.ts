@@ -4,12 +4,15 @@ import plugin from "./index";
 
 describe("angular plugin", () => {
 	describe("rules of component files only", () => {
-		it.each(["prefer-protected-template-members"])("registers %s, which no template file needs", (name) => {
-			expect.assertions(2);
+		it.each(["no-unused-component-members", "prefer-protected-template-members"])(
+			"registers %s, which no template file needs",
+			(name) => {
+				expect.assertions(2);
 
-			expect(plugin.rules[name]).toBeDefined();
-			expect(plugin.configs.templates.rules).not.toHaveProperty(`angular/${name}`);
-		});
+				expect(plugin.rules[name]).toBeDefined();
+				expect(plugin.configs.templates.rules).not.toHaveProperty(`angular/${name}`);
+			}
+		);
 	});
 
 	describe("templates preset", () => {

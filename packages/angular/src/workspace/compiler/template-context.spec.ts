@@ -244,6 +244,14 @@ describe(templateContext, { timeout: 60_000 }, () => {
 		});
 	});
 
+	describe("hasWholeTemplate", () => {
+		it("tells a component whose template Angular parsed in full", () => {
+			expect.assertions(1);
+
+			expect(contextOf("card.ts", "Card").hasWholeTemplate()).toBe(true);
+		});
+	});
+
 	describe("isInputOutputOrQuery", () => {
 		it.each([
 			["an input", "name"],

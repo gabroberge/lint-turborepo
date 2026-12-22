@@ -1,6 +1,8 @@
+export { accessesThisDynamically } from "./class/accesses-this-dynamically";
 export { classDeclarationOf } from "./class/class-declaration-of";
 export { classDeclarations } from "./class/class-declarations";
 export { classFrom } from "./class/class-from";
+export { extendedDeclarations } from "./class/extended-declarations";
 export { inheritsMember } from "./class/inherits-member";
 export { declaringTypeAlias } from "./declaration/declaring-type-alias";
 export { isDeclaredInPackage } from "./declaration/is-declared-in-package";
