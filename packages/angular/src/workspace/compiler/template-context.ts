@@ -1,12 +1,20 @@
-import type { AST, TmplAstNode } from "@angular/compiler";
+import type { AST, BindingPipe, TmplAstNode } from "@angular/compiler";
 import type { Symbol as AngularSymbol, BindingSymbol, ClassSymbol, NgtscProgram } from "@angular/compiler-cli";
 import type ts from "typescript";
+
+import { pipePurity } from "./pipe-purity";
 
 /** What a component makes of a template: the same template file has one context per component that uses it. */
 export interface TemplateContext {
 	checker: ts.TypeChecker;
 	/** The name of the component class. */
 	component: string;
+	/**
+	 * Whether the pipe a pipe expression of `nodes` applies is pure, from the
+	 * Angular metadata of the pipe. `null` when Angular resolved the name to
+	 * no pipe, or a package does not tell the purity of its pipe.
+	 */
+	isPurePipe: (pipe: BindingPipe) => boolean | null;
 	/**
 	 * What the linted file writes for the component: its template, and in a
 	 * component file the bindings and listeners of its `host`. Their source
@@ -36,6 +44,7 @@ export function templateContext(
 	return {
 		checker: program.compiler.getCurrentProgram().getTypeChecker(),
 		component: component.name?.text ?? "",
+		isPurePipe: (pipe) => pipePurity(program, component, pipe),
 		nodes,
 		symbolOf: (node) => typeChecker.getSymbolOfNode(node, component),
 		tsSymbolOf: (symbol) => typeChecker.getTsSymbolOfSymbol(symbol),

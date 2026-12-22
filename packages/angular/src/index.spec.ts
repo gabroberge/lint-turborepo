@@ -7,7 +7,10 @@ describe("angular plugin", () => {
 		it("turns on only the rules that lint template files", () => {
 			expect.assertions(1);
 
-			expect(plugin.configs.templates.rules).toStrictEqual({ "angular/no-template-method-calls": "error" });
+			expect(plugin.configs.templates.rules).toStrictEqual({
+				"angular/no-impure-pipes": "error",
+				"angular/no-template-method-calls": "error"
+			});
 		});
 
 		it("registers the plugin", () => {

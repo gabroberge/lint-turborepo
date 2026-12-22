@@ -50,6 +50,7 @@ export default [angular.configs.recommended];
 
 | Rule                                | Recommended | Fix | Default | What it reports                                                                          |
 | ----------------------------------- | ----------- | --- | ------- | ---------------------------------------------------------------------------------------- |
+| `angular/no-impure-pipes`           | no          | no  | error   | An impure pipe in a component template, such as `json` or a pipe with `pure: false`      |
 | `angular/no-template-method-calls`  | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed      |
 | `angular/ordered-computeds`         | yes         | yes | error   | A group of `computed()` fields that is not sorted by name                                |
 | `angular/ordered-injections`        | yes         | yes | error   | A group of properties initialized with `inject()` that is not sorted by name             |
@@ -266,3 +267,20 @@ ESLint hands a rule one file at a time and nothing else, which sets these limits
 - A change on disk is seen through the file's modification time, read at most once per second. A change to `node_modules` needs a restart of the ESLint process.
 - With `--concurrency`, each worker compiles the projects it needs. The reports are the same, but memory grows with the number of workers and the run is not faster: on 2,400 files, four workers took as long as one and three times the memory.
 - A call in an inline template is reported in the `.ts` file, so it is disabled with a TypeScript comment, such as `// eslint-disable-next-line` above a one-line template or `/* eslint-disable */` and `/* eslint-enable */` around a longer one. An HTML comment inside an inline template has no effect on this rule. In a template file, `<!-- eslint-disable-next-line -->` works as usual.
+
+### `no-impure-pipes`
+
+Reports an impure pipe in a component template, on the name of the pipe: `{{ order | json }}`, `{{ items | slice: 0 : 3 }}` or a pipe of the application declared with `pure: false`. Angular runs an impure pipe again on every change detection, whether or not its input changed. A pure pipe runs only when its input changes, and so does a `computed()` signal of the component.
+
+Whether a pipe is impure comes from its Angular metadata, not from its name. For a pipe of the project, it is the `pure` flag of its `@Pipe` decorator. For a pipe of a dependency, whose declaration file does not say, it is the `pure` flag of the definition that the package compiles, read from the JavaScript its `package.json` leads to. A pure pipe of the application named `async` is not reported, and an impure pipe is reported under any name, whether the component imports it directly or through an NgModule.
+
+The impure pipes of `@angular/common` are reported too: `json`, `keyvalue` and `slice`. Turn the rule off for a use that is intended.
+
+The one exception is the `AsyncPipe` of `@angular/common`, which is left to `no-async-pipe`: that rule recommends a signal instead, as a warning. The pipe is identified by the class Angular resolves the name to, not by the name `async`: an impure pipe of the application named `async` is still reported here. The rule has no option to allow other pipes.
+
+The rule is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and a pipe name is impure for only some of them, the message names those components.
+
+Not reported:
+
+- A name that Angular resolves to no pipe. The compiler already rejects it.
+- A pipe of a dependency whose purity cannot be read: the package compiles it in no script that its `package.json` names, or two of its pipe classes share a name with different purities.

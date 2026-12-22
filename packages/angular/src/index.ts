@@ -1,6 +1,7 @@
 import type { ConfiguredPlugin, PluginConfigs, Preset } from "@gabroberge/oxlint-plugin";
 import { configFor, defineConfiguredPlugin } from "@gabroberge/oxlint-plugin";
 
+import { noImpurePipesRule } from "./rules/no-impure-pipes/no-impure-pipes";
 import { noTemplateMethodCallsRule } from "./rules/no-template-method-calls/no-template-method-calls";
 import { orderedComputedsRule } from "./rules/ordered-computeds/ordered-computeds";
 import { orderedInjectionsRule } from "./rules/ordered-injections/ordered-injections";
@@ -21,6 +22,7 @@ export interface AngularPlugin extends ConfiguredPlugin {
 }
 
 const configuredPlugin = defineConfiguredPlugin("angular", [
+	noImpurePipesRule,
 	noTemplateMethodCallsRule,
 	orderedComputedsRule,
 	orderedInjectionsRule,
@@ -37,7 +39,7 @@ const configuredPlugin = defineConfiguredPlugin("angular", [
 const plugin: AngularPlugin = Object.assign(configuredPlugin, {
 	configs: {
 		...configuredPlugin.configs,
-		templates: configFor("angular", configuredPlugin, [noTemplateMethodCallsRule])
+		templates: configFor("angular", configuredPlugin, [noImpurePipesRule, noTemplateMethodCallsRule])
 	}
 });
 
