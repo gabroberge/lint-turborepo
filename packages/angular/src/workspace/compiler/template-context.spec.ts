@@ -136,6 +136,39 @@ describe(templateContext, { timeout: 60_000 }, () => {
 		});
 	});
 
+	describe("typeAtUse", () => {
+		it("gives the type the template narrows a variable to where it reads it", () => {
+			expect.assertions(1);
+
+			const context = contextOf("narrowed.ts", "Narrowed");
+			const reads = propertyReads(context.nodes).filter((candidate) => candidate.name === "current");
+			const types = reads.map((read) =>
+				[context.typeOf(read), context.typeAtUse(read)].map(
+					(type) => type && context.checker.typeToString(type)
+				)
+			);
+
+			expect(types).toStrictEqual([["Model | null", "Model"]]);
+		});
+
+		it("gives what typeOf gives for an expression that is no variable", () => {
+			expect.assertions(1);
+
+			const context = contextOf("card.ts", "Card");
+			const read = propertyReads(context.nodes).find((candidate) => candidate.name === "title");
+
+			expect(read && context.typeAtUse(read)).toBe(read && context.typeOf(read));
+		});
+	});
+
+	describe("compilerOptions", () => {
+		it("gives the options of the project", () => {
+			expect.assertions(1);
+
+			expect(contextOf("card.ts", "Card").compilerOptions).toMatchObject({ strict: true });
+		});
+	});
+
 	describe("symbolOf", () => {
 		it("gives what Angular resolved an expression to", () => {
 			expect.assertions(1);

@@ -48,27 +48,28 @@ export default [angular.configs.recommended];
 
 ## Rules
 
-| Rule                                          | Recommended | Fix | Default | What it reports                                                                                 |
-| --------------------------------------------- | ----------- | --- | ------- | ----------------------------------------------------------------------------------------------- |
-| `angular/no-async-pipe`                       | no          | no  | warn    | The `async` pipe of `@angular/common` in a component template, where a signal would do          |
-| `angular/no-deprecated-template-api`          | no          | no  | error   | A deprecated member, component, directive, pipe, input or output used in a template             |
-| `angular/no-impure-pipes`                     | no          | no  | error   | An impure pipe in a component template, such as `json` or a pipe with `pure: false`             |
-| `angular/no-non-reactive-template-reads`      | no          | no  | warn    | A template read of a mutable property that is not a signal                                      |
-| `angular/no-shadowed-template-members`        | no          | no  | error   | A template declaration that hides a member of the component or a variable of an enclosing scope |
-| `angular/no-template-method-calls`            | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed             |
-| `angular/no-unstable-track-expression`        | no          | no  | error   | A `@for` key that is a new object each time, or a function that is not called                   |
-| `angular/ordered-computeds`                   | yes         | yes | error   | A group of `computed()` fields that is not sorted by name                                       |
-| `angular/ordered-injections`                  | yes         | yes | error   | A group of properties initialized with `inject()` that is not sorted by name                    |
-| `angular/ordered-inputs`                      | yes         | yes | error   | A group of `input()` / `model()` fields that is not sorted by name                              |
-| `angular/ordered-linked-signals`              | yes         | yes | error   | A group of `linkedSignal()` fields that is not sorted by name                                   |
-| `angular/ordered-outputs`                     | yes         | yes | error   | A group of `output()` / `outputFromObservable()` fields that is not sorted by name              |
-| `angular/ordered-queries`                     | yes         | yes | error   | A group of `viewChild()` / `contentChildren()` and other query fields not sorted by name        |
-| `angular/ordered-signals`                     | yes         | yes | error   | A group of `signal()` fields that is not sorted by name                                         |
-| `angular/prefer-exhaustive-template-switch`   | no          | no  | error   | A template `@switch` over a finite set of values that misses one and has no `@default`          |
-| `angular/prefer-immutable-resource`           | yes         | yes | error   | A `resource` / `rxResource` field, or a `ResourceRef` annotation, that is not `readonly`        |
-| `angular/prefer-protected-outputs`            | yes         | yes | error   | An `output()` field, or an `OutputEmitterRef` annotation, that is not `protected`               |
-| `angular/sort-metadata-arrays`                | yes         | yes | error   | A metadata array of `@NgModule`, `@Component` or `@Directive` that is not sorted                |
-| `angular/strict-boolean-template-expressions` | no          | no  | error   | A template condition whose type is ambiguous, always truthy or always falsy                     |
+| Rule                                             | Recommended | Fix | Default | What it reports                                                                                 |
+| ------------------------------------------------ | ----------- | --- | ------- | ----------------------------------------------------------------------------------------------- |
+| `angular/no-async-pipe`                          | no          | no  | warn    | The `async` pipe of `@angular/common` in a component template, where a signal would do          |
+| `angular/no-deprecated-template-api`             | no          | no  | error   | A deprecated member, component, directive, pipe, input or output used in a template             |
+| `angular/no-impure-pipes`                        | no          | no  | error   | An impure pipe in a component template, such as `json` or a pipe with `pure: false`             |
+| `angular/no-non-reactive-template-reads`         | no          | no  | warn    | A template read of a mutable property that is not a signal                                      |
+| `angular/no-shadowed-template-members`           | no          | no  | error   | A template declaration that hides a member of the component or a variable of an enclosing scope |
+| `angular/no-template-method-calls`               | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed             |
+| `angular/no-unnecessary-template-type-assertion` | no          | yes | error   | A `!` in a template on a value that is never `null` or `undefined` there                        |
+| `angular/no-unstable-track-expression`           | no          | no  | error   | A `@for` key that is a new object each time, or a function that is not called                   |
+| `angular/ordered-computeds`                      | yes         | yes | error   | A group of `computed()` fields that is not sorted by name                                       |
+| `angular/ordered-injections`                     | yes         | yes | error   | A group of properties initialized with `inject()` that is not sorted by name                    |
+| `angular/ordered-inputs`                         | yes         | yes | error   | A group of `input()` / `model()` fields that is not sorted by name                              |
+| `angular/ordered-linked-signals`                 | yes         | yes | error   | A group of `linkedSignal()` fields that is not sorted by name                                   |
+| `angular/ordered-outputs`                        | yes         | yes | error   | A group of `output()` / `outputFromObservable()` fields that is not sorted by name              |
+| `angular/ordered-queries`                        | yes         | yes | error   | A group of `viewChild()` / `contentChildren()` and other query fields not sorted by name        |
+| `angular/ordered-signals`                        | yes         | yes | error   | A group of `signal()` fields that is not sorted by name                                         |
+| `angular/prefer-exhaustive-template-switch`      | no          | no  | error   | A template `@switch` over a finite set of values that misses one and has no `@default`          |
+| `angular/prefer-immutable-resource`              | yes         | yes | error   | A `resource` / `rxResource` field, or a `ResourceRef` annotation, that is not `readonly`        |
+| `angular/prefer-protected-outputs`               | yes         | yes | error   | An `output()` field, or an `OutputEmitterRef` annotation, that is not `protected`               |
+| `angular/sort-metadata-arrays`                   | yes         | yes | error   | A metadata array of `@NgModule`, `@Component` or `@Directive` that is not sorted                |
+| `angular/strict-boolean-template-expressions`    | no          | no  | error   | A template condition whose type is ambiguous, always truthy or always falsy                     |
 
 `prefer-immutable-resource` only recognizes a direct `resource` / `rxResource` / `ResourceRef` identifier. Autofix inserts `readonly` before the property name.
 
@@ -527,3 +528,35 @@ The rule is typed and configured like [`no-template-method-calls`](#no-template-
 
 - `this.title` still reads the member, so a template that uses it is not confused by the shadowing; the declaration is reported all the same.
 - Angular's extended diagnostics may cover the `#ref` case natively someday (angular/angular#45227); the other cases remain.
+
+### `no-unnecessary-template-type-assertion`
+
+Reports a non-null assertion, `!`, in a component template on a value that is never `null` or `undefined` where the template writes it. It is the template counterpart of typescript-eslint's [`no-unnecessary-type-assertion`](https://typescript-eslint.io/rules/no-unnecessary-type-assertion/), which does not see templates. A `!` that outlives the type it worked around still reads as "this can be null here", and hides the regression if the value becomes nullable again.
+
+The type of the operand comes from Angular's type-checking of the template, so it is narrowed as the template narrows it: by an `@if`, by `NgIf`, and for the alias of `@if (user(); as current)`.
+
+```html
+<!-- title: Signal<string>; draft: Draft | null -->
+<h1>{{ title()! }}</h1>
+<!-- This `string` is never `null` or `undefined` where it is written. Remove the `!`. -->
+
+@if (draft) {
+<p>{{ draft!.text }}</p>
+}
+<!-- This `Draft` is never `null` or `undefined` where it is written. Remove the `!`. -->
+```
+
+A call is not narrowed, so `@if (user()) { {{ user()!.name }} }` keeps its `!`, and so does any `!` on a nullable value.
+
+The fix removes the `!`. It is withheld when the assertion is unnecessary for only some of the components that share a template file, in which case the message names them, and when the `!` is not where the template's offsets say, as in an inline template written with escapes.
+
+The rule has no option. It is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates and host bindings in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations.
+
+#### Not reported
+
+- A value typed `any` or `unknown`, a value whose type is a type parameter, and a value Angular gives no type.
+- Any assertion in a project whose compiler options do not enable `strictNullChecks`.
+- `items[0]!` when `noUncheckedIndexedAccess` makes the element possibly `undefined`; the checker decides.
+- A redundant `?.` or `??`.
+
+`@angular-eslint/template/no-non-null-assertion` reports every `!` whatever the type: a project that enables it has no use for this rule. `$any()` is another concern, covered by `@angular-eslint/template/no-any`.

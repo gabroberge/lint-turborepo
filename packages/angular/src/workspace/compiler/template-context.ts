@@ -5,10 +5,13 @@ import type ts from "typescript";
 import { angularCompiler } from "./angular-compiler";
 import { pipePurity } from "./pipe-purity";
 import { pipeResultType } from "./pipe-result-type";
+import { variableUseType } from "./variable-use-type";
 
 /** What a component makes of a template: the same template file has one context per component that uses it. */
 export interface TemplateContext {
 	checker: ts.TypeChecker;
+	/** The options the project compiles with. */
+	compilerOptions: ts.CompilerOptions;
 	/** The name of the component class. */
 	component: string;
 	/** Whether the member of the component class is one of its inputs, which Angular sets and checks the template for. */
@@ -41,6 +44,14 @@ export interface TemplateContext {
 	/** The TypeScript symbol that a symbol of `symbolOf` stands for, or `null` when it stands for none. */
 	tsSymbolOf: (symbol: AngularSymbol | BindingSymbol | ClassSymbol) => ts.Symbol | null;
 	/**
+	 * The type of an expression of `nodes` where the template uses it, or
+	 * `null` when Angular gives none. It differs from `typeOf` for a template
+	 * variable, which `typeOf` gives the type it was declared with: the
+	 * variable of `@if (user(); as current)` is a `User | null` for `typeOf`
+	 * and a `User` where the block reads it.
+	 */
+	typeAtUse: (node: AST) => ts.Type | null;
+	/**
 	 * The type Angular gives a node or an expression of `nodes`, or `null`
 	 * when it gives none. For a pipe expression, the type of its value.
 	 */
@@ -57,8 +68,35 @@ export function templateContext(
 	const checker = program.compiler.getCurrentProgram().getTypeChecker();
 	let memberNames: Set<string> | undefined;
 
+	function typeOf(node: AST | TmplAstNode): ts.Type | null {
+		const symbol = typeChecker.getSymbolOfNode(node, component);
+		if (symbol === null) {
+			return null;
+		}
+
+		if (symbol.kind === angularCompiler().ngc.SymbolKind.Pipe) {
+			return pipeResultType(program.compiler.getCurrentProgram(), symbol);
+		}
+
+		return typeChecker.getTypeOfSymbol(symbol);
+	}
+
+	function typeAtUse(node: AST): ts.Type | null {
+		const symbol = typeChecker.getSymbolOfNode(node, component);
+		const block = typeChecker.getTypeCheckBlock(component);
+
+		if (symbol?.kind === angularCompiler().ngc.SymbolKind.Variable && block !== null) {
+			const { end, start } = node.sourceSpan;
+
+			return variableUseType(program.compiler.getCurrentProgram(), block, start, end) ?? typeOf(node);
+		}
+
+		return typeOf(node);
+	}
+
 	return {
 		checker,
+		compilerOptions: program.getTsProgram().getCompilerOptions(),
 		component: component.name?.text ?? "",
 		isInput(member) {
 			const metadata = typeChecker.getDirectiveMetadata(component);
@@ -79,17 +117,7 @@ export function templateContext(
 		nodes,
 		symbolOf: (node) => typeChecker.getSymbolOfNode(node, component),
 		tsSymbolOf: (symbol) => typeChecker.getTsSymbolOfSymbol(symbol),
-		typeOf(node) {
-			const symbol = typeChecker.getSymbolOfNode(node, component);
-			if (symbol === null) {
-				return null;
-			}
-
-			if (symbol.kind === angularCompiler().ngc.SymbolKind.Pipe) {
-				return pipeResultType(program.compiler.getCurrentProgram(), symbol);
-			}
-
-			return typeChecker.getTypeOfSymbol(symbol);
-		}
+		typeAtUse,
+		typeOf
 	};
 }
