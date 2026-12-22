@@ -1,6 +1,6 @@
 import type { ESTree, SourceCode } from "@oxlint/plugins";
 
-import { commonDecorator } from "../decorator/common-decorator";
+import { commonDecorator } from "../../nest-decorator";
 import type { RouteVersion } from "../version/route-version";
 import { routeVersion } from "../version/route-version";
 

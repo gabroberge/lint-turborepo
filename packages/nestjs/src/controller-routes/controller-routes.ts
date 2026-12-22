@@ -1,8 +1,8 @@
 import type { ESTree, SourceCode } from "@oxlint/plugins";
 
+import { commonDecorator } from "../nest-decorator";
 import type { ControllerOptions } from "./controller/controller-options";
 import { declaredOptions } from "./controller/declared-options";
-import { commonDecorator } from "./decorator/common-decorator";
 import { memberHandler } from "./handler/member-handler";
 import type { RouteHandler } from "./handler/route-handler";
 

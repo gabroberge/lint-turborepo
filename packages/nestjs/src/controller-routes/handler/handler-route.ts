@@ -1,8 +1,7 @@
 import type { ESTree, SourceCode } from "@oxlint/plugins";
 
-import { nestDecorator } from "../../nest-decorator";
+import { NEST_COMMON, nestDecorator } from "../../nest-decorator";
 import { httpMethodFromDecoratorName } from "../decorator/http-method-from-decorator-name";
-import { NEST_COMMON } from "../decorator/nest-common";
 import { routePaths } from "../path/route-paths";
 import type { HandlerRoute } from "./route-handler";
 

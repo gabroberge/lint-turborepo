@@ -109,6 +109,7 @@ traverse(program, (child) => {
 | `isWrittenFromNestedFunction` | Whether a function other than the declaring one assigns a variable                   |
 | `variableInScope`             | The variable a name refers to from a scope                                           |
 | `isGlobalUndefined`           | Whether a scope sees the global `undefined`                                          |
+| `isGlobalReference`           | Whether an identifier reads a global, with no declaration of the file binding it     |
 | `constantInitializer`         | The initializer of the `const` a name refers to, declared before it in the file      |
 
 ### Walk
@@ -118,6 +119,7 @@ traverse(program, (child) => {
 | `isFunctionNode` / `FunctionNode` | Function declaration, expression, or arrow                                         |
 | `isInlineFunction`                | A function written inline as an expression: a function expression or an arrow      |
 | `functionBodyNodes`               | The statements of a function body, or an arrow's expression body                   |
+| `returnedExpressions`             | What a function returns: an arrow's expression body, or each `return` of its body  |
 | `functionKeywords`                | The keywords that open a function (`async`, `function`, `*`), for writing it again |
 | `isNode`                          | A value that looks like an ESTree node                                             |
 | `enclosingFunctions`              | The functions that contain a node, innermost first, through `parent`               |

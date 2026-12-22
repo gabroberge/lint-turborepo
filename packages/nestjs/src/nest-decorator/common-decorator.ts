@@ -1,8 +1,8 @@
 import type { ESTree, SourceCode } from "@oxlint/plugins";
 
-import { nestDecorator } from "../../nest-decorator";
-import type { NestDecorator } from "../../nest-decorator";
 import { NEST_COMMON } from "./nest-common";
+import { nestDecorator } from "./nest-decorator";
+import type { NestDecorator } from "./nest-decorator";
 
 /** The first of `decorators` that is the `@nestjs/common` export `name`, or `null`. */
 export function commonDecorator(

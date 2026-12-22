@@ -1,2 +1,3 @@
-export type { NestDecorator } from "./nest-decorator";
+export { commonDecorator } from "./common-decorator";
+export { NEST_COMMON } from "./nest-common";
 export { nestDecorator } from "./nest-decorator";
