@@ -17,5 +17,6 @@ export { isReadonlyMapped } from "./type/is-readonly-mapped";
 export type { Truthiness, ValueKind } from "./type/truthiness-of";
 export { truthinessOf } from "./type/truthiness-of";
 export { unionConstituents } from "./type/union-constituents";
+export { unitTypesOf } from "./type/unit-types-of";
 export type { TypeScript } from "./typescript";
 export { unwrapExpression } from "./unwrap/unwrap-expression";

@@ -14,6 +14,7 @@ import { orderedLinkedSignalsRule } from "./rules/ordered-linked-signals/ordered
 import { orderedOutputsRule } from "./rules/ordered-outputs/ordered-outputs";
 import { orderedQueriesRule } from "./rules/ordered-queries/ordered-queries";
 import { orderedSignalsRule } from "./rules/ordered-signals/ordered-signals";
+import { preferExhaustiveTemplateSwitchRule } from "./rules/prefer-exhaustive-template-switch/prefer-exhaustive-template-switch";
 import { preferImmutableResourceRule } from "./rules/prefer-immutable-resource/prefer-immutable-resource";
 import { preferProtectedOutputsRule } from "./rules/prefer-protected-outputs/prefer-protected-outputs";
 import { sortMetadataArraysRule } from "./rules/sort-metadata-arrays/sort-metadata-arrays";
@@ -40,6 +41,7 @@ const configuredPlugin = defineConfiguredPlugin("angular", [
 	orderedOutputsRule,
 	orderedQueriesRule,
 	orderedSignalsRule,
+	preferExhaustiveTemplateSwitchRule,
 	preferImmutableResourceRule,
 	preferProtectedOutputsRule,
 	sortMetadataArraysRule,
@@ -56,6 +58,7 @@ const plugin: AngularPlugin = Object.assign(configuredPlugin, {
 			noNonReactiveTemplateReadsRule,
 			noTemplateMethodCallsRule,
 			noUnstableTrackExpressionRule,
+			preferExhaustiveTemplateSwitchRule,
 			strictBooleanTemplateExpressionsRule
 		])
 	}

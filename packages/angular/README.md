@@ -63,6 +63,7 @@ export default [angular.configs.recommended];
 | `angular/ordered-outputs`                     | yes         | yes | error   | A group of `output()` / `outputFromObservable()` fields that is not sorted by name       |
 | `angular/ordered-queries`                     | yes         | yes | error   | A group of `viewChild()` / `contentChildren()` and other query fields not sorted by name |
 | `angular/ordered-signals`                     | yes         | yes | error   | A group of `signal()` fields that is not sorted by name                                  |
+| `angular/prefer-exhaustive-template-switch`   | no          | no  | error   | A template `@switch` over a finite set of values that misses one and has no `@default`   |
 | `angular/prefer-immutable-resource`           | yes         | yes | error   | A `resource` / `rxResource` field, or a `ResourceRef` annotation, that is not `readonly` |
 | `angular/prefer-protected-outputs`            | yes         | yes | error   | An `output()` field, or an `OutputEmitterRef` annotation, that is not `protected`        |
 | `angular/sort-metadata-arrays`                | yes         | yes | error   | A metadata array of `@NgModule`, `@Component` or `@Directive` that is not sorted         |
@@ -377,6 +378,46 @@ Not reported:
 - A class, style or attribute binding, such as `[class.active]="count()"`. Angular reads its truthiness, but it is no condition of the template.
 - The right operand of an `&&` or an `||` that is not itself a condition, such as `{{ name || fallback }}`, and the operands of `??`.
 - A project without `strictNullChecks`: its types do not say what may be `null` or `undefined`.
+
+### `prefer-exhaustive-template-switch`
+
+Reports a `@switch` over a finite set of values that has no `@case` for each of them and no `@default` for the rest. Such a block renders nothing for the value it misses, and keeps compiling when a member is added to the type.
+
+The set is finite when the type of the expression, as Angular's type-checking of the template gives it, is a union of string, number and bigint literals, an enum (string, numeric or `const`), or `boolean`, with `null` and `undefined` where the type has them.
+
+```ts
+type Status = "idle" | "loading" | "done";
+
+@Component({
+	template: `
+		@switch (status()) {
+			@case ("idle") {
+				<app-idle />
+			}
+			@case ("loading") {
+				<app-spinner />
+			}
+		}
+	`
+})
+export class StatusView {
+	protected readonly status = signal<Status>("idle");
+}
+// The `@switch` on `Status` has no `@case` for `"done"`: add a `@case` for each, or a `@default` for the rest.
+```
+
+The message lists up to five values as TypeScript prints them, then how many more there are. The cases are checked against the type itself, so a signal read as `@switch (status())` needs nothing in the template. Cases that share a block, as `@case ("idle") @case ("loading") { … }`, each count. The rule has no option and no fix.
+
+Not reported:
+
+- A `@switch` with a `@default` of any form: it says what happens to the rest, an empty `@default {}` for a template that renders nothing for them.
+- An open type: `string`, `number`, an object, `any`, `unknown`, a type parameter.
+- A `@switch` with a `@case` whose type is not exactly one unit type, such as a `string` variable or a union of literals: it may match any value.
+- `[ngSwitch]`.
+
+`@default never;` is Angular's own check: the compiler rejects a switch that misses a member. It relies on narrowing, so it does not work on a call or a signal read, as `@switch (status()) { … @default never; }`, which fails on a switch that has every case. This rule covers a switch with no `@default`, and leaves one with `@default never;` to the compiler. A `@case` that can never match is already a compiler error. [`require-switch-default`](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin-template/docs/rules/require-switch-default.md) of `@angular-eslint/template` requires a `@default`, which hides a new member from this rule: a project that uses both gets no check of the members of a switch.
+
+The rule is typed and configured like [`strict-boolean-template-expressions`](#strict-boolean-template-expressions): it lints inline templates and template files through `configs.templates`, with the same projects and limitations. When components share a template file and the type differs, the message names the components that miss a value.
 
 ### `no-non-reactive-template-reads`
 

@@ -14,6 +14,7 @@ describe("angular plugin", () => {
 				"angular/no-non-reactive-template-reads": "warn",
 				"angular/no-template-method-calls": "error",
 				"angular/no-unstable-track-expression": "error",
+				"angular/prefer-exhaustive-template-switch": "error",
 				"angular/strict-boolean-template-expressions": "error"
 			});
 		});
