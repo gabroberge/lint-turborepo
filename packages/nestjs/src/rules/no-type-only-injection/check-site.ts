@@ -1,7 +1,7 @@
 import type { Context } from "@oxlint/plugins";
 
+import type { InjectionSite } from "../../injection-site";
 import { importAsValue } from "./fix/import-as-value";
-import type { InjectionSite } from "./site/injection-site";
 import type { TokenSource } from "./token/token-source";
 import { tokenSource } from "./token/token-source";
 import { typeOnlyReference } from "./type/type-only-reference";

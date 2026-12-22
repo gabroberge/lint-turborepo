@@ -1,9 +1,9 @@
 import { lines, visitCode } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import type { SiteSummary } from "../testing/site-summary";
-import { siteSummary } from "../testing/site-summary";
 import { injectionSites } from "./injection-sites";
+import type { SiteSummary } from "./testing/site-summary";
+import { siteSummary } from "./testing/site-summary";
 
 /** The sites of the class `UsersFacade` with the members `body`. */
 function sites(...body: string[]): SiteSummary[] {

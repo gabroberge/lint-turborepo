@@ -1,6 +1,6 @@
 import type { SourceCode } from "@oxlint/plugins";
 
-import type { InjectionSite } from "../site/injection-site";
+import type { InjectionSite } from "../injection-site";
 
 export interface SiteSummary {
 	decorators: string[];

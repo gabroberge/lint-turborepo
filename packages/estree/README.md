@@ -30,6 +30,7 @@ traverse(program, (child) => {
 | `bindsName`                                    | Whether a binding introduces a name                                 |
 | `classMemberName`                              | `x` or `#x` for a class member key or member access, if static      |
 | `decoratorArguments`                           | The arguments of `@X(a, b)`, or none for `@X`                       |
+| `decoratorRemovalRange`                        | A decorator with the whitespace after it, for removing it           |
 | `decoratorTarget`                              | The callee of `@X()`, or `X` itself for `@X`                        |
 | `dottedName`                                   | `a` or `a.b` as written (non-computed, one level), otherwise `null` |
 | `exportedName`                                 | The exported name of a specifier                                    |
@@ -64,20 +65,21 @@ traverse(program, (child) => {
 
 ### Imports and lists
 
-| Export                            | Role                                                                                     |
-| --------------------------------- | ---------------------------------------------------------------------------------------- |
-| `namedSpecifiers`                 | The `{ … }` specifiers of an import                                                      |
-| `importBinding`                   | The import declaration and specifier that solely declare a scope variable, or `null`     |
-| `referencedImport`                | The import an identifier refers to where it is written, or `null` when shadowed          |
-| `importedValue` / `ImportedValue` | The module and exported name `X` or `ns.X` reads through a value import, or `null`       |
-| `defaultSpecifier`                | The default specifier of an import, or `null`                                            |
-| `inlineTypeSpecifiers`            | The named specifiers written with an inline `type`                                       |
-| `inlineTypeKeywordRange`          | The inline `type` keyword of an import or export specifier, with the whitespace after it |
-| `importTypeKeywordRange`          | The `type` keyword of an `import type` declaration, with the whitespace after it         |
-| `isTypeOnlyImport`                | Whether an import binding comes from `import type` or an inline `type` specifier         |
-| `asArray`                         | The value itself when it is an array, otherwise an array that holds it                   |
-| `listItemRemovalRange`            | The range that removes one item and one comma from a comma-separated list                |
-| `reorderRewrite`                  | One replacement that writes consecutive nodes as ordered groups split by blank lines     |
+| Export                            | Role                                                                                      |
+| --------------------------------- | ----------------------------------------------------------------------------------------- |
+| `namedSpecifiers`                 | The `{ … }` specifiers of an import                                                       |
+| `importBinding`                   | The import declaration and specifier that solely declare a scope variable, or `null`      |
+| `referencedImport`                | The import an identifier refers to where it is written, or `null` when shadowed           |
+| `importedValue` / `ImportedValue` | The module and exported name `X` or `ns.X` reads through a value import, or `null`        |
+| `defaultSpecifier`                | The default specifier of an import, or `null`                                             |
+| `inlineTypeSpecifiers`            | The named specifiers written with an inline `type`                                        |
+| `inlineTypeKeywordRange`          | The inline `type` keyword of an import or export specifier, with the whitespace after it  |
+| `importTypeKeywordRange`          | The `type` keyword of an `import type` declaration, with the whitespace after it          |
+| `isTypeOnlyImport`                | Whether an import binding comes from `import type` or an inline `type` specifier          |
+| `importSpecifierRemovalRange`     | The range that removes a named specifier, or its declaration when it imports nothing else |
+| `asArray`                         | The value itself when it is an array, otherwise an array that holds it                    |
+| `listItemRemovalRange`            | The range that removes one item and one comma from a comma-separated list                 |
+| `reorderRewrite`                  | One replacement that writes consecutive nodes as ordered groups split by blank lines      |
 
 ### Comments
 

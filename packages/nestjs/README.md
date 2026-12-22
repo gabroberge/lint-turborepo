@@ -48,6 +48,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/no-request-scoped-lifecycle-hooks` | yes         |            | error   | A lifecycle hook on a request-scoped class, which Nest never calls                |
 | `nestjs/no-duplicate-routes`               | yes         |            | error   | A handler whose route an earlier handler of the same controller already answers   |
 | `nestjs/no-duplicate-decorators`           | yes         |            | error   | A decorator that stores one value applied more than once on the same target       |
+| `nestjs/no-redundant-inject`               |             | suggestion | warn    | `@Inject(X)` on a constructor parameter whose type is already `X`                 |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -284,3 +285,35 @@ Limitations:
 - `@Sse()` with an HTTP method decorator is not reported.
 - A decorator applied through `applyDecorators` or a local factory is not seen.
 - Accessor properties (`accessor`) are not checked.
+
+### `nestjs/no-redundant-inject`
+
+On a constructor parameter, `@Inject(UsersService) users: UsersService` names the token Nest already reads from the parameter's type. It does no harm, but it hides the parameters whose `@Inject()` carries a custom token or a `forwardRef`.
+
+```ts
+constructor(@Inject(UsersService) private readonly users: UsersService) {}
+```
+
+```
+`@Inject(UsersService)` repeats the parameter's type, which Nest already uses as the token when decorator metadata is emitted.
+```
+
+The rule checks the constructor of every class that has a decorator. It reports `@Inject(X)`, bound to its `@nestjs/common` import, when the parameter's type is the same name, alone or with type arguments (`@Inject(Repository) repository: Repository<User>`).
+
+Nothing is reported for a property, where `@Inject()` is required, for a token that differs from the type, for `forwardRef`, nor when the file declares the name as something other than a class value: a type-only import, or an interface beside a constant of the same name.
+
+```ts
+constructor(
+	@Inject(USERS_PORT) private readonly port: UsersPort,
+	@Inject(forwardRef(() => OrdersService)) private readonly orders: OrdersService
+) {}
+```
+
+A build without `emitDecoratorMetadata`, such as esbuild, or SWC without decorator metadata, needs every `@Inject()`. The rule does not read the compiler options, so it is not in `recommended` and has no autofix. The suggestion removes the decorator, and the `Inject` import when the decorator was its last use. It is offered when the type is a value import or a class declared in the file, not for a name the file does not declare.
+
+Limitations:
+
+- A value import that its module declares as both an interface and a constant, a common way to name a port, is reported although its `@Inject()` is needed.
+- A token written as a namespace member, `@Inject(services.UsersService)`, is not reported.
+- An undecorated class is not checked: TypeScript emits its parameter types only while a parameter is decorated.
+- With two reports in one file, each suggestion keeps the `Inject` import, which the other decorator still uses.

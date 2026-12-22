@@ -4,6 +4,7 @@ import { defineConfiguredPlugin } from "@gabroberge/oxlint-plugin";
 import { noDuplicateDecoratorsRule } from "./rules/no-duplicate-decorators/no-duplicate-decorators";
 import { noDuplicateRoutesRule } from "./rules/no-duplicate-routes/no-duplicate-routes";
 import { noManualFieldInstantiationRule } from "./rules/no-manual-field-instantiation/no-manual-field-instantiation";
+import { noRedundantInjectRule } from "./rules/no-redundant-inject/no-redundant-inject";
 import { noRequestScopedLifecycleHooksRule } from "./rules/no-request-scoped-lifecycle-hooks/no-request-scoped-lifecycle-hooks";
 import { noResWithoutPassthroughRule } from "./rules/no-res-without-passthrough/no-res-without-passthrough";
 import { noTypeOnlyInjectionRule } from "./rules/no-type-only-injection/no-type-only-injection";
@@ -14,6 +15,7 @@ const plugin: ConfiguredPlugin = defineConfiguredPlugin("nestjs", [
 	noDuplicateDecoratorsRule,
 	noDuplicateRoutesRule,
 	noManualFieldInstantiationRule,
+	noRedundantInjectRule,
 	noRequestScopedLifecycleHooksRule,
 	noResWithoutPassthroughRule,
 	noTypeOnlyInjectionRule,

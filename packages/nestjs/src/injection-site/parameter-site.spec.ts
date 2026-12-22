@@ -1,9 +1,9 @@
 import { visitCode } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import type { SiteSummary } from "../testing/site-summary";
-import { siteSummary } from "../testing/site-summary";
 import { parameterSite } from "./parameter-site";
+import type { SiteSummary } from "./testing/site-summary";
+import { siteSummary } from "./testing/site-summary";
 
 function expected(type: string | null, ...decorators: string[]): SiteSummary {
 	return { decorators, target: "parameter", type };
