@@ -47,6 +47,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/no-res-without-passthrough`        | yes         | suggestion | error   | A value returned by a handler that injects `@Res()` without `passthrough`         |
 | `nestjs/no-request-scoped-lifecycle-hooks` | yes         |            | error   | A lifecycle hook on a request-scoped class, which Nest never calls                |
 | `nestjs/no-duplicate-routes`               | yes         |            | error   | A handler whose route an earlier handler of the same controller already answers   |
+| `nestjs/no-duplicate-decorators`           | yes         |            | error   | A decorator that stores one value applied more than once on the same target       |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -248,3 +249,38 @@ Limitations:
 - Paths with a pattern, such as `:id(\\d+)`, are compared with their parameter names.
 - Paths are compared with their letter case, though Express ignores it by default.
 - With several controller prefixes, the message names the route under the first one.
+
+### `nestjs/no-duplicate-decorators`
+
+Some NestJS decorators store one value, so applying one twice on the same target silently drops the other. Decorators run from the last to the first, so the one written first wins. With NestJS 12.7, `@Controller("a") @Controller("b")` gives the path `a`, `@HttpCode(201) @HttpCode(202)` gives 201, and a handler under `@Get("both") @Post("both")` answers `GET` only.
+
+```ts
+@HttpCode(200)
+@HttpCode(204)
+remove() {}
+```
+
+```
+`@HttpCode()` is applied more than once on `remove` and only the first one counts.
+```
+
+The rule reports the second and later applications on a class, a method, a property or a parameter. It checks `Catch`, `Controller`, `Global`, `HttpCode`, `Injectable`, `Module`, `Redirect`, `Render`, `Sse` and `Version`, each bound to its `@nestjs/common` import, an alias or a namespace import included. The HTTP method decorators are one group: `@Get()` twice is reported, with a hint to pass the paths as an array, and so is `@Get()` with `@Post()`.
+
+Nothing is reported for decorators that accumulate, such as `@UseGuards`, `@UseInterceptors`, `@UsePipes`, `@UseFilters`, `@Header` and `@SetMetadata`, for a local decorator named like a checked one, nor for two different decorators such as `@Injectable()` with `@Controller()`.
+
+`additionalDecorators` adds names to the list, for decorators that cannot be recognized by their import, such as those made with `Reflector.createDecorator` or `DiscoveryService.createDecorator`. A name matches the decorator as it is written, `Roles` for `@Roles()` and for `@decorators.Roles()`. Which application wins depends on the decorator, so the message does not say.
+
+```js
+{
+	rules: {
+		"nestjs/no-duplicate-decorators": ["error", { additionalDecorators: ["Roles"] }]
+	}
+}
+```
+
+Limitations:
+
+- `@Module()` stores each property of its argument apart: the first one wins for the properties both declare, and the others are kept.
+- `@Sse()` with an HTTP method decorator is not reported.
+- A decorator applied through `applyDecorators` or a local factory is not seen.
+- Accessor properties (`accessor`) are not checked.

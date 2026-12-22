@@ -1,4 +1,5 @@
 export { controllerRoutes } from "./controller-routes";
+export { httpMethodFromDecoratorName } from "./decorator/http-method-from-decorator-name";
 export type { HandlerRoute, RouteHandler } from "./handler/route-handler";
 export { routeIdentities } from "./handler/route-identities";
 export type { RouteIdentity } from "./handler/route-identities";
