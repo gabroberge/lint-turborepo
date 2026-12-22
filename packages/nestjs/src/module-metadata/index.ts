@@ -1,3 +1,4 @@
+export { annotatedProviders } from "./estree/annotated-providers";
 export type { LocatedEntry } from "./estree/located-entry";
 export { moduleDefinitionOf } from "./estree/module-definition-of";
 export type { MetadataList } from "./model/metadata-list";

@@ -50,6 +50,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/no-duplicate-decorators`           | yes         |            | error   | A decorator that stores one value applied more than once on the same target       |
 | `nestjs/no-redundant-inject`               |             | suggestion | warn    | `@Inject(X)` on a constructor parameter whose type is already `X`                 |
 | `nestjs/no-duplicate-provider-token`       | yes         |            | error   | A provider whose token an earlier provider of the same array already registers    |
+| `nestjs/no-mismatched-factory-inject`      | yes         |            | error   | A factory provider whose parameters and `inject` tokens do not match by position  |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -352,3 +353,55 @@ Limitations:
 
 - Each array is checked on its own: the providers of `@Module` are not compared with those a static method returns, nor those of two modules with each other.
 - Providers written through a variable, or in an array built outside the decorator, are not read.
+
+### `nestjs/no-mismatched-factory-inject`
+
+A factory provider receives the providers listed in `inject`, by position. With NestJS 12.7, a parameter without a token is `undefined`, with no error, and a token without a parameter is still resolved, so the application fails at startup when it is not available, for a value the factory never uses. TypeScript reports neither, since `useFactory` is typed `(...args: any[]) => any`.
+
+```ts
+@Module({
+	providers: [
+		{
+			provide: MAILER,
+			useFactory: (config: ConfigService, logger: Logger) => new Mailer(config, logger),
+			inject: [ConfigService]
+		},
+		{
+			provide: CLOCK,
+			useFactory: (config: ConfigService) => new Clock(config),
+			inject: [ConfigService, Logger]
+		}
+	]
+})
+export class MailerModule {}
+```
+
+```
+`logger` has no token in `inject`, so the factory receives `undefined`. Add its token at index 1.
+`Logger`, at index 1 of `inject`, is resolved for this factory, which has no parameter to receive it. Remove it from `inject`.
+```
+
+The rule checks a provider object with `provide` and a `useFactory` written in place as an arrow function or a function expression. It finds the object in the `providers` array of `@Module`, in the one of each object a static method of the module class returns for it, and in a variable annotated `Provider`, `FactoryProvider` or an array of one of them:
+
+```ts
+export const mailerProvider: FactoryProvider = {
+	provide: MAILER,
+	useFactory: (config: ConfigService) => new Mailer(config)
+};
+```
+
+A provider without `inject` has an empty list, and `{ token: Logger, optional: true }` is one position. A parameter that is destructured is reported as `This parameter`.
+
+Nothing is reported for:
+
+- a parameter with a default value, which applies when Nest passes `undefined`;
+- a factory with a rest parameter, such as `(...queues: Queue[]) => queues`;
+- a factory defined elsewhere, such as `useFactory: createMailer`;
+- an `inject` that is not an array literal, or that has a spread;
+- an object without both `provide` and `useFactory`, whatever its annotation.
+
+Limitations:
+
+- Whether each token matches the type of its parameter is not checked.
+- `Provider` and `FactoryProvider` are recognized by name, wherever they are declared.
+- A provider object written anywhere else is not checked: an argument of `Test.createTestingModule`, the value a function returns, an array in a variable without an annotation.
