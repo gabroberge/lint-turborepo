@@ -1,8 +1,10 @@
 import { lines } from "@gabroberge/oxlint-testing";
 
 const IMPORTS = [
+	'import { NgIf } from "@angular/common";',
 	'import { Component, computed, input, linkedSignal, model, resource, signal } from "@angular/core";',
 	'import { toSignal } from "@angular/core/rxjs-interop";',
+	'import type { FieldState, ReadonlyFieldTree } from "@angular/forms/signals";',
 	'import { form } from "@angular/forms/signals";',
 	'import { of } from "rxjs";',
 	"",
@@ -43,6 +45,10 @@ const MEMBERS = [
 	"	readonly store = new Store();",
 	'	readonly account = signal({ email: "" });',
 	"	readonly accountForm = form(this.account);",
+	"	readonly readonlyEmail: ReadonlyFieldTree<string> = this.accountForm.email;",
+	"	emailState(): FieldState<string> {",
+	"		return this.accountForm.email();",
+	"	}",
 	"	readonly order = { total: 1 };",
 	"	readonly pick = (id: number): number => id;",
 	"	formatTotal(order: { total: number }): string {",
@@ -68,7 +74,7 @@ const MEMBERS = [
 export function componentSource(metadata: string): string {
 	return lines(
 		...IMPORTS,
-		`@Component({ selector: "app-root", ${metadata} })`,
+		`@Component({ imports: [NgIf], selector: "app-root", ${metadata} })`,
 		"export class AppComponent {",
 		...MEMBERS,
 		"}"

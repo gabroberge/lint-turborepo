@@ -1,15 +1,13 @@
-import templateParser from "@angular-eslint/template-parser";
 import { offsetPosition } from "@gabroberge/oxlint-estree";
-import { eslintRule, lintAndFix, singleRuleConfig } from "@gabroberge/oxlint-testing";
-import typescriptParser from "@typescript-eslint/parser";
-import { Linter } from "eslint";
+import { lines, lintAndFix, singleRuleConfig } from "@gabroberge/oxlint-testing";
 import { readFileSync } from "node:fs";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { noTemplateMethodCallsRule } from "./no-template-method-calls";
 import { componentSource } from "./testing/component-source";
 import { inlineComponent } from "./testing/inline-component";
 import { lint } from "./testing/lint";
+import { lintTemplate } from "./testing/lint-template";
 import { templateFileDir } from "./testing/template-file-dir";
 
 const methodCall = {
@@ -24,7 +22,7 @@ describe("no-template-method-calls meta", () => {
 		expect(noTemplateMethodCallsRule.defaultSeverity).toBe("error");
 	});
 
-	it("is not recommended, since it needs type information", () => {
+	it("is not recommended, since it compiles the Angular project", () => {
 		expect.assertions(1);
 
 		expect(noTemplateMethodCallsRule.meta?.docs?.recommended).toBe(false);
@@ -102,6 +100,7 @@ describe("no-template-method-calls", { timeout: 30_000 }, () => {
 				"user().greet"
 			],
 			["a call inside a signal read's argument", "{{ title(formatTotal(order)) }}", "formatTotal"],
+			["a method that returns a Signal Forms field state", "{{ emailState().value() }}", "emailState"],
 			[
 				"a method of a @for variable",
 				"@for (item of items(); track item.id) { <p>{{ item.label() }}</p> }",
@@ -156,14 +155,62 @@ describe("no-template-method-calls", { timeout: 30_000 }, () => {
 			]);
 		});
 
-		it("reports on the template literal when escapes shift positions", () => {
+		it("reports the call at its position when escapes shift the template's offsets", () => {
 			expect.assertions(1);
 
 			const code = componentSource(String.raw`template: "<p>\u0041</p>{{ isValid() }}"`);
-			const templateStart = code.indexOf('"<p>');
 
 			expect(lint(code).messages).toMatchObject([
-				{ ...methodCall, column: templateStart - code.lastIndexOf("\n", templateStart) }
+				{ ...methodCall, ...offsetPosition(code, code.indexOf("isValid()")) }
+			]);
+		});
+
+		it("reports a call Angular recovers from a template that does not parse", () => {
+			expect.assertions(1);
+
+			expect(lint(inlineComponent("<p>{{ isValid( }}</p>")).messages).toMatchObject([
+				{ ...methodCall, message: expect.stringContaining("`isValid`") as string }
+			]);
+		});
+
+		it("reports a call of a component whose decorator has an error, as while it is edited", () => {
+			expect.assertions(1);
+
+			const code = inlineComponent("{{ isValid() }} {{ title() }}").replace(
+				"imports: [NgIf]",
+				"imports: [NgIf, Missing]"
+			);
+
+			expect(lint(code).messages).toMatchObject([{ message: expect.stringContaining("`isValid`") as string }]);
+		});
+
+		it("leaves a call of an inline template that a TypeScript comment disables", () => {
+			expect.assertions(1);
+
+			const code = inlineComponent("{{ isValid() }}").replace(
+				"@Component(",
+				"// eslint-disable-next-line angular/no-template-method-calls\n@Component("
+			);
+
+			expect(lint(code).messages).toStrictEqual([]);
+		});
+
+		it("reports the calls of each component of the file", () => {
+			expect.assertions(1);
+
+			const code = lines(
+				inlineComponent("{{ isValid() }}"),
+				'@Component({ selector: "app-other", template: `{{ format() }}` })',
+				"export class OtherComponent {",
+				"	format(): string {",
+				'		return "";',
+				"	}",
+				"}"
+			);
+
+			expect(lint(code).messages).toMatchObject([
+				{ message: expect.stringContaining("`isValid`") as string },
+				{ message: expect.stringContaining("`format`") as string }
 			]);
 		});
 	});
@@ -196,17 +243,12 @@ describe("no-template-method-calls", { timeout: 30_000 }, () => {
 			["an unknown name", "{{ missing() }}"],
 			["a signal in a @for track expression", "@for (item of items(); track title()) { <p></p> }"],
 			["a Signal Forms field state", "{{ accountForm().value() }}"],
-			["a nested Signal Forms field state", "@if (accountForm.email().invalid()) { <p>Invalid</p> }"]
+			["a nested Signal Forms field state", "@if (accountForm.email().invalid()) { <p>Invalid</p> }"],
+			["a readonly Signal Forms field state", "{{ readonlyEmail().value() }}"]
 		])("does not report %s", (_name, template) => {
 			expect.assertions(1);
 
 			expect(lint(inlineComponent(template)).messages).toStrictEqual([]);
-		});
-
-		it("ignores a template that does not parse", () => {
-			expect.assertions(1);
-
-			expect(lint(inlineComponent("<p>{{ isValid( }}</p>")).messages).toStrictEqual([]);
 		});
 
 		it("ignores a decorator other than @Component", () => {
@@ -216,35 +258,11 @@ describe("no-template-method-calls", { timeout: 30_000 }, () => {
 
 			expect(lint(code).messages).toStrictEqual([]);
 		});
-	});
 
-	describe("templateUrl", () => {
-		it("leaves a template file next to the component to the template file's own lint", () => {
+		it("leaves a template file to the template file's own lint", () => {
 			expect.assertions(1);
 
 			expect(lint(componentSource('templateUrl: "./sibling.html"')).messages).toStrictEqual([]);
-		});
-
-		it("reports a method call of a template file in another directory on templateUrl, with its position in the file", () => {
-			expect.assertions(1);
-
-			const code = componentSource('templateUrl: "./templates/method-call.html"');
-
-			expect(lint(code).messages).toMatchObject([
-				{
-					message: expect.stringContaining(
-						"`formatTotal` is called in the template at method-call.html:2:7"
-					) as string,
-					messageId: "methodCallInTemplateFile",
-					...offsetPosition(code, code.indexOf('"./templates/method-call.html"'))
-				}
-			]);
-		});
-
-		it("accepts a template file in another directory that only reads signals", () => {
-			expect.assertions(1);
-
-			expect(lint(componentSource('templateUrl: "./templates/signal-read.html"')).messages).toStrictEqual([]);
 		});
 
 		it("ignores a template file that does not exist", () => {
@@ -262,7 +280,7 @@ describe("no-template-method-calls", { timeout: 30_000 }, () => {
 		])("reports a method call in %s", (_name, binding, callee) => {
 			expect.assertions(1);
 
-			expect(lint(componentSource(`host: { ${binding} }`)).messages).toMatchObject([
+			expect(lint(componentSource(`host: { ${binding} }, template: ""`)).messages).toMatchObject([
 				{ ...methodCall, message: expect.stringContaining(`\`${callee}\``) as string }
 			]);
 		});
@@ -270,7 +288,7 @@ describe("no-template-method-calls", { timeout: 30_000 }, () => {
 		it("reports the call at its position in the binding", () => {
 			expect.assertions(1);
 
-			const code = componentSource('host: { "[class.active]": "isValid()" }');
+			const code = componentSource('host: { "[class.active]": "isValid()" }, template: ""');
 			const position = offsetPosition(code, code.indexOf("isValid()"));
 
 			expect(lint(code).messages).toMatchObject([{ ...position, endColumn: position.column + 9 }]);
@@ -279,54 +297,106 @@ describe("no-template-method-calls", { timeout: 30_000 }, () => {
 		it.each([
 			["a signal read", '"[class.saving]": "saving()"'],
 			["an event binding", '"(click)": "save()"'],
-			["a static attribute", '"role": "button"'],
-			["a binding that does not parse", '"[title]": "isValid("']
+			["a static attribute", '"role": "button"']
 		])("does not report %s", (_name, binding) => {
 			expect.assertions(1);
 
-			expect(lint(componentSource(`host: { ${binding} }`)).messages).toStrictEqual([]);
+			expect(lint(componentSource(`host: { ${binding} }, template: ""`)).messages).toStrictEqual([]);
 		});
-	});
 
-	describe("in a single run", () => {
-		it("leaves the component file its program once its template file is linted", () => {
+		it("reports a member the component inherits", () => {
 			expect.assertions(1);
 
-			const parserOptions = { project: ["tsconfig.json"], tsconfigRootDir: templateFileDir };
-			const plugins = {
-				angular: { rules: { "no-template-method-calls": eslintRule(noTemplateMethodCallsRule) } }
-			};
-			const rules: Linter.RulesRecord = { "angular/no-template-method-calls": "error" };
-			const config: Linter.Config[] = [
-				{ files: ["**/*.html"], languageOptions: { parser: templateParser, parserOptions }, plugins, rules },
-				{ files: ["**/*.ts"], languageOptions: { parser: typescriptParser, parserOptions }, plugins, rules }
+			const panel = `${templateFileDir}/panel.ts`;
+			const config = [
+				singleRuleConfig("angular", "no-template-method-calls", noTemplateMethodCallsRule, "error")
 			];
-			const linter = new Linter({ configType: "flat" });
-			const lintFile = (file: string): Linter.LintMessage[] =>
-				linter.verify(readFileSync(file, "utf8"), config, { filename: file });
 
-			vi.stubEnv("CI", "true");
-			lintFile(`${templateFileDir}/panel.html`);
-			const messages = lintFile(`${templateFileDir}/panel.ts`);
-			vi.unstubAllEnvs();
-
-			expect(messages).toMatchObject([
+			expect(lintAndFix(readFileSync(panel, "utf8"), config, panel).messages).toMatchObject([
 				{ ...methodCall, message: expect.stringContaining("`isActive`") as string }
 			]);
 		});
 	});
 
-	describe("without type information", () => {
-		it("throws an error that asks for typed linting", () => {
+	describe("template files", () => {
+		const card = `${templateFileDir}/card.html`;
+
+		it("leaves a call that an HTML comment of the template file disables", () => {
 			expect.assertions(1);
 
-			const config = [
-				singleRuleConfig("angular", "no-template-method-calls", noTemplateMethodCallsRule, "error")
-			];
-
-			expect(() => lintAndFix(inlineComponent("{{ title() }}"), config, "component.ts")).toThrow(
-				/needs type information/u
+			const code = lines(
+				"<!-- eslint-disable-next-line angular/no-template-method-calls -->",
+				"<p>{{ format(title()) }}</p>",
+				"<p>{{ format(title()) }}</p>"
 			);
+
+			expect(lintTemplate(code, card)).toMatchObject([{ line: 3 }]);
+		});
+
+		it("reports a method call where the template file writes it", () => {
+			expect.assertions(1);
+
+			const code = lines("<h1>{{ title() }}</h1>", "", "\t<p>{{ format(title()) }}</p>");
+
+			expect(lintTemplate(code, card)).toMatchObject([
+				{
+					column: 8,
+					endColumn: 23,
+					endLine: 3,
+					line: 3,
+					message:
+						"`format` is called in the template. Read a signal, a computed signal or a pure pipe instead of calling a method.",
+					messageId: "methodCall"
+				}
+			]);
+		});
+
+		it("accepts a template file that only reads signals", () => {
+			expect.assertions(1);
+
+			expect(lintTemplate("<h1>{{ title() }}</h1>", card)).toStrictEqual([]);
+		});
+
+		it("reports a template file in another directory than its component", () => {
+			expect.assertions(1);
+
+			expect(lintTemplate("<p>{{ format('') }}</p>", `${templateFileDir}/views/remote.html`)).toMatchObject([
+				{ messageId: "methodCall" }
+			]);
+		});
+
+		it("reports nothing in a template file no component names", () => {
+			expect.assertions(1);
+
+			expect(lintTemplate("<p>{{ format() }}</p>", `${templateFileDir}/orphan.html`)).toStrictEqual([]);
+		});
+
+		describe("shared by several components", () => {
+			const shared = `${templateFileDir}/shared.html`;
+
+			it("reports once a call that is a method in every component", () => {
+				expect.assertions(1);
+
+				expect(lintTemplate("<p>{{ format() }}</p>", shared)).toMatchObject([{ messageId: "methodCall" }]);
+			});
+
+			it("names the components in which a call is a method, when it is a signal read in another", () => {
+				expect.assertions(1);
+
+				expect(lintTemplate("<p>{{ title() }}</p>", shared)).toMatchObject([
+					{
+						message:
+							"`title` is called in the template, and is a method in `Second`. Read a signal, a computed signal or a pure pipe instead of calling a method.",
+						messageId: "methodCallInComponents"
+					}
+				]);
+			});
+
+			it("accepts a call that is a signal read in every component", () => {
+				expect.assertions(1);
+
+				expect(lintTemplate("<p>{{ label() }}</p>", shared)).toStrictEqual([]);
+			});
 		});
 	});
 });

@@ -1,10 +1,11 @@
 import { sourceFrom } from "@gabroberge/typescript-ast";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { boundClass } from "./bound-class";
 
 function boundClassName(code: string, name: string): string | null {
-	const source = sourceFrom(code);
+	const source = sourceFrom(ts, code);
 	const [statement] = source.statements;
 	if (statement === undefined) {
 		throw new Error(`No statement in: ${code}`);

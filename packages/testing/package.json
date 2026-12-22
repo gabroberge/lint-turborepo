@@ -23,9 +23,6 @@
 	"dependencies": {
 		"@oxlint/plugins": "^1.86.0"
 	},
-	"devDependencies": {
-		"@gabroberge/typescript-ast": "workspace:*"
-	},
 	"peerDependencies": {
 		"eslint": "^10.13.0",
 		"typescript": "^6.0.3",

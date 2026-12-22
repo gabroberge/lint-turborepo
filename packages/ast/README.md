@@ -1,35 +1,46 @@
 # @gabroberge/typescript-ast
 
-TypeScript compiler-API helpers for class declarations, modifiers, property names, and snippet parsing.
+TypeScript compiler-API helpers for class declarations, modifiers, property names, types, symbols, and snippet parsing.
 
 ## Install
 
 ```bash
-npm install @gabroberge/typescript-ast
+npm install @gabroberge/typescript-ast typescript
 ```
+
+`typescript` is a peer dependency. The package never loads it: a helper that needs the compiler API at run time takes the TypeScript instance as its first argument, so the nodes, types and symbols it reads are checked with the instance that made them.
 
 ## Usage
 
 ```ts
 import { classFrom, isExported, isStatic, propertyName } from "@gabroberge/typescript-ast";
+import ts from "typescript";
 
-const node = classFrom("export class Example { static flag = true; }");
+const node = classFrom(ts, "export class Example { static flag = true; }");
 const flag = node.members[0];
 
-isExported(node);
-isStatic(flag);
-propertyName(flag.name);
+isExported(ts, node);
+isStatic(ts, flag);
+propertyName(ts, flag.name);
 ```
 
 ## Exports
 
-| Export               | Role                                                    |
-| -------------------- | ------------------------------------------------------- |
-| `sourceFrom`         | Parse a TypeScript snippet into a source file           |
-| `classDeclarationOf` | The first class declaration in a source file, or `null` |
-| `classFrom`          | The class in a snippet, or throw                        |
-| `hasModifier`        | Whether a node has a given modifier                     |
-| `isExported`         | Whether a node is exported                              |
-| `isStatic`           | Whether a member is `static`                            |
-| `propertyName`       | A static property name, `"computed"`, or `null`         |
-| `unwrapExpression`   | Strip grouping and other transparent wrappers           |
+| Export                | Role                                                             |
+| --------------------- | ---------------------------------------------------------------- |
+| `TypeScript`          | The type of a TypeScript instance, `typeof import("typescript")` |
+| `sourceFrom`          | Parse a TypeScript snippet into a source file                    |
+| `classDeclarationOf`  | The first class declaration in a source file, or `null`          |
+| `classDeclarations`   | Every class declaration of a source file, nested ones included   |
+| `classFrom`           | The class in a snippet, or throw                                 |
+| `hasModifier`         | Whether a node has a given modifier                              |
+| `isExported`          | Whether a node is exported                                       |
+| `isStatic`            | Whether a member is `static`                                     |
+| `propertyName`        | A static property name, `"computed"`, or `null`                  |
+| `unwrapExpression`    | Strip grouping and other transparent wrappers                    |
+| `unionConstituents`   | The constituents of a union type, or the type itself             |
+| `computedKeySymbols`  | The symbols that key a property written with a computed name     |
+| `declaringTypeAlias`  | The type alias that writes a call signature, or `undefined`      |
+| `isDeclaredInPackage` | Whether a node is written in a file of an installed package      |
+
+`unionConstituents` and `isDeclaredInPackage` only read what they are given and take no TypeScript instance.

@@ -1,16 +1,18 @@
 import type { PropertyName } from "typescript";
-import { isIdentifier, isNumericLiteral, isPrivateIdentifier, isStringLiteral } from "typescript";
 
-export function propertyName(name: PropertyName): string | null {
-	if (isIdentifier(name)) {
+import type { TypeScript } from "../typescript";
+
+/** The text of a static property name, `"computed"` for a computed one, or `null` for a private one. */
+export function propertyName(ts: TypeScript, name: PropertyName): string | null {
+	if (ts.isIdentifier(name)) {
 		return name.text;
 	}
 
-	if (isStringLiteral(name) || isNumericLiteral(name)) {
+	if (ts.isStringLiteral(name) || ts.isNumericLiteral(name)) {
 		return name.text;
 	}
 
-	if (isPrivateIdentifier(name)) {
+	if (ts.isPrivateIdentifier(name)) {
 		return null;
 	}
 

@@ -198,11 +198,13 @@ The decorator is recognized by name, not by its import, and only a metadata obje
 
 Reports a method call in a component template, such as `{{ formatTotal(order) }}`, `@if (isValid())` or `[class.active]="isActive(item)"`, and allows signal reads such as `{{ title() }}` or `@for (item of items(); track item.id)`. It replaces `@angular-eslint/template/no-call-expression`, which compares names only and cannot tell the two apart.
 
-The rule lints both kinds of files. In a component's `.ts` file, it checks the inline `template` and the `host` bindings of `@Component`. In an `.html` file, it checks the template against each component next to it that names it in `templateUrl`, and reports each call where the HTML writes it. Either way, it parses the template with `@angular/compiler`, then asks the TypeScript type checker for the type of each callee. A callee is a signal when its type carries Angular's `SIGNAL` brand, so `signal`, `input`, `input.required`, `model`, `computed`, `linkedSignal`, `toSignal`, a resource's `value` and any `Signal<T>` are allowed, including through a chain such as `user().name()` or `store.items()`.
+The rule lints both kinds of files. In a component's `.ts` file, it checks the inline `template` and the `host` bindings of `@Component`. In an `.html` file, it checks the template for each component that names it in `templateUrl`, wherever that component is, and reports each call where the HTML writes it.
 
-It needs type information, so it runs only under ESLint with typescript-eslint and `parserOptions.projectService` (or `project`). Without it, or under Oxlint, it throws. It is not in `configs.recommended`. `configs.all` turns it on, so use `configs.all` only in a typed config. `@angular/compiler` is a peer dependency.
+Types come from Angular's own compiler. The rule compiles the project with `@angular/compiler-cli`, as `ng build` does, and reads the type that Angular's template type-checking gives each callee. A callee is a signal when its type carries Angular's `SIGNAL` brand, so `signal`, `input`, `input.required`, `model`, `computed`, `linkedSignal`, `toSignal`, a resource's `value` and any `Signal<T>` are allowed, including through a chain such as `user().name()` or `store.items()`.
 
-The `.html` files need their own config, with a template parser such as `@angular-eslint/template-parser`, and `configs.templates`. To type a template, the rule parses its component with `@typescript-eslint/parser`, an optional peer dependency that typescript-eslint installs. It uses the `parserOptions` of the `.html` config when they set `projectService` or `project`, so the component shares the program of the `.ts` files; otherwise, it uses the project service from the working directory.
+It needs Angular 22 or later, with `@angular/compiler-cli` and `typescript` as peer dependencies, which an Angular project already installs. It does not need typed linting: `parserOptions.projectService` and `project` are not read. It is not in `configs.recommended`, since it compiles the project; `configs.all` turns it on.
+
+The `.html` files need their own config, with a template parser such as `@angular-eslint/template-parser`, and `configs.templates`. Under Oxlint, which does not lint HTML files, the rule checks inline templates and host bindings only.
 
 ```js
 import angular from "@gabroberge/eslint-plugin-angular";
@@ -214,39 +216,53 @@ export default defineConfig(
 	{
 		files: ["**/*.ts"],
 		extends: [angular.configs.all],
-		languageOptions: {
-			parser: tseslint.parser,
-			parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname }
-		}
+		languageOptions: { parser: tseslint.parser }
 	},
 	{
 		files: ["**/*.html"],
+		ignores: ["**/index.html"],
 		extends: [angularEslint.configs.templateAll, angular.configs.templates]
 	}
 );
 ```
 
-What is not reported:
+#### Projects
 
-- Event bindings, such as `(click)="save()"`: calling a method is what a handler is for.
-- A callee whose type is unknown. A callee of unknown type is never reported.
-- `$any(x)`, and anything called on its result.
-- `let-x` variables of an `ng-template`, whose type comes from the directive that renders it.
-- A `#ref` that names a directive (`#form="ngForm"`) or sits on an element whose name has a dash, which may be a component. A `#ref` on a native element, such as `<input #box>`, is typed as that element. A component matched by an attribute selector on a native element is not detected.
-- A `@for` collection that is not array-like, such as a `Set` or a `Map`: its items have no known type.
-- Signal Forms fields: `form()` and `form.email()` return a `FieldState`, which reads reactive state.
-- `@HostBinding` members, and the `host` of a `@Directive`. Pipe results.
+A file belongs to the project of the nearest `tsconfig.json` above it, or to a project that this file references, directly or through another project. The first of them that holds the component file, or a component for the template file, types it. This matches what the Angular CLI generates: a `tsconfig.json` that references `tsconfig.app.json` and `tsconfig.spec.json`. A file that none of these projects holds is not checked.
 
-Names the template declares take the type of what declares them: the value of a `@let`, the items of a `@for` collection, the condition of an `@if (…; as x)` and the native element of a `#ref`. So `item.label()` inside `@for (item of items(); …)` is reported when `label` is a method, and allowed when it is a signal. A local name that shadows a component member is not mistaken for it. Keyed reads are followed too: `items()[0].label()`.
+A `tsconfig` file that cannot be used, because it does not parse, extends a file that does not exist or sets an invalid option, stops the lint with an error that names it. A project the rule could not read would otherwise look clean.
 
-Beyond the template, the rule checks the `track` expression of `@for` and the property bindings of the decorator's `host` object, such as `"[class.active]": "isActive()"`.
+A component with an error is still checked. While its decorator imports a name that does not resolve, for instance, its template is typed with what Angular could resolve, and what it could not resolve is not reported.
+
+Each project is compiled once per ESLint process, on the first file that needs it, then updated from the previous compilation when a file changes. A change to its `tsconfig` file, or to a file it extends, compiles it again from scratch. An HTML file that is not a template, such as `index.html`, makes the rule compile every candidate project before giving up, so leave it out of the `.html` config.
+
+#### What is reported
 
 Methods on a non-signal value are reported, including `resource.hasValue()`, a `protected` method and a function-valued property.
 
-A call in an inline template is reported at its position. When an escape sequence in the string shifts positions, it is reported on the whole template. A call in a `templateUrl` file is reported in that file. An inline template that angular-eslint's `processInlineTemplates` extracts is skipped, since the `.ts` file reports it.
+Names the template declares are typed as Angular types them: the value of a `@let`, the items of a `@for` collection, the alias of an `@if (…; as x)` or of `*ngIf="… as x"`, a `#ref` and a `let-x` variable. So `item.label()` inside `@for (item of items(); …)` is reported when `label` is a method, and allowed when it is a signal. A local name that shadows a component member is not mistaken for it.
 
-The component of a template file is searched for in the template's directory only. A template file in another directory, such as `templateUrl: "../card.html"`, is checked from the component instead: its calls are reported on `templateUrl`, with the line and column in the HTML file.
+Beyond the template, the rule checks the `track` expression of `@for` and the property bindings of the decorator's `host` object, such as `"[class.active]": "isActive()"`.
 
-A template file is typed against its components as saved on disk. ESLint's cache does not track the component either: after changing only the component, lint its templates without `--cache`, or edit them, to see the change. In an editor, an open template is checked again once it is edited or reopened.
+A call is reported at its position in the inline template, the host binding or the template file. An inline template that angular-eslint's `processInlineTemplates` extracts is skipped, since the `.ts` file reports it.
 
-The rule parses a template file's components outside typescript-eslint's single run, so ESLint's own lint of those components keeps their program. `TSESTREE_SINGLE_RUN=true` forces the single run on every parse: with it and `parserOptions.project`, a component linted after its template file is typed without its imports. Leave that variable unset, or use `projectService`.
+When several components share a template file, the template is typed once for each of them. A call that is a method for every component is reported as usual. A call that is a method for only some of them is reported once, and the message names those components.
+
+#### What is not reported
+
+- Event bindings, such as `(click)="save()"`: calling a method is what a handler is for.
+- A callee that Angular types as `any`: `$any(x)` and anything called on its result, a name the component does not declare, or a `let-x` variable whose directive does not type its context.
+- A binding to a directive or component that the component does not import. Angular rejects that template and does not type the expression.
+- Signal Forms fields: `form()` and `form.email()` return a `FieldState`, which reads reactive state. A method of the component that returns a `FieldState` is still a method.
+- `@HostBinding` members, and the `host` of a `@Directive`.
+
+#### Limitations
+
+ESLint hands a rule one file at a time and nothing else, which sets these limits:
+
+- An unsaved change to a component is used for its template files once ESLint has linted that component. An editor does not lint a template file again when only its component changes, so the template's reports update once the template is edited or reopened.
+- A file closed without saving keeps its unsaved content in the ESLint process until the file is linted again or changes on disk.
+- ESLint's cache does not know that a template file depends on its component. After changing only the component, lint its templates without `--cache`.
+- A change on disk is seen through the file's modification time, read at most once per second. A change to `node_modules` needs a restart of the ESLint process.
+- With `--concurrency`, each worker compiles the projects it needs. The reports are the same, but memory grows with the number of workers and the run is not faster: on 2,400 files, four workers took as long as one and three times the memory.
+- A call in an inline template is reported in the `.ts` file, so it is disabled with a TypeScript comment, such as `// eslint-disable-next-line` above a one-line template or `/* eslint-disable */` and `/* eslint-enable */` around a longer one. An HTML comment inside an inline template has no effect on this rule. In a template file, `<!-- eslint-disable-next-line -->` works as usual.

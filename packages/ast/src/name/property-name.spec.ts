@@ -1,11 +1,12 @@
 import type { PropertyName } from "typescript";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { classFrom } from "../class/class-from";
 import { propertyName } from "./property-name";
 
 function memberName(member: string): PropertyName {
-	const [declared] = classFrom(`class Dto { ${member}; }`).members;
+	const [declared] = classFrom(ts, `class Dto { ${member}; }`).members;
 	if (declared?.name === undefined) {
 		throw new Error("memberName: expected a named member");
 	}
@@ -21,18 +22,18 @@ describe(propertyName, () => {
 	])("returns the text of %s", (_kind, member, expected) => {
 		expect.assertions(1);
 
-		expect(propertyName(memberName(member))).toBe(expected);
+		expect(propertyName(ts, memberName(member))).toBe(expected);
 	});
 
 	it("returns null for a private name", () => {
 		expect.assertions(1);
 
-		expect(propertyName(memberName("#field"))).toBeNull();
+		expect(propertyName(ts, memberName("#field"))).toBeNull();
 	});
 
 	it("returns computed for a computed name", () => {
 		expect.assertions(1);
 
-		expect(propertyName(memberName("[key]"))).toBe("computed");
+		expect(propertyName(ts, memberName("[key]"))).toBe("computed");
 	});
 });

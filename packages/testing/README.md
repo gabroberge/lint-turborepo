@@ -7,7 +7,8 @@ Test helpers shared by the lint plugin packages. Private: it is not published, a
 | `lines`                     | Join source lines with `\n`, ending with a newline                                          |
 | `classSource`               | An exported class's source, with each member row indented by a tab                          |
 | `eslintRule`                | Hand an oxlint rule to ESLint's `Linter` in a rule test                                     |
-| `typeAwareRuleConfig`       | A one-rule ESLint config with typed linting, from a fixture directory's `tsconfig.json`     |
+| `withTemporaryDirectory`    | Run a callback with a new directory holding the given files, removed afterwards             |
+| `writeFileLater`            | Write a file with a later modification time, as a save a moment later would                 |
 | `typedSource`               | A TypeScript checker over in-memory code, and the type of its top-level declarations        |
 | `instanceOf`                | A value typed as an instance of a class, or a thrown error that fails the test's setup      |
 | `recordingContext`          | A rule context that records its reports, for testing a reporting helper without linting     |

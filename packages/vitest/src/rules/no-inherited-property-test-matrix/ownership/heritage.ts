@@ -1,6 +1,6 @@
 import { unwrapExpression } from "@gabroberge/typescript-ast";
 import type { ClassLikeDeclaration } from "typescript";
-import { SyntaxKind, isIdentifier } from "typescript";
+import ts, { SyntaxKind, isIdentifier } from "typescript";
 
 export type Heritage = { kind: "name"; name: string } | { kind: "none" } | { kind: "uncertain" };
 
@@ -19,7 +19,7 @@ export function heritageOf(node: ClassLikeDeclaration): Heritage {
 		return { kind: "uncertain" };
 	}
 
-	const expression = unwrapExpression(extended.expression);
+	const expression = unwrapExpression(ts, extended.expression);
 	if (!isIdentifier(expression)) {
 		return { kind: "uncertain" };
 	}

@@ -9,9 +9,9 @@
 	"supportEntry": ["sheriff.config.ts"],
 	// Fixtures are code the tests lint, not code of the project.
 	"ignorePatterns": ["packages/*/fixtures/**"],
-	// The type-aware Angular rule's tests type their component sources against these packages,
+	// The Angular plugin's tests compile their component sources against these packages,
 	// which only the linted fixture code imports.
-	"ignoreDependencies": ["@angular/core", "@angular/forms", "rxjs"],
+	"ignoreDependencies": ["@angular/common", "@angular/core", "@angular/forms", "rxjs"],
 	"duplicates": {
 		// Label clone groups in shared and rule-local test helpers as `test`, so they read
 		// apart from production clones. Specs stay excluded by Fallow's default ignores.

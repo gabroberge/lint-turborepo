@@ -1,11 +1,12 @@
 import { classFrom } from "@gabroberge/typescript-ast";
 import type { PropertyName } from "typescript";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { declaredProperty } from "./declared-property";
 
 function memberName(member: string): PropertyName {
-	const name = classFrom(`class Base { ${member} }`).members[0]?.name;
+	const name = classFrom(ts, `class Base { ${member} }`).members[0]?.name;
 	if (name === undefined) {
 		throw new Error(`No named member in: ${member}`);
 	}

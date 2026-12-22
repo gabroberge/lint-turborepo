@@ -1,5 +1,6 @@
 import { isExported } from "@gabroberge/typescript-ast";
 import type { SourceFile } from "typescript";
+import ts from "typescript";
 
 import { boundClass } from "./bound-class";
 import { exportedDefault } from "./exported-default";
@@ -21,7 +22,7 @@ export function exportedClass(source: SourceFile, exportName: string, visited: S
 	}
 
 	for (const statement of source.statements) {
-		if (!isExported(statement)) {
+		if (!isExported(ts, statement)) {
 			continue;
 		}
 

@@ -1,21 +1,17 @@
 import type { Expression } from "typescript";
-import {
-	isAsExpression,
-	isNonNullExpression,
-	isParenthesizedExpression,
-	isSatisfiesExpression,
-	isTypeAssertionExpression
-} from "typescript";
 
-export function unwrapExpression(expression: Expression): Expression {
+import type { TypeScript } from "../typescript";
+
+/** The expression inside its parentheses, type assertions, `as`, `satisfies` and non-null wrappers. */
+export function unwrapExpression(ts: TypeScript, expression: Expression): Expression {
 	let current = expression;
 
 	while (
-		isAsExpression(current) ||
-		isNonNullExpression(current) ||
-		isParenthesizedExpression(current) ||
-		isSatisfiesExpression(current) ||
-		isTypeAssertionExpression(current)
+		ts.isAsExpression(current) ||
+		ts.isNonNullExpression(current) ||
+		ts.isParenthesizedExpression(current) ||
+		ts.isSatisfiesExpression(current) ||
+		ts.isTypeAssertionExpression(current)
 	) {
 		current = current.expression;
 	}

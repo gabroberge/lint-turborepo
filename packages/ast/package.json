@@ -37,7 +37,11 @@
 		"test": "vitest run",
 		"typecheck": "tsc -p tsconfig.json --noEmit"
 	},
-	"dependencies": {
+	"devDependencies": {
+		"@gabroberge/oxlint-testing": "workspace:*",
 		"typescript": "6.0.3"
+	},
+	"peerDependencies": {
+		"typescript": ">=5.0"
 	}
 }

@@ -1,9 +1,14 @@
-import { sourceFrom } from "@gabroberge/typescript-ast";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { topLevelDeclaration } from "./top-level-declaration";
 
-const sourceFile = sourceFrom("function nested() { const inner = 1; }\nconst count = 1;\nclass Box {}");
+const sourceFile = ts.createSourceFile(
+	"fixture.ts",
+	"function nested() { const inner = 1; }\nconst count = 1;\nclass Box {}",
+	ts.ScriptTarget.Latest,
+	true
+);
 
 describe(topLevelDeclaration, () => {
 	it.each([

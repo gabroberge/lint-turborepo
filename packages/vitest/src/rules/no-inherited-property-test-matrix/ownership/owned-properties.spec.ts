@@ -1,6 +1,6 @@
 import { classFrom } from "@gabroberge/typescript-ast";
 import type { ClassElement } from "typescript";
-import { isPropertyDeclaration } from "typescript";
+import ts, { isPropertyDeclaration } from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { ownedProperties } from "./owned-properties";
@@ -17,16 +17,19 @@ describe(ownedProperties, () => {
 	it("should collect the properties every instance member declares", () => {
 		expect.assertions(1);
 
-		expect(ownedProperties(classFrom("class Base { first?: number; second?: number; }"), fieldName)).toStrictEqual(
-			new Set(["first", "second"])
-		);
+		expect(
+			ownedProperties(classFrom(ts, "class Base { first?: number; second?: number; }"), fieldName)
+		).toStrictEqual(new Set(["first", "second"]));
 	});
 
 	it("should skip static members, static blocks, and empty elements", () => {
 		expect.assertions(1);
 
 		expect(
-			ownedProperties(classFrom("class Base { static helper(): void {} static {} ; field?: number; }"), fieldName)
+			ownedProperties(
+				classFrom(ts, "class Base { static helper(): void {} static {} ; field?: number; }"),
+				fieldName
+			)
 		).toStrictEqual(new Set(["field"]));
 	});
 
@@ -34,13 +37,15 @@ describe(ownedProperties, () => {
 		expect.assertions(1);
 
 		expect(
-			ownedProperties(classFrom("class Base { first?: number; second?: number; }"), () => ["shared"])
+			ownedProperties(classFrom(ts, "class Base { first?: number; second?: number; }"), () => ["shared"])
 		).toStrictEqual(new Set(["shared"]));
 	});
 
 	it("should return null when one member makes ownership unknown", () => {
 		expect.assertions(1);
 
-		expect(ownedProperties(classFrom("class Base { field?: number; method(): void {} }"), fieldName)).toBeNull();
+		expect(
+			ownedProperties(classFrom(ts, "class Base { field?: number; method(): void {} }"), fieldName)
+		).toBeNull();
 	});
 });

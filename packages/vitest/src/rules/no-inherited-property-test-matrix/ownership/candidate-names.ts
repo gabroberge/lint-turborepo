@@ -1,6 +1,6 @@
 import { unwrapExpression } from "@gabroberge/typescript-ast";
 import type { SourceFile, Statement, VariableDeclaration } from "typescript";
-import {
+import ts, {
 	isClassDeclaration,
 	isClassExpression,
 	isIdentifier,
@@ -27,7 +27,7 @@ function classBindingName(declaration: VariableDeclaration): string | null {
 		return null;
 	}
 
-	if (!isClassExpression(unwrapExpression(declaration.initializer))) {
+	if (!isClassExpression(unwrapExpression(ts, declaration.initializer))) {
 		return null;
 	}
 

@@ -1,23 +1,29 @@
 import { describe, expect, it } from "vitest";
 
-import { hostSource } from "../testing/typed-host";
+import { stateSource } from "../testing/state-source";
 import { isStateRead } from "./is-state-read";
 
-const { checker, typeOf } = hostSource;
+const { checker, typeOf } = stateSource;
 
 describe(isStateRead, () => {
 	it.each([
 		["a signal", "title"],
-		["a Signal Forms field", "email"]
+		["a Signal Forms field", "email"],
+		["a union of a signal and a field", "signalOrField"]
 	])("accepts %s", (_name, declaration) => {
 		expect.assertions(1);
 
 		expect(isStateRead(typeOf(declaration), checker)).toBe(true);
 	});
 
-	it("rejects a function", () => {
+	it.each([
+		["a function", "format"],
+		["a function returning a FieldState", "readEmailState"],
+		["a union of a signal and a function", "signalOrFunction"],
+		["a union of a field and a function", "fieldOrFunction"]
+	])("rejects %s", (_name, declaration) => {
 		expect.assertions(1);
 
-		expect(isStateRead(typeOf("format"), checker)).toBe(false);
+		expect(isStateRead(typeOf(declaration), checker)).toBe(false);
 	});
 });

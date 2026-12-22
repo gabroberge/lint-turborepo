@@ -1,4 +1,5 @@
 import { classFrom } from "@gabroberge/typescript-ast";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { ancestorProperties } from "./ancestor-properties";
@@ -7,7 +8,7 @@ describe(ancestorProperties, () => {
 	it("collects instance property names", () => {
 		expect.assertions(1);
 
-		expect(ancestorProperties(classFrom("class Base { inheritedField?: number; }"))).toStrictEqual(
+		expect(ancestorProperties(classFrom(ts, "class Base { inheritedField?: number; }"))).toStrictEqual(
 			new Set(["inheritedField"])
 		);
 	});
@@ -16,7 +17,7 @@ describe(ancestorProperties, () => {
 		expect.assertions(1);
 
 		expect(
-			ancestorProperties(classFrom("class Base { constructor(public inheritedField?: number) {} }"))
+			ancestorProperties(classFrom(ts, "class Base { constructor(public inheritedField?: number) {} }"))
 		).toStrictEqual(new Set(["inheritedField"]));
 	});
 
@@ -24,7 +25,9 @@ describe(ancestorProperties, () => {
 		expect.assertions(1);
 
 		expect(
-			ancestorProperties(classFrom('class Base { inheritedField?: number; label(): string { return "base"; } }'))
+			ancestorProperties(
+				classFrom(ts, 'class Base { inheritedField?: number; label(): string { return "base"; } }')
+			)
 		).toStrictEqual(new Set(["inheritedField"]));
 	});
 
@@ -32,7 +35,7 @@ describe(ancestorProperties, () => {
 		expect.assertions(1);
 
 		expect(
-			ancestorProperties(classFrom("class Base { get inheritedField(): number { return 1; } }"))
+			ancestorProperties(classFrom(ts, "class Base { get inheritedField(): number { return 1; } }"))
 		).toStrictEqual(new Set(["inheritedField"]));
 	});
 
@@ -40,7 +43,7 @@ describe(ancestorProperties, () => {
 		expect.assertions(1);
 
 		expect(
-			ancestorProperties(classFrom("class Base { inheritedField?: number; [key: string]: unknown; }"))
+			ancestorProperties(classFrom(ts, "class Base { inheritedField?: number; [key: string]: unknown; }"))
 		).toBeNull();
 	});
 
@@ -50,6 +53,7 @@ describe(ancestorProperties, () => {
 		expect(
 			ancestorProperties(
 				classFrom(
+					ts,
 					"function Extra(): ClassDecorator { return () => undefined; }\n@Extra() class Base { inheritedField?: number; }"
 				)
 			)

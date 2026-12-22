@@ -1,13 +1,13 @@
 import type { Expression } from "typescript";
-import { isVariableStatement, SyntaxKind } from "typescript";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { sourceFrom } from "../source/source-from";
 import { unwrapExpression } from "./unwrap-expression";
 
 function initializerOf(code: string): Expression {
-	const [statement] = sourceFrom(code).statements;
-	if (statement === undefined || !isVariableStatement(statement)) {
+	const [statement] = sourceFrom(ts, code).statements;
+	if (statement === undefined || !ts.isVariableStatement(statement)) {
 		throw new Error("initializerOf: expected a variable statement");
 	}
 
@@ -30,12 +30,14 @@ describe(unwrapExpression, () => {
 	])("strips %s", (_kind, code) => {
 		expect.assertions(1);
 
-		expect(unwrapExpression(initializerOf(code)).getText()).toBe("value");
+		expect(unwrapExpression(ts, initializerOf(code)).getText()).toBe("value");
 	});
 
 	it("keeps an expression that is not wrapped", () => {
 		expect.assertions(1);
 
-		expect(unwrapExpression(initializerOf("const unwrapped = read(value);")).kind).toBe(SyntaxKind.CallExpression);
+		expect(unwrapExpression(ts, initializerOf("const unwrapped = read(value);")).kind).toBe(
+			ts.SyntaxKind.CallExpression
+		);
 	});
 });

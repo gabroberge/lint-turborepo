@@ -1,6 +1,6 @@
 import { unwrapExpression } from "@gabroberge/typescript-ast";
 import type { SourceFile, Statement } from "typescript";
-import {
+import ts, {
 	getCombinedNodeFlags,
 	isClassDeclaration,
 	isClassExpression,
@@ -39,7 +39,7 @@ export function boundClass(statement: Statement, name: string, source: SourceFil
 			return "unresolved";
 		}
 
-		const expression = unwrapExpression(declaration.initializer);
+		const expression = unwrapExpression(ts, declaration.initializer);
 		if (!isClassExpression(expression)) {
 			return "unresolved";
 		}

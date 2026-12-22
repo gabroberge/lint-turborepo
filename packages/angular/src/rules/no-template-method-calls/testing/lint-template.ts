@@ -6,17 +6,13 @@ import { noTemplateMethodCallsRule } from "../no-template-method-calls";
 
 /**
  * The messages of the rule for `code`, linted as the template file `file`
- * with angular-eslint's template parser and `parserOptions`. The components
- * next to `file` are read from disk.
+ * with angular-eslint's template parser, in place of its content on disk.
+ * Its components are read from disk.
  */
-export function lintTemplate(
-	code: string,
-	file: string,
-	parserOptions: Readonly<Record<string, unknown>> = {}
-): Linter.LintMessage[] {
+export function lintTemplate(code: string, file: string): Linter.LintMessage[] {
 	const config: Linter.Config = {
 		files: ["**/*.html"],
-		languageOptions: { parser: templateParser, parserOptions },
+		languageOptions: { parser: templateParser },
 		plugins: { angular: { rules: { "no-template-method-calls": eslintRule(noTemplateMethodCallsRule) } } },
 		rules: { "angular/no-template-method-calls": "error" }
 	};

@@ -1,40 +1,44 @@
-import { recordingContext, stringLiteral } from "@gabroberge/oxlint-testing";
+import { recordingContext } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import { hostTemplate } from "../testing/host-template";
+import { sharedWorkspace } from "../../../workspace";
+import { templateFileDir } from "../testing/template-file-dir";
 import { reportMethodCalls } from "./report-method-calls";
 
-/** The callee of each report of the method calls of `template`, reported on the whole template. */
-function reportedCallees(template: string): unknown[] {
-	const { context, reports } = recordingContext();
-	const { calls, scope } = hostTemplate(template);
-	const source = { kind: "inline", node: stringLiteral(template), start: null, text: template } as const;
+/** What `reportMethodCalls` reports for `template`, linted as the template file the fixture's `First` and `Second` components share. */
+function reportsFor(template: string): unknown[] {
+	const sourceCode = { getLocFromIndex: (index: number) => ({ column: index, line: 1 }), text: template };
+	const { context, reports } = recordingContext(sourceCode);
 
-	reportMethodCalls(context, source, { bound: scope.bound, calls }, scope);
+	reportMethodCalls(context, sharedWorkspace().templateContexts(`${templateFileDir}/shared.html`, template));
 
-	return reports.map((report) => (report as { data: { callee: string } }).data.callee);
+	return reports;
 }
 
-describe(reportMethodCalls, () => {
-	it("reports each method call", () => {
+describe(reportMethodCalls, { timeout: 60_000 }, () => {
+	it("reports a method call from its start to its end, with its callee", () => {
 		expect.assertions(1);
 
-		expect(reportedCallees("{{ format() }} {{ make().count() }}")).toStrictEqual([
-			"format",
-			"make().count",
-			"make"
+		expect(reportsFor("<p>{{ format() }}</p>")).toStrictEqual([
+			{
+				data: { callee: "format" },
+				loc: { end: { column: 14, line: 1 }, start: { column: 6, line: 1 } },
+				messageId: "methodCall"
+			}
 		]);
 	});
 
-	it("reports nothing for signal reads and callees of unknown type", () => {
+	it("names the components in which the call is a method, when it is not one in each", () => {
 		expect.assertions(1);
 
-		expect(reportedCallees("{{ title() }} {{ missing() }}")).toStrictEqual([]);
+		expect(reportsFor("{{ title() }}")).toMatchObject([
+			{ data: { callee: "title", components: "`Second`" }, messageId: "methodCallInComponents" }
+		]);
 	});
 
-	it("types the template names of the calls it is given", () => {
+	it("reports nothing for a signal read", () => {
 		expect.assertions(1);
 
-		expect(reportedCallees("@let current = store; {{ current.count() }}")).toStrictEqual(["current.count"]);
+		expect(reportsFor("{{ label() }}")).toStrictEqual([]);
 	});
 });

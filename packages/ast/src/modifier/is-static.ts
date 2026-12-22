@@ -1,8 +1,9 @@
 import type { Node } from "typescript";
-import { SyntaxKind } from "typescript";
 
+import type { TypeScript } from "../typescript";
 import { hasModifier } from "./has-modifier";
 
-export function isStatic(node: Node): boolean {
-	return hasModifier(node, SyntaxKind.StaticKeyword);
+/** Whether the node is declared with `static`. */
+export function isStatic(ts: TypeScript, node: Node): boolean {
+	return hasModifier(ts, node, ts.SyntaxKind.StaticKeyword);
 }

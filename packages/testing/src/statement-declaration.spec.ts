@@ -1,12 +1,11 @@
-import { sourceFrom } from "@gabroberge/typescript-ast";
-import type ts from "typescript";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { statementDeclaration } from "./statement-declaration";
 
 /** The first statement of `code`. */
 function statementOf(code: string): ts.Statement {
-	const [statement] = sourceFrom(code).statements;
+	const [statement] = ts.createSourceFile("fixture.ts", code, ts.ScriptTarget.Latest, true).statements;
 
 	if (statement === undefined) {
 		throw new Error(`No statement in ${code}`);

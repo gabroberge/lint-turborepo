@@ -1,8 +1,14 @@
 export { classDeclarationOf } from "./class/class-declaration-of";
+export { classDeclarations } from "./class/class-declarations";
 export { classFrom } from "./class/class-from";
+export { declaringTypeAlias } from "./declaration/declaring-type-alias";
+export { isDeclaredInPackage } from "./declaration/is-declared-in-package";
 export { hasModifier } from "./modifier/has-modifier";
 export { isExported } from "./modifier/is-exported";
 export { isStatic } from "./modifier/is-static";
 export { propertyName } from "./name/property-name";
 export { sourceFrom } from "./source/source-from";
+export { computedKeySymbols } from "./symbol/computed-key-symbols";
+export { unionConstituents } from "./type/union-constituents";
+export type { TypeScript } from "./typescript";
 export { unwrapExpression } from "./unwrap/unwrap-expression";

@@ -25,43 +25,6 @@
 				"packages/estree/src/static-value/property-key.ts",
 				"packages/estree/src/static-value/static-value-key.ts"
 			],
-			// The type of a template expression recurses into the reads, calls and template names it is made of.
-			[
-				"packages/angular/src/rules/no-template-method-calls/types/expression-type.ts",
-				"packages/angular/src/rules/no-template-method-calls/types/keyed-type.ts",
-				"packages/angular/src/rules/no-template-method-calls/types/receiver-type.ts"
-			],
-			[
-				"packages/angular/src/rules/no-template-method-calls/types/expression-type.ts",
-				"packages/angular/src/rules/no-template-method-calls/types/property-type.ts",
-				"packages/angular/src/rules/no-template-method-calls/types/owner-type.ts",
-				"packages/angular/src/rules/no-template-method-calls/types/receiver-type.ts"
-			],
-			[
-				"packages/angular/src/rules/no-template-method-calls/types/expression-type.ts",
-				"packages/angular/src/rules/no-template-method-calls/types/return-type.ts",
-				"packages/angular/src/rules/no-template-method-calls/types/receiver-type.ts"
-			],
-			[
-				"packages/angular/src/rules/no-template-method-calls/types/entity-type.ts",
-				"packages/angular/src/rules/no-template-method-calls/types/let-type.ts",
-				"packages/angular/src/rules/no-template-method-calls/types/expression-type.ts",
-				"packages/angular/src/rules/no-template-method-calls/types/property-type.ts"
-			],
-			[
-				"packages/angular/src/rules/no-template-method-calls/types/entity-type.ts",
-				"packages/angular/src/rules/no-template-method-calls/types/variable-type.ts",
-				"packages/angular/src/rules/no-template-method-calls/types/expression-type.ts",
-				"packages/angular/src/rules/no-template-method-calls/types/property-type.ts"
-			],
-			[
-				"packages/angular/src/rules/no-template-method-calls/types/entity-type.ts",
-				"packages/angular/src/rules/no-template-method-calls/types/variable-type.ts",
-				"packages/angular/src/rules/no-template-method-calls/types/item-type.ts",
-				"packages/angular/src/rules/no-template-method-calls/types/receiver-type.ts",
-				"packages/angular/src/rules/no-template-method-calls/types/expression-type.ts",
-				"packages/angular/src/rules/no-template-method-calls/types/property-type.ts"
-			],
 			// Class resolution follows default exports, re-exports and imports across modules.
 			[
 				"packages/vitest/src/rules/no-inherited-property-test-matrix/locate/exported-class-from.ts",

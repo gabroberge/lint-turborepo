@@ -1,7 +1,18 @@
+import { parseTemplate } from "@angular/compiler";
 import { describe, expect, it } from "vitest";
 
-import { hostCall } from "../testing/host-call";
+import { templateCalls } from "../template/template-calls";
 import { calleeText } from "./callee-text";
+
+/** The callee text of the first call of `template`. */
+function firstCallee(template: string): string | undefined {
+	const [call] = templateCalls(parseTemplate(template, "component.ts").nodes);
+	if (call === undefined) {
+		return undefined;
+	}
+
+	return calleeText(template, call);
+}
 
 describe(calleeText, () => {
 	it.each([
@@ -11,6 +22,6 @@ describe(calleeText, () => {
 	])("gives the source of %s", (_name, template, expected) => {
 		expect.assertions(1);
 
-		expect(calleeText(template, hostCall(template).call)).toBe(expected);
+		expect(firstCallee(template)).toBe(expected);
 	});
 });

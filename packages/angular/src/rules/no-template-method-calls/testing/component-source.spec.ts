@@ -7,7 +7,7 @@ describe(componentSource, () => {
 		expect.assertions(1);
 
 		expect(componentSource('templateUrl: "./a.html"')).toContain(
-			'@Component({ selector: "app-root", templateUrl: "./a.html" })\nexport class AppComponent {'
+			'@Component({ imports: [NgIf], selector: "app-root", templateUrl: "./a.html" })\nexport class AppComponent {'
 		);
 	});
 });
