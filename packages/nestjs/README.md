@@ -53,6 +53,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/no-mismatched-factory-inject`      | yes         |            | error   | A factory provider whose parameters and `inject` tokens do not match by position  |
 | `nestjs/no-app-token-lookup`               | yes         |            | error   | `APP_GUARD` and the other global enhancer tokens injected or looked up            |
 | `nestjs/no-forward-ref`                    |             |            | warn    | A call of `forwardRef()`, which is meant for circular dependencies                |
+| `nestjs/no-unwrapped-forward-ref-type`     |             |            | error   | A `forwardRef()` injection typed as the imported class it defers                  |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -493,3 +494,44 @@ The message depends on where the call is written. An element of an `imports` arr
 A function named `forwardRef` that the file declares, or imports from another package, is not reported.
 
 The rule is a warning outside `recommended`, has no option and no fix.
+
+### `nestjs/no-unwrapped-forward-ref-type`
+
+`@Inject(forwardRef(() => ProfileService))` defers the token, but the type written beside it is still emitted as `design:paramtypes` or `design:type` metadata, which is read when the class is defined. When two files import each other, the one evaluated first reads the other's class before it is initialized, and the application fails to load:
+
+```ts
+import { ProfileService } from "./profile.service";
+
+@Injectable()
+export class UsersService {
+	constructor(@Inject(forwardRef(() => ProfileService)) private readonly profiles: ProfileService) {}
+}
+```
+
+```
+ReferenceError: Cannot access 'ProfileService' before initialization
+```
+
+The rule reports the type:
+
+```
+The type `ProfileService` is emitted as decorator metadata and can be read before its module has initialized, in an ES module build or one compiled with SWC. Wrap it in a type alias, `WrapperType<ProfileService>`, so that only the `forwardRef()` refers to the class.
+```
+
+A type alias keeps the class out of the metadata, which then holds `Object`:
+
+```ts
+type WrapperType<T> = T;
+
+constructor(@Inject(forwardRef(() => ProfileService)) private readonly profiles: WrapperType<ProfileService>) {}
+```
+
+The rule checks the constructor parameters and the properties of every class. It reports a type when `Inject` and `forwardRef` are bound to their `@nestjs/common` imports, the callback only returns a plain name, the annotation is that name, alone or with type arguments, and the name is a value import. Any other annotation is accepted: a wrapper alias, `Relation<X>`, an interface, a type-only import.
+
+Whether the application fails depends on its build, which the rule cannot see. Compiled with `tsc`, an ES module build fails and a CommonJS build starts. Compiled with SWC, both fail. This is why the rule is an error outside `recommended`. It has no option and no fix, since the wrapper type has to be declared somewhere.
+
+Limitations:
+
+- Both sides of a cycle are reported, though only the file evaluated first fails.
+- A class declared in the same file is not reported.
+- A type written as a namespace member (`services.ProfileService`) is not reported.
