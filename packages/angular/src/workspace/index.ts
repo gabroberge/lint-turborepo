@@ -1,5 +1,7 @@
 export { compilerCli } from "./compiler-cli";
 export type { CallSignatures } from "./compiler/call-signatures";
+export type { AppliedDirective } from "./compiler/applied-directives";
+export type { ImportableDirective } from "./compiler/importable-directives";
 export type { TemplateContext } from "./compiler/template-context";
 export type { ComponentFinding } from "./component-findings";
 export { componentFindings } from "./component-findings";
@@ -8,6 +10,7 @@ export { isAsyncPipe } from "./is-async-pipe";
 export { parseSpan } from "./parse-span";
 export { PropertyReadCollector } from "./property-read-collector";
 export { reportComponentFindings } from "./report-component-findings";
+export { selectorAttributes } from "./selector-attributes";
 export { sharedWorkspace } from "./shared-workspace";
 export { spanLocation } from "./span-location";
 export { templatePipes } from "./template-pipes";

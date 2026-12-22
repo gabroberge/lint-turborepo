@@ -1,10 +1,25 @@
-import type { AST, BindingPipe, Call, SafeCall, TmplAstBoundAttribute, TmplAstNode } from "@angular/compiler";
+import type {
+	AST,
+	BindingPipe,
+	Call,
+	SafeCall,
+	TmplAstBoundAttribute,
+	TmplAstElement,
+	TmplAstNode,
+	TmplAstTemplate
+} from "@angular/compiler";
 import type { Symbol as AngularSymbol, BindingSymbol, ClassSymbol, NgtscProgram } from "@angular/compiler-cli";
 import type ts from "typescript";
 
 import { angularCompiler } from "./angular-compiler";
+import type { AppliedDirective } from "./applied-directives";
+import { appliedDirectives } from "./applied-directives";
 import type { CallSignatures } from "./call-signatures";
 import { callSignatures } from "./call-signatures";
+import type { ComponentScope } from "./component-scope";
+import { componentScope } from "./component-scope";
+import type { ImportableDirective } from "./importable-directives";
+import { importableDirectives } from "./importable-directives";
 import { inputAcceptedType } from "./input-accepted-type";
 import { pipePurity } from "./pipe-purity";
 import { pipeResultType } from "./pipe-result-type";
@@ -19,6 +34,8 @@ export interface TemplateContext {
 	 * of a directive, sets several, or Angular resolved it to nothing.
 	 */
 	acceptedTypeOf: (binding: TmplAstBoundAttribute) => ts.Type | null;
+	/** The directives and components Angular applies to an element or a template of `nodes`, host directives included. */
+	appliedDirectives: (node: TmplAstElement | TmplAstTemplate) => readonly AppliedDirective[];
 	/**
 	 * The signature Angular's type-checking of the template resolves a call
 	 * or a pipe expression to, and the signatures its callee declares. `null`
@@ -30,6 +47,8 @@ export interface TemplateContext {
 	compilerOptions: ts.CompilerOptions;
 	/** The name of the component class. */
 	component: string;
+	/** Every directive and component of the program that a component can import. */
+	importableDirectives: () => readonly ImportableDirective[];
 	/** Whether the member of the component class is one of its inputs, which Angular sets and checks the template for. */
 	isInput: (member: string) => boolean;
 	/**
@@ -51,6 +70,8 @@ export interface TemplateContext {
 	 * spans are offsets in the linted file.
 	 */
 	nodes: readonly TmplAstNode[];
+	/** The compilation scope of the component, or `null` when Angular could not resolve it in full. */
+	scope: () => ComponentScope | null;
 	/**
 	 * What Angular resolved a node or an expression of `nodes` to: a member,
 	 * a template variable, a pipe, the directives of an element or those an
@@ -119,6 +140,7 @@ export function templateContext(
 
 			return inputAcceptedType(program.compiler.getCurrentProgram(), symbol);
 		},
+		appliedDirectives: (node) => appliedDirectives(program, component, node),
 		callSignaturesOf(node) {
 			const symbol = typeChecker.getSymbolOfNode(node, component);
 			const { SymbolKind } = angularCompiler().ngc;
@@ -131,6 +153,7 @@ export function templateContext(
 		checker,
 		compilerOptions: program.getTsProgram().getCompilerOptions(),
 		component: component.name?.text ?? "",
+		importableDirectives: () => importableDirectives(program),
 		isInput(member) {
 			const metadata = typeChecker.getDirectiveMetadata(component);
 			if (metadata === null) {
@@ -148,6 +171,7 @@ export function templateContext(
 		},
 		isPurePipe: (pipe) => pipePurity(program, component, pipe),
 		nodes,
+		scope: () => componentScope(program, component),
 		symbolOf: (node) => typeChecker.getSymbolOfNode(node, component),
 		tsSymbolOf: (symbol) => typeChecker.getTsSymbolOfSymbol(symbol),
 		typeAtUse,

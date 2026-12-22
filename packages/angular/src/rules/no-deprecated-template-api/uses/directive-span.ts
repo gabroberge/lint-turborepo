@@ -1,8 +1,8 @@
 import type { TmplAstElement } from "@angular/compiler";
-import { CssSelector, TmplAstTemplate } from "@angular/compiler";
+import { TmplAstTemplate } from "@angular/compiler";
 
 import type { TemplateSpan } from "../../../workspace";
-import { parseSpan } from "../../../workspace";
+import { parseSpan, selectorAttributes } from "../../../workspace";
 
 type Host = TmplAstElement | TmplAstTemplate;
 
@@ -29,11 +29,6 @@ function attributesOf(host: Host): (Host["attributes"] | Host["inputs"] | Host["
 	}
 
 	return [...host.attributes, ...host.inputs, ...host.outputs];
-}
-
-/** The attribute names that the directive selector matches, such as `appTip` for `[appTip], button[appTip]`. */
-function selectorAttributes(selector: string): Set<string> {
-	return new Set(CssSelector.parse(selector).flatMap((css) => css.attrs.filter((_, index) => index % 2 === 0)));
 }
 
 function tagName(host: Host): string {

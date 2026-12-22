@@ -53,6 +53,7 @@ export default [angular.configs.recommended];
 | `angular/no-async-pipe`                          | no          | no  | warn    | The `async` pipe of `@angular/common` in a component template, where a signal would do          |
 | `angular/no-deprecated-template-api`             | no          | no  | error   | A deprecated member, component, directive, pipe, input or output used in a template             |
 | `angular/no-impure-pipes`                        | no          | no  | error   | An impure pipe in a component template, such as `json` or a pipe with `pure: false`             |
+| `angular/no-missing-directive-imports`           | no          | no  | warn    | A template attribute that matches a directive the component does not import                     |
 | `angular/no-non-reactive-template-reads`         | no          | no  | warn    | A template read of a mutable property that is not a signal                                      |
 | `angular/no-shadowed-template-members`           | no          | no  | error   | A template declaration that hides a member of the component or a variable of an enclosing scope |
 | `angular/no-signal-writes-in-rendering-context`  | no          | no  | error   | A signal write that happens while a template renders                                            |
@@ -893,3 +894,45 @@ The rule is typed and configured like [`no-template-method-calls`](#no-template-
 #### Overlap with other rules
 
 `restrict-template-interpolation`, which reports any object in an interpolation, and [`strict-boolean-template-expressions`](#strict-boolean-template-expressions), which reports an always-truthy condition, report the same expressions. This rule gives the specific cause and what to do instead; each rule stays coherent when used alone.
+
+### `no-missing-directive-imports`
+
+Reports a static attribute that the selector of a directive or a component matches, while the component of the template does not import it. Angular compiles such a template without a diagnostic: the attribute stays a plain HTML attribute and the directive never runs, so a `routerLink` does not navigate and a validator validates nothing.
+
+```ts
+@Component({
+	imports: [],
+	selector: "app-nav",
+	template: `<a routerLink="/orders">Orders</a>`
+})
+export class Nav {}
+// `RouterLink` matches the attribute `routerLink`, but the component does not import it: the attribute
+// stays a plain HTML attribute and the directive never runs. Add `RouterLink` to the component's `imports`.
+```
+
+The candidates are the directives and components that Angular's program knows and that a component can import: those of the project, and those of the packages a file of the program imports from, that are standalone or exported by an NgModule. For a directive that is not standalone, the message names the NgModules that export it, such as `FormsModule` for `NgModel`.
+
+A selector matches as Angular matches it, on the element's name, its attributes and its bindings. The alternative of the selector that matches must require a static attribute of the element that can only be meant for a directive: one that Angular's DOM schema does not know for the element, and none of `class`, `style`, `role`, `ngProjectAs`, `i18n`, `i18n-*`, `data-*` and `aria-*`. The report is on that attribute, and names every directive that it makes match.
+
+| Template                                    | Without `FormsModule` or `RouterLink` imported                                       |
+| ------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `<a routerLink="/orders">`                  | reported: `RouterLink`                                                               |
+| `<input required ngModel>`                  | reported on `ngModel`: `NgModel`, `RequiredValidator` and the other forms directives |
+| `<input required>`                          | accepted: `required` is a standard attribute of `<input>`                            |
+| `<form>`                                    | accepted: `NgForm` matches the element name only                                     |
+| `<p [appHighlight]="color">`, `<p *appTip>` | accepted: Angular reports them (NG8002, NG8116)                                      |
+
+The rule warns by default, has no option and no fix. It is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and only some of them miss the import, the message names those components.
+
+Not reported:
+
+- A directive the component applies to the element: through its `imports`, an NgModule, its `deferredImports` or the `hostDirectives` of another directive.
+- An attribute that a directive applied to the element already reads, by its selector or as an input: another library's directive with the same selector, or a component input of that name.
+- The template of a component whose `schemas` contain `CUSTOM_ELEMENTS_SCHEMA` or `NO_ERRORS_SCHEMA`, or whose imports Angular cannot resolve in full.
+- An element selector, a property binding, a structural directive and a control flow block: Angular reports them (NG8001, NG8002, NG8116, NG8103).
+
+#### Limitations
+
+- A package is known only once a file of the program imports from it. The directives of a package that no file imports from are not candidates.
+- Angular's private API, a class or an NgModule whose name starts with `ɵ`, is not a candidate, and a directive of an NgModule that does not export it is not either.
+- An event binding alone, such as `(appLongPress)="…"`, is not judged.

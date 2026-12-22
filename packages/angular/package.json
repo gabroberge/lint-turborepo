@@ -58,6 +58,7 @@
 		"@angular/compiler-cli": "^22.3.3",
 		"@angular/core": "^22.3.3",
 		"@angular/forms": "^22.3.3",
+		"@angular/router": "^22.3.3",
 		"@gabroberge/oxlint-testing": "workspace:*",
 		"rxjs": "^7.8.2"
 	},

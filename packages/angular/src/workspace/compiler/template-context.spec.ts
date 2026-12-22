@@ -1,5 +1,5 @@
 import type { BindingPipe, Call, SafeCall, TmplAstBoundAttribute, TmplAstNode } from "@angular/compiler";
-import { CombinedRecursiveAstVisitor, parseTemplate } from "@angular/compiler";
+import { CombinedRecursiveAstVisitor, parseTemplate, TmplAstElement } from "@angular/compiler";
 import { describe, expect, it } from "vitest";
 
 import { fixtureClass } from "../testing/fixture-class";
@@ -183,6 +183,40 @@ describe(templateContext, { timeout: 60_000 }, () => {
 		const current = fixtureProgram().compiler.getCurrentProgram();
 
 		expect(contextOf("card.ts", "Card").checker).toBe(current.getTypeChecker());
+	});
+
+	describe("appliedDirectives", () => {
+		it("gives the directives the component applies to an element", () => {
+			expect.assertions(1);
+
+			const context = contextOf("directives.ts", "Tips");
+			const [element] = context.nodes;
+			const names =
+				element instanceof TmplAstElement &&
+				context.appliedDirectives(element).map((directive) => directive.declaration.name?.text);
+
+			expect(names).toContain("Host");
+		});
+	});
+
+	describe("importableDirectives", () => {
+		it("gives the directives of the program a component can import", () => {
+			expect.assertions(1);
+
+			const names = contextOf("card.ts", "Card")
+				.importableDirectives()
+				.map((directive) => directive.name);
+
+			expect(names).toContain("Tip");
+		});
+	});
+
+	describe("scope", () => {
+		it("gives the compilation scope of the component", () => {
+			expect.assertions(1);
+
+			expect(contextOf("directives.ts", "Custom").scope()).toStrictEqual({ schemas: ["custom-elements"] });
+		});
 	});
 
 	describe("isInput", () => {

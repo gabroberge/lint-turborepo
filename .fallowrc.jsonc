@@ -11,7 +11,7 @@
 	"ignorePatterns": ["packages/*/fixtures/**"],
 	// The Angular plugin's tests compile their component sources against these packages,
 	// which only the linted fixture code imports.
-	"ignoreDependencies": ["@angular/common", "@angular/core", "@angular/forms", "rxjs"],
+	"ignoreDependencies": ["@angular/common", "@angular/core", "@angular/forms", "@angular/router", "rxjs"],
 	"duplicates": {
 		// Label clone groups in shared and rule-local test helpers as `test`, so they read
 		// apart from production clones. Specs stay excluded by Fallow's default ignores.
