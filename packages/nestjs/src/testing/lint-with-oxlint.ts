@@ -4,29 +4,25 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { ensurePluginBuild } from "./ensure-plugin-build";
 import { oxlintBin } from "./oxlint-bin";
 import { packageRoot } from "./package-root";
-
-interface LintCase {
-	code: string;
-	name: string;
-	options?: [{ methodOrder?: string[] }];
-}
 
 interface OxlintResult {
 	output: string;
 	status: number | null;
 }
 
-export function lintWithOxlint(testCase: LintCase): OxlintResult {
-	ensurePluginBuild();
-	const directory = mkdtempSync(join(tmpdir(), "ordered-routes-"));
-	const file = join(directory, "controller.ts");
+/**
+ * What Oxlint does with `code` when only `nestjs/<rule>` is on, at `error`:
+ * its exit status, and the code once `--fix` is applied. It loads the built
+ * plugin from `dist`, so the package must be built from the current sources.
+ */
+export function lintWithOxlint(rule: string, code: string, options?: readonly unknown[]): OxlintResult {
+	const directory = mkdtempSync(join(tmpdir(), "nestjs-oxlint-"));
+	const file = join(directory, "source.ts");
 	const config = join(directory, "oxlint.config.json");
-	const ruleConfig = ruleEntry(testCase.options);
 
-	writeFileSync(file, testCase.code);
+	writeFileSync(file, code);
 	writeFileSync(
 		config,
 		JSON.stringify({
@@ -41,7 +37,7 @@ export function lintWithOxlint(testCase: LintCase): OxlintResult {
 			},
 			jsPlugins: [join(packageRoot, "dist/index.mjs")],
 			rules: {
-				"nestjs/ordered-routes": ruleConfig
+				[`nestjs/${rule}`]: ruleEntry(options)
 			}
 		})
 	);

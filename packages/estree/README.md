@@ -43,6 +43,7 @@ traverse(program, (child) => {
 | `staticStringElements` / `StaticStringElement` | Every element of an array literal with its static string, or `null` |
 | `staticTextMatches`                            | Whether static text equals a value                                  |
 | `thisMemberNames`                              | The class members a node reads through `this`                       |
+| `typeNameRoot`                                 | The identifier a type name starts with, `a` in `a.B`, or `null`     |
 | `typeReferenceName`                            | The name of a type reference                                        |
 
 ### Ranges and unwrap
@@ -72,6 +73,8 @@ traverse(program, (child) => {
 | `defaultSpecifier`                | The default specifier of an import, or `null`                                            |
 | `inlineTypeSpecifiers`            | The named specifiers written with an inline `type`                                       |
 | `inlineTypeKeywordRange`          | The inline `type` keyword of an import or export specifier, with the whitespace after it |
+| `importTypeKeywordRange`          | The `type` keyword of an `import type` declaration, with the whitespace after it         |
+| `isTypeOnlyImport`                | Whether an import binding comes from `import type` or an inline `type` specifier         |
 | `asArray`                         | The value itself when it is an array, otherwise an array that holds it                   |
 | `listItemRemovalRange`            | The range that removes one item and one comma from a comma-separated list                |
 | `reorderRewrite`                  | One replacement that writes consecutive nodes as ordered groups split by blank lines     |

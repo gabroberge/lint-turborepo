@@ -1,6 +1,6 @@
 import type { Context, ESTree } from "@oxlint/plugins";
 
-import { isManagedClass } from "./decorator/is-managed-class";
+import { isManagedClass } from "../../managed-class";
 import { fieldInstantiation } from "./field/field-instantiation";
 import { isAllowedClass } from "./field/is-allowed-class";
 

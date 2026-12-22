@@ -2,9 +2,9 @@ import { lines } from "@gabroberge/oxlint-testing";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
+import { lintWithOxlint } from "../../testing/lint-with-oxlint";
 import type { LintCase } from "./testing/lint-with-eslint";
 import { lintWithEslint } from "./testing/lint-with-eslint";
-import { lintWithOxlint } from "./testing/lint-with-oxlint";
 
 type InvalidLintCase = LintCase & {
 	output: string;
@@ -418,7 +418,10 @@ describe("ordered-routes", () => {
 	it.each(cases.valid)("accepts $name", (testCase) => {
 		expect.assertions(2);
 		expect(lintWithEslint(testCase).messages).toStrictEqual([]);
-		expect(lintWithOxlint(testCase)).toStrictEqual({ output: testCase.code, status: 0 });
+		expect(lintWithOxlint("ordered-routes", testCase.code, testCase.options)).toStrictEqual({
+			output: testCase.code,
+			status: 0
+		});
 	});
 
 	it.each(cases.invalid)("fixes $name", (testCase) => {
@@ -429,7 +432,7 @@ describe("ordered-routes", () => {
 		expect(eslintResult.messages).toStrictEqual([]);
 		expect(eslintResult.output).toBe(testCase.output);
 
-		const oxlintResult = lintWithOxlint(testCase);
+		const oxlintResult = lintWithOxlint("ordered-routes", testCase.code, testCase.options);
 
 		expect(oxlintResult.status).toBe(0);
 		expect(oxlintResult.output).toBe(testCase.output);
@@ -457,7 +460,7 @@ describe("ordered-routes", () => {
 		expect(eslintResult.messages).toHaveLength(1);
 		expect(eslintResult.output).toBe(code);
 
-		const oxlintResult = lintWithOxlint({ code, name: "commented array" });
+		const oxlintResult = lintWithOxlint("ordered-routes", code);
 
 		expect(oxlintResult.status).not.toBe(0);
 		expect(oxlintResult.output).toBe(code);
@@ -469,6 +472,6 @@ describe("ordered-routes", () => {
 		const code = readFileSync(new URL("./testing/users.controller.ts", import.meta.url), "utf8");
 
 		expect(lintWithEslint({ code, name: "fixture" }).messages).toStrictEqual([]);
-		expect(lintWithOxlint({ code, name: "fixture" }).status).toBe(0);
+		expect(lintWithOxlint("ordered-routes", code).status).toBe(0);
 	});
 });

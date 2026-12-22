@@ -1,3 +1,4 @@
+export { applySuggestion } from "./apply-suggestion";
 export { arrayExpression } from "./array-expression";
 export { arrayPattern } from "./array-pattern";
 export { arrowFunctionExpression } from "./arrow-function-expression";
