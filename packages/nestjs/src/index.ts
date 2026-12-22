@@ -1,6 +1,7 @@
 import type { ConfiguredPlugin } from "@gabroberge/oxlint-plugin";
 import { defineConfiguredPlugin } from "@gabroberge/oxlint-plugin";
 
+import { noAppTokenLookupRule } from "./rules/no-app-token-lookup/no-app-token-lookup";
 import { noDuplicateDecoratorsRule } from "./rules/no-duplicate-decorators/no-duplicate-decorators";
 import { noDuplicateProviderTokenRule } from "./rules/no-duplicate-provider-token/no-duplicate-provider-token";
 import { noDuplicateRoutesRule } from "./rules/no-duplicate-routes/no-duplicate-routes";
@@ -14,6 +15,7 @@ import { noUnknownRouteParamRule } from "./rules/no-unknown-route-param/no-unkno
 import { orderedRoutesRule } from "./rules/ordered-routes/ordered-routes";
 
 const plugin: ConfiguredPlugin = defineConfiguredPlugin("nestjs", [
+	noAppTokenLookupRule,
 	noDuplicateDecoratorsRule,
 	noDuplicateProviderTokenRule,
 	noDuplicateRoutesRule,

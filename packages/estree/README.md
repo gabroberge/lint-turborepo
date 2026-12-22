@@ -71,6 +71,7 @@ traverse(program, (child) => {
 | `importBinding`                   | The import declaration and specifier that solely declare a scope variable, or `null`      |
 | `referencedImport`                | The import an identifier refers to where it is written, or `null` when shadowed           |
 | `importedValue` / `ImportedValue` | The module and exported name `X` or `ns.X` reads through a value import, or `null`        |
+| `importedType`                    | The module and exported name a type name reads through an import, type-only or not        |
 | `defaultSpecifier`                | The default specifier of an import, or `null`                                             |
 | `inlineTypeSpecifiers`            | The named specifiers written with an inline `type`                                        |
 | `inlineTypeKeywordRange`          | The inline `type` keyword of an import or export specifier, with the whitespace after it  |
@@ -117,6 +118,7 @@ traverse(program, (child) => {
 | `isGlobalReference`           | Whether an identifier reads a global, with no declaration of the file binding it     |
 | `constantInitializer`         | The initializer of the `const` a name refers to, declared before it in the file      |
 | `isParameterOf`               | Whether an identifier refers to a parameter of a function, with nothing shadowing it |
+| `declaredAnnotation`          | The type annotation on the declaration of a variable, a parameter or a `this` field  |
 
 ### Walk
 

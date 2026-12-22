@@ -1,8 +1,12 @@
 export { annotatedProviders } from "./estree/annotated-providers";
 export type { LocatedEntry } from "./estree/located-entry";
 export { moduleDefinitionOf } from "./estree/module-definition-of";
+export { providerEntry } from "./estree/provider-entry";
+export { tokenIdentityOf } from "./estree/token-identity-of";
 export type { MetadataList } from "./model/metadata-list";
 export type { ModuleEntry } from "./model/module-entry";
+export type { GlobalEnhancerToken } from "./policy/global-enhancer-token";
+export { globalEnhancerToken } from "./policy/global-enhancer-token";
 export { isMultiRegistrationToken } from "./policy/is-multi-registration-token";
 export { providedToken } from "./policy/provided-token";
 export { sameToken } from "./policy/same-token";

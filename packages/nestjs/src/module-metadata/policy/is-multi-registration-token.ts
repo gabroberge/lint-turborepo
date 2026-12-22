@@ -1,8 +1,5 @@
 import type { TokenIdentity } from "../model/token-identity";
-
-const NEST_CORE = "@nestjs/core";
-
-const GLOBAL_ENHANCER_TOKENS = new Set(["APP_FILTER", "APP_GUARD", "APP_INTERCEPTOR", "APP_PIPE"]);
+import { globalEnhancerToken } from "./global-enhancer-token";
 
 /**
  * Whether Nest keeps every provider registered under the token instead of the
@@ -11,5 +8,5 @@ const GLOBAL_ENHANCER_TOKENS = new Set(["APP_FILTER", "APP_GUARD", "APP_INTERCEP
  * token.
  */
 export function isMultiRegistrationToken(token: TokenIdentity): boolean {
-	return token.kind === "import" && token.source === NEST_CORE && GLOBAL_ENHANCER_TOKENS.has(token.name);
+	return globalEnhancerToken(token) !== null;
 }

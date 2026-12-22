@@ -1,3 +1,4 @@
+export { declaredAnnotation } from "./annotation/declared-annotation";
 export { callOfArgument } from "./call/call-of-argument";
 export { callbackCall } from "./call/callback-call";
 export { callsInChain } from "./call/calls-in-chain";
@@ -23,6 +24,7 @@ export type { ImportBinding } from "./import/import-binding";
 export { importBinding } from "./import/import-binding";
 export { importSpecifierRemovalRange } from "./import/import-specifier-removal-range";
 export { importTypeKeywordRange } from "./import/import-type-keyword-range";
+export { importedType } from "./import/imported-type";
 export { importedValue } from "./import/imported-value";
 export { inlineTypeKeywordRange } from "./import/inline-type-keyword-range";
 export { inlineTypeSpecifiers } from "./import/inline-type-specifiers";

@@ -51,6 +51,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/no-redundant-inject`               |             | suggestion | warn    | `@Inject(X)` on a constructor parameter whose type is already `X`                 |
 | `nestjs/no-duplicate-provider-token`       | yes         |            | error   | A provider whose token an earlier provider of the same array already registers    |
 | `nestjs/no-mismatched-factory-inject`      | yes         |            | error   | A factory provider whose parameters and `inject` tokens do not match by position  |
+| `nestjs/no-app-token-lookup`               | yes         |            | error   | `APP_GUARD` and the other global enhancer tokens injected or looked up            |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -405,3 +406,60 @@ Limitations:
 - Whether each token matches the type of its parameter is not checked.
 - `Provider` and `FactoryProvider` are recognized by name, wherever they are declared.
 - A provider object written anywhere else is not checked: an argument of `Test.createTestingModule`, the value a function returns, an array in a variable without an annotation.
+
+### `nestjs/no-app-token-lookup`
+
+`APP_GUARD`, `APP_PIPE`, `APP_FILTER` and `APP_INTERCEPTOR` register global enhancers. A provider registered under one of them cannot be retrieved. With NestJS 12.7, `app.get(APP_GUARD)` throws `UnknownElementException`, and injecting the token fails at startup with `Nest can't resolve dependencies`. TypeScript reports neither.
+
+```ts
+const guard = app.get(APP_GUARD);
+
+@Injectable()
+export class AuditService {
+	constructor(@Inject(APP_INTERCEPTOR) private readonly interceptor: NestInterceptor) {}
+}
+```
+
+```
+`APP_GUARD` registers a global guard and cannot be looked up. Register the guard under its own token as well, with `useExisting`, and look that token up.
+`APP_INTERCEPTOR` registers a global interceptor and cannot be injected. Register the interceptor under its own token as well, with `useExisting`, and inject that token.
+```
+
+Register the enhancer under its own token, and retrieve that one:
+
+```ts
+@Module({
+	providers: [RolesGuard, { provide: APP_GUARD, useExisting: RolesGuard }]
+})
+export class AppModule {}
+
+const guard = app.get(RolesGuard);
+```
+
+The token must be bound to its import from `@nestjs/core`, an alias or a namespace import included. A local constant named `APP_GUARD` is an ordinary token. It is reported in three places:
+
+- the argument of `@Inject()`, bound to `@nestjs/common`;
+- an element of the `inject` array of a provider object that has `provide` and `useFactory`, `{ token: APP_GUARD, optional: true }` and `forwardRef(() => APP_GUARD)` included;
+- the first argument of `get()` or `resolve()`, whatever the options that follow, when the file shows that the receiver is a Nest container.
+
+A receiver is a Nest container when it is:
+
+- a variable, a parameter or a `this` field, a parameter property included, annotated `ModuleRef`, `INestApplication`, `INestApplicationContext`, `INestMicroservice`, `NestExpressApplication`, `NestFastifyApplication` or `TestingModule`, bound to its import from a NestJS package;
+- a call to `NestFactory.create()`, `NestFactory.createApplicationContext()` or `NestFactory.createMicroservice()`, or `Test.createTestingModule(…)` followed by `compile()`, with overrides in between or not;
+- `createNestApplication()` or `select()` called on a container;
+- a `const` initialized with one of those calls, with or without `await`.
+
+```ts
+const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+const app = moduleRef.createNestApplication();
+
+app.select(AppModule).get(APP_PIPE);
+```
+
+Nothing is reported for the token as the `provide` of a provider, nor for a `get()` on anything else, such as a `Map` keyed by these tokens.
+
+Limitations:
+
+- The rule does not use type information. A lookup is missed when the file does not show what the receiver is: a variable assigned from a helper, a `let` without an annotation, an annotation that is a union such as `ModuleRef | undefined`, a container reached through another object.
+- `@Inject(forwardRef(() => APP_GUARD))` is not reported.
+- The `inject` of a provider object with a spread or a computed key is not read.
