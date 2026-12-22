@@ -12,6 +12,7 @@ describe("angular plugin", () => {
 				"angular/no-deprecated-template-api": "error",
 				"angular/no-impure-pipes": "error",
 				"angular/no-non-reactive-template-reads": "warn",
+				"angular/no-shadowed-template-members": "error",
 				"angular/no-template-method-calls": "error",
 				"angular/no-unstable-track-expression": "error",
 				"angular/prefer-exhaustive-template-switch": "error",

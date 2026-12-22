@@ -48,26 +48,27 @@ export default [angular.configs.recommended];
 
 ## Rules
 
-| Rule                                          | Recommended | Fix | Default | What it reports                                                                          |
-| --------------------------------------------- | ----------- | --- | ------- | ---------------------------------------------------------------------------------------- |
-| `angular/no-async-pipe`                       | no          | no  | warn    | The `async` pipe of `@angular/common` in a component template, where a signal would do   |
-| `angular/no-deprecated-template-api`          | no          | no  | error   | A deprecated member, component, directive, pipe, input or output used in a template      |
-| `angular/no-impure-pipes`                     | no          | no  | error   | An impure pipe in a component template, such as `json` or a pipe with `pure: false`      |
-| `angular/no-non-reactive-template-reads`      | no          | no  | warn    | A template read of a mutable property that is not a signal                               |
-| `angular/no-template-method-calls`            | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed      |
-| `angular/no-unstable-track-expression`        | no          | no  | error   | A `@for` key that is a new object each time, or a function that is not called            |
-| `angular/ordered-computeds`                   | yes         | yes | error   | A group of `computed()` fields that is not sorted by name                                |
-| `angular/ordered-injections`                  | yes         | yes | error   | A group of properties initialized with `inject()` that is not sorted by name             |
-| `angular/ordered-inputs`                      | yes         | yes | error   | A group of `input()` / `model()` fields that is not sorted by name                       |
-| `angular/ordered-linked-signals`              | yes         | yes | error   | A group of `linkedSignal()` fields that is not sorted by name                            |
-| `angular/ordered-outputs`                     | yes         | yes | error   | A group of `output()` / `outputFromObservable()` fields that is not sorted by name       |
-| `angular/ordered-queries`                     | yes         | yes | error   | A group of `viewChild()` / `contentChildren()` and other query fields not sorted by name |
-| `angular/ordered-signals`                     | yes         | yes | error   | A group of `signal()` fields that is not sorted by name                                  |
-| `angular/prefer-exhaustive-template-switch`   | no          | no  | error   | A template `@switch` over a finite set of values that misses one and has no `@default`   |
-| `angular/prefer-immutable-resource`           | yes         | yes | error   | A `resource` / `rxResource` field, or a `ResourceRef` annotation, that is not `readonly` |
-| `angular/prefer-protected-outputs`            | yes         | yes | error   | An `output()` field, or an `OutputEmitterRef` annotation, that is not `protected`        |
-| `angular/sort-metadata-arrays`                | yes         | yes | error   | A metadata array of `@NgModule`, `@Component` or `@Directive` that is not sorted         |
-| `angular/strict-boolean-template-expressions` | no          | no  | error   | A template condition whose type is ambiguous, always truthy or always falsy              |
+| Rule                                          | Recommended | Fix | Default | What it reports                                                                                 |
+| --------------------------------------------- | ----------- | --- | ------- | ----------------------------------------------------------------------------------------------- |
+| `angular/no-async-pipe`                       | no          | no  | warn    | The `async` pipe of `@angular/common` in a component template, where a signal would do          |
+| `angular/no-deprecated-template-api`          | no          | no  | error   | A deprecated member, component, directive, pipe, input or output used in a template             |
+| `angular/no-impure-pipes`                     | no          | no  | error   | An impure pipe in a component template, such as `json` or a pipe with `pure: false`             |
+| `angular/no-non-reactive-template-reads`      | no          | no  | warn    | A template read of a mutable property that is not a signal                                      |
+| `angular/no-shadowed-template-members`        | no          | no  | error   | A template declaration that hides a member of the component or a variable of an enclosing scope |
+| `angular/no-template-method-calls`            | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed             |
+| `angular/no-unstable-track-expression`        | no          | no  | error   | A `@for` key that is a new object each time, or a function that is not called                   |
+| `angular/ordered-computeds`                   | yes         | yes | error   | A group of `computed()` fields that is not sorted by name                                       |
+| `angular/ordered-injections`                  | yes         | yes | error   | A group of properties initialized with `inject()` that is not sorted by name                    |
+| `angular/ordered-inputs`                      | yes         | yes | error   | A group of `input()` / `model()` fields that is not sorted by name                              |
+| `angular/ordered-linked-signals`              | yes         | yes | error   | A group of `linkedSignal()` fields that is not sorted by name                                   |
+| `angular/ordered-outputs`                     | yes         | yes | error   | A group of `output()` / `outputFromObservable()` fields that is not sorted by name              |
+| `angular/ordered-queries`                     | yes         | yes | error   | A group of `viewChild()` / `contentChildren()` and other query fields not sorted by name        |
+| `angular/ordered-signals`                     | yes         | yes | error   | A group of `signal()` fields that is not sorted by name                                         |
+| `angular/prefer-exhaustive-template-switch`   | no          | no  | error   | A template `@switch` over a finite set of values that misses one and has no `@default`          |
+| `angular/prefer-immutable-resource`           | yes         | yes | error   | A `resource` / `rxResource` field, or a `ResourceRef` annotation, that is not `readonly`        |
+| `angular/prefer-protected-outputs`            | yes         | yes | error   | An `output()` field, or an `OutputEmitterRef` annotation, that is not `protected`               |
+| `angular/sort-metadata-arrays`                | yes         | yes | error   | A metadata array of `@NgModule`, `@Component` or `@Directive` that is not sorted                |
+| `angular/strict-boolean-template-expressions` | no          | no  | error   | A template condition whose type is ambiguous, always truthy or always falsy                     |
 
 `prefer-immutable-resource` only recognizes a direct `resource` / `rxResource` / `ResourceRef` identifier. Autofix inserts `readonly` before the property name.
 
@@ -484,3 +485,45 @@ Not reported:
 The rule is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates and host bindings in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and a `track` expression is a function that is not called for only some of them, the message names those components.
 
 Angular's extended diagnostic NG8115 (`uninvokedTrackFunction`) covers `track trackByName` in its documentation, but with `@angular/compiler-cli` 22.3.4 the name is in the compiler's deprecated diagnostics and a method used as `track` compiled without one.
+
+### `no-shadowed-template-members`
+
+Reports a name that a template declares and that hides another one in the scope of its declaration. Every read of the name in that scope gets the template's declaration, not the component's member of the same name or the variable of the enclosing scope. `<input #title />` next to `{{ title }}` renders the element, not the property, and the template still compiles when the types happen to fit.
+
+```ts
+@Component({
+	selector: "app-orders",
+	template: `
+		<h1>{{ title }}</h1>
+		<input #title />
+
+		@for (order of orders(); track order.id) {
+			@for (order of order.children; track order.id) {}
+		}
+	`
+})
+export class Orders {
+	protected readonly title = "Orders";
+	protected readonly orders = signal<Order[]>([]);
+}
+```
+
+Both declarations are reported on their name: "The template reference `title` hides the member `title` of the component: …" and "The `@for` item `order` hides the `@for` item `order` of an enclosing scope: …".
+
+The declarations are `@let`, the item of a `@for` and its aliases (`let i = $index`), the alias of `@if (…; as x)`, `@else if` and `*ngIf="… as x"`, the variables of an `<ng-template>` and of a structural directive, `#ref` references, and the parameters of an arrow function. The rule has no option and no fix: renaming changes what the template reads.
+
+A name hides a member when it is an instance property, method or accessor of the component class, inherited ones included, as the type checker lists them. It hides a variable when an enclosing scope declares it. Scopes are Angular's: each block (`@if` branch, `@for` and its `@empty`, `@switch` case, `@defer` and each of its parts) and each `<ng-template>` or structural directive opens one, a `#ref` belongs to the scope of the template its element is in and is visible there before its declaration too, and the parameters of an arrow function are scoped to the arrow. A name that hides both is reported for the enclosing variable.
+
+Not reported:
+
+- An alias or a `@let` whose value is exactly a read or a call of the member it is named after: `@if (user(); as user)`, `@if (user; as user)`, `*ngIf="user as user"`, `@let user = user()`. The alias is the member's own value, so no reader is misled. `*ngIf="user$ | async as user"` is not exempt: its value is another member's.
+- A name declared twice in the same scope: Angular rejects it itself (NG8006, NG8017).
+- The implicit variables of a `@for`, such as `$index`.
+- An ES `#private` member, which a template cannot read.
+
+The rule is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates and host bindings in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and the name is a member of only some of them, the message names those components.
+
+#### Limitations
+
+- `this.title` still reads the member, so a template that uses it is not confused by the shadowing; the declaration is reported all the same.
+- Angular's extended diagnostics may cover the `#ref` case natively someday (angular/angular#45227); the other cases remain.

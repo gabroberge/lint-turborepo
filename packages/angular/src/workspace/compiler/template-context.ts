@@ -14,6 +14,13 @@ export interface TemplateContext {
 	/** Whether the member of the component class is one of its inputs, which Angular sets and checks the template for. */
 	isInput: (member: string) => boolean;
 	/**
+	 * Whether `name` is a member of the component class that the type checker
+	 * lists on its instance type: an instance property, method or accessor,
+	 * inherited ones included. An ES `#private` member is none, and neither is
+	 * what every object has, such as `toString`.
+	 */
+	isMember: (name: string) => boolean;
+	/**
 	 * Whether the pipe a pipe expression of `nodes` applies is pure, from the
 	 * Angular metadata of the pipe. `null` when Angular resolved the name to
 	 * no pipe, or a package does not tell the purity of its pipe.
@@ -47,9 +54,11 @@ export function templateContext(
 	nodes: readonly TmplAstNode[]
 ): TemplateContext {
 	const typeChecker = program.compiler.getTemplateTypeChecker();
+	const checker = program.compiler.getCurrentProgram().getTypeChecker();
+	let memberNames: Set<string> | undefined;
 
 	return {
-		checker: program.compiler.getCurrentProgram().getTypeChecker(),
+		checker,
 		component: component.name?.text ?? "",
 		isInput(member) {
 			const metadata = typeChecker.getDirectiveMetadata(component);
@@ -58,6 +67,13 @@ export function templateContext(
 			}
 
 			return metadata.inputs.getByClassPropertyName(member) !== null;
+		},
+		isMember(name) {
+			memberNames ??= new Set(
+				checker.getPropertiesOfType(checker.getTypeAtLocation(component)).map((member) => member.name)
+			);
+
+			return memberNames.has(name);
 		},
 		isPurePipe: (pipe) => pipePurity(program, component, pipe),
 		nodes,

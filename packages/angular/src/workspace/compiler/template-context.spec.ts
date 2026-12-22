@@ -83,6 +83,29 @@ describe(templateContext, { timeout: 60_000 }, () => {
 		});
 	});
 
+	describe("isMember", () => {
+		it.each([
+			["a property", "name"],
+			["an accessor", "total"],
+			["a method", "describe"],
+			["a property of the base class", "inherited"]
+		])("tells %s of the component class", (_name, member) => {
+			expect.assertions(1);
+
+			expect(contextOf("members.ts", "Members").isMember(member)).toBe(true);
+		});
+
+		it.each([
+			["the name of an ES private member", "secret"],
+			["a member every object has", "toString"],
+			["a name the component does not declare", "missing"]
+		])("does not tell %s", (_name, member) => {
+			expect.assertions(1);
+
+			expect(contextOf("members.ts", "Members").isMember(member)).toBe(false);
+		});
+	});
+
 	describe("typeOf", () => {
 		it.each([
 			["a member of the component", "title", "WritableSignal<string>"],
