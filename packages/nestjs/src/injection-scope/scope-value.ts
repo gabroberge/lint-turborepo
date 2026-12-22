@@ -3,12 +3,7 @@ import type { ESTree, SourceCode } from "@oxlint/plugins";
 
 import { NEST_COMMON } from "../nest-decorator";
 import type { InjectionScope } from "./injection-scope";
-
-const SCOPE_MEMBERS: ReadonlyMap<string, InjectionScope> = new Map([
-	["DEFAULT", "default"],
-	["REQUEST", "request"],
-	["TRANSIENT", "transient"]
-]);
+import { memberScope } from "./member-scope";
 
 /**
  * The scope an expression names: a member of the `Scope` enum bound to a
@@ -32,5 +27,5 @@ export function scopeValue(sourceCode: SourceCode, expression: ESTree.Expression
 		return "unknown";
 	}
 
-	return SCOPE_MEMBERS.get(name) ?? "unknown";
+	return memberScope(name);
 }

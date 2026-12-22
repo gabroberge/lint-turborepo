@@ -61,5 +61,11 @@ propertyName(ts, flag.name);
 | `extendedDeclarations`    | The declarations of what a class extends, imports resolved         |
 | `accessesThisDynamically` | Whether code reads or writes `this[key]` with a non-literal key    |
 | `propertyAccessNames`     | The names that the property accesses under a node read or write    |
+| `resolvedSymbol`          | The symbol a name refers to, imports and re-exports followed       |
+| `importedValue`           | The module and exported name a name reads through a value import   |
+| `constantInitializer`     | The initializer of the `const` a name refers to, in any file       |
+| `constantString`          | The string an expression always evaluates to, or `null`            |
+| `staticProperties`        | The `key: value` properties of an object literal with a static key |
+| `returnedExpressions`     | What a function returns, nested functions left out                 |
 
 `unionConstituents`, `hasStrictNullChecks`, `isAny`, `isCallable`, `isDeclaredInPackage`, `isSubscribable` and `isThenable` only read what they are given and take no TypeScript instance.

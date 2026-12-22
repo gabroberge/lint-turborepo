@@ -2,6 +2,7 @@ import { constantString, staticProperties, unwrapExpression } from "@gabroberge/
 import type { ESTree, SourceCode } from "@oxlint/plugins";
 
 import type { InjectionScope } from "./injection-scope";
+import { scopeOfProperties } from "./scope-of-properties";
 import { scopeValue } from "./scope-value";
 
 /**
@@ -23,7 +24,9 @@ export function scopeOfOptions(sourceCode: SourceCode, args: readonly ESTree.Arg
 
 	const options = unwrapExpression(first);
 	if (options.type === "ObjectExpression") {
-		return scopeOfObject(sourceCode, options);
+		return scopeOfProperties(staticProperties(options), options.properties.length, (scope) =>
+			scopeValue(sourceCode, scope.value)
+		);
 	}
 
 	if (options.type === "ArrayExpression" || constantString(sourceCode, options) !== null) {
@@ -31,18 +34,4 @@ export function scopeOfOptions(sourceCode: SourceCode, args: readonly ESTree.Arg
 	}
 
 	return "unknown";
-}
-
-function scopeOfObject(sourceCode: SourceCode, object: ESTree.ObjectExpression): InjectionScope {
-	const properties = staticProperties(object);
-	if (properties.length !== object.properties.length) {
-		return "unknown";
-	}
-
-	const scope = properties.find((property) => property.key === "scope");
-	if (scope === undefined) {
-		return "default";
-	}
-
-	return scopeValue(sourceCode, scope.value);
 }

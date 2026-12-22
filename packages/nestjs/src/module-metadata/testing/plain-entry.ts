@@ -1,8 +1,7 @@
-import type { LocatedEntry } from "../estree/located-entry";
 import type { ModuleEntry } from "../model/module-entry";
 
-/** A located entry reduced to the fields of the model, without its nodes. */
-export function plainEntry(entry: LocatedEntry): ModuleEntry {
+/** An entry of any reader reduced to the fields of the model, without what the reader adds beside them. */
+export function plainEntry(entry: ModuleEntry): ModuleEntry {
 	if (entry.kind === "unknown") {
 		return { kind: "unknown" };
 	}
