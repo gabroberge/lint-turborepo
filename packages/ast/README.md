@@ -46,9 +46,11 @@ propertyName(ts, flag.name);
 | `isCallable`          | Whether a value of a type can be called                          |
 | `isNullable`          | Whether a value of a type may be `null` or `undefined`           |
 | `hasStrictNullChecks` | Whether compiler options enable `strictNullChecks`               |
+| `isSubscribable`      | Whether a value of a type has a callable `subscribe` member      |
+| `isThenable`          | Whether a value of a type has a callable `then` member           |
 | `isReadonlyMapped`    | Whether a type is a mapped type that makes properties `readonly` |
 | `isMutableProperty`   | Whether a symbol is a property or variable assignable again      |
 | `declaringTypeAlias`  | The type alias that writes a call signature, or `undefined`      |
 | `isDeclaredInPackage` | Whether a node is written in a file of an installed package      |
 
-`unionConstituents`, `hasStrictNullChecks`, `isCallable` and `isDeclaredInPackage` only read what they are given and take no TypeScript instance.
+`unionConstituents`, `hasStrictNullChecks`, `isCallable`, `isDeclaredInPackage`, `isSubscribable` and `isThenable` only read what they are given and take no TypeScript instance.

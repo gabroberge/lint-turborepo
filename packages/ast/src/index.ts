@@ -16,6 +16,8 @@ export { isMutableProperty } from "./symbol/is-mutable-property";
 export { isCallable } from "./type/is-callable";
 export { isNullable } from "./type/is-nullable";
 export { isReadonlyMapped } from "./type/is-readonly-mapped";
+export { isSubscribable } from "./type/is-subscribable";
+export { isThenable } from "./type/is-thenable";
 export type { Truthiness, ValueKind } from "./type/truthiness-of";
 export { truthinessOf } from "./type/truthiness-of";
 export { unionConstituents } from "./type/union-constituents";

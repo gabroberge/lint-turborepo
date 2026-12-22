@@ -59,6 +59,7 @@ export default [angular.configs.recommended];
 | `angular/no-template-method-calls`               | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed             |
 | `angular/no-unnecessary-template-type-assertion` | no          | yes | error   | A `!` in a template on a value that is never `null` or `undefined` there                        |
 | `angular/no-unstable-track-expression`           | no          | no  | error   | A `@for` key that is a new object each time, or a function that is not called                   |
+| `angular/no-unwrapped-template-async-values`     | no          | no  | error   | An observable or a promise that a template uses as a value without unwrapping it                |
 | `angular/ordered-computeds`                      | yes         | yes | error   | A group of `computed()` fields that is not sorted by name                                       |
 | `angular/ordered-injections`                     | yes         | yes | error   | A group of properties initialized with `inject()` that is not sorted by name                    |
 | `angular/ordered-inputs`                         | yes         | yes | error   | A group of `input()` / `model()` fields that is not sorted by name                              |
@@ -620,3 +621,45 @@ Not reported:
 #### Overlap with `no-template-method-calls`
 
 A call such as `{{ counter.set(1) }}` or `{{ markTouched() }}` in a rendering expression is also reported by `no-template-method-calls`, which says it is a method call. This rule is complete on its own and says why this particular call fails: the write throws NG0600. It also covers what that rule does not see: a getter read, which is not a call, and the `host` bindings of a component. Pipes are not judged. The two reports can appear together when both rules are enabled.
+
+### `no-unwrapped-template-async-values`
+
+Reports an `Observable` or a `Promise` that a component template uses where its value is meant, with nothing to unwrap it. The template then gets the object itself: it renders as `[object Object]`, makes a condition always true, or sets an element to an object. Angular's compiler rejects it only where the destination is typed, such as an input or the collection of a `@for`.
+
+The type decides, not a `$` suffix. A value is an observable when it has a callable `subscribe` member (`Observable`, its subclasses, `Subject`, anything `Subscribable`) and a promise when it has a callable `then` member (`Promise`, `PromiseLike`). The result of a signal read is an expression like any other: `request()` with a `Signal<Promise<T>>` is a promise.
+
+It is reported:
+
+- in an interpolation, in text or in an attribute, and in a substitution of a template literal;
+- as a condition: the expression of an `@if`, an `@else if` or a `when` trigger, the test of a ternary, the operand of `!` and the left operand of `&&` and `||`, when its type cannot be `null` or `undefined`;
+- in a property, attribute, class or style binding of an element that Angular does not bind to an input of a directive or component, such as `[disabled]="busy$"` or `[class.busy]="busy$"`;
+- as an operand of `+`, `-`, `*`, `/`, `%`, `**` and the relational operators.
+
+```html
+<!-- title$: Observable<string> -->
+<h2>{{ title$ }}</h2>
+<!-- `Observable<string>` is an observable, so the interpolation renders the object itself, such as `[object Object]`, not its value. Unwrap it before the template reads it, for example with a signal made by `toSignal()`. -->
+
+<h2>{{ title() }}</h2>
+<!-- accepted: title = toSignal(this.title$) -->
+```
+
+The message names the way out for each kind: a signal made by `toSignal()` for an observable, and resolving the promise in the component for a promise. The `async` pipe is another way, which [`no-async-pipe`](#no-async-pipe) advises against.
+
+Not reported:
+
+- The input of a pipe and the arguments of a pipe: a pipe may take a stream on purpose, and the type of what it gives is judged.
+- The arguments of a call, a `@let` declaration, an event handler, a binding to an input of a directive or component (the compiler checks it against the input's type) and the collection of a `@for`.
+- A condition on a type that may be `null` or `undefined`, such as `Observable<T> | undefined`: it tests whether the stream exists.
+- Equality operators, which compare identity, and `??`.
+- `any`, `unknown` and a type parameter without a constraint.
+
+The rule is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates and host bindings in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and a value is async for only some of them, the message names those components.
+
+#### Limitations
+
+- A union is reported only when each of its types, `null` and `undefined` apart, is an observable, or each is a promise. `Order[] | Observable<Order[]>`, and a union of an observable and a promise, are not.
+
+#### Overlap with other rules
+
+`restrict-template-interpolation`, which reports any object in an interpolation, and [`strict-boolean-template-expressions`](#strict-boolean-template-expressions), which reports an always-truthy condition, report the same expressions. This rule gives the specific cause and what to do instead; each rule stays coherent when used alone.
