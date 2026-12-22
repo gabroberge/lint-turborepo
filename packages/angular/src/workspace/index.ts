@@ -14,3 +14,4 @@ export type { TemplateSpan } from "./template-span";
 export { templateVisitor } from "./template-visitor";
 export { typescript } from "./typescript";
 export { visitTemplate } from "./visit-template";
+export { withoutSource } from "./without-source";

@@ -6,6 +6,7 @@ import { noDeprecatedTemplateApiRule } from "./rules/no-deprecated-template-api/
 import { noImpurePipesRule } from "./rules/no-impure-pipes/no-impure-pipes";
 import { noNonReactiveTemplateReadsRule } from "./rules/no-non-reactive-template-reads/no-non-reactive-template-reads";
 import { noTemplateMethodCallsRule } from "./rules/no-template-method-calls/no-template-method-calls";
+import { noUnstableTrackExpressionRule } from "./rules/no-unstable-track-expression/no-unstable-track-expression";
 import { orderedComputedsRule } from "./rules/ordered-computeds/ordered-computeds";
 import { orderedInjectionsRule } from "./rules/ordered-injections/ordered-injections";
 import { orderedInputsRule } from "./rules/ordered-inputs/ordered-inputs";
@@ -31,6 +32,7 @@ const configuredPlugin = defineConfiguredPlugin("angular", [
 	noImpurePipesRule,
 	noNonReactiveTemplateReadsRule,
 	noTemplateMethodCallsRule,
+	noUnstableTrackExpressionRule,
 	orderedComputedsRule,
 	orderedInjectionsRule,
 	orderedInputsRule,
@@ -53,6 +55,7 @@ const plugin: AngularPlugin = Object.assign(configuredPlugin, {
 			noImpurePipesRule,
 			noNonReactiveTemplateReadsRule,
 			noTemplateMethodCallsRule,
+			noUnstableTrackExpressionRule,
 			strictBooleanTemplateExpressionsRule
 		])
 	}

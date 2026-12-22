@@ -55,6 +55,7 @@ export default [angular.configs.recommended];
 | `angular/no-impure-pipes`                     | no          | no  | error   | An impure pipe in a component template, such as `json` or a pipe with `pure: false`      |
 | `angular/no-non-reactive-template-reads`      | no          | no  | warn    | A template read of a mutable property that is not a signal                               |
 | `angular/no-template-method-calls`            | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed      |
+| `angular/no-unstable-track-expression`        | no          | no  | error   | A `@for` key that is a new object each time, or a function that is not called            |
 | `angular/ordered-computeds`                   | yes         | yes | error   | A group of `computed()` fields that is not sorted by name                                |
 | `angular/ordered-injections`                  | yes         | yes | error   | A group of properties initialized with `inject()` that is not sorted by name             |
 | `angular/ordered-inputs`                      | yes         | yes | error   | A group of `input()` / `model()` fields that is not sorted by name                       |
@@ -413,3 +414,32 @@ The rule is typed and configured like [`no-template-method-calls`](#no-template-
 - Iterating a mutable array held by a `readonly` property, as `@for (item of items; …)` does, is not reported, and neither are the properties of its items.
 - A keyed read, such as `items[0]` or `byId[id]`, is not judged, and neither is what is read from it.
 - A mutable property that holds an observable is reported, though `async` subscribes to it: make it `readonly`.
+
+### `no-unstable-track-expression`
+
+Reports the `track` expression of a `@for` that gives no key that identifies an item. `@for` compares the keys of its rows by identity: a key that is a new object each time the expression is evaluated never matches, so Angular destroys and recreates every row on each change of the collection, with the focus, the selection and the state of the components in them. Angular only warns of it at run time, in development mode (NG0956), once the list has been recreated, and none of its compile-time diagnostics sees it.
+
+A `track` expression is reported when its value is:
+
+- an object literal, an array literal or an arrow function, a new identity each time. The value of the whole expression counts, through parentheses, either branch of a ternary, the right operand of `&&` and either operand of `||` and `??`. The literal itself is reported, from what the syntax says, in every component that uses the template;
+- a function, a method or a signal that is not called, as in `track trackById` or `track item.version`: one value for every item, the opposite failure. It is decided from the type Angular gives the expression.
+
+```html
+@for (line of lines(); track { order: line.orderId, sku: line.sku }) { … }
+<!-- The `track` expression gives a new object literal each time it is evaluated. `@for` compares keys by identity, so every row is destroyed and recreated on each change. Track a primitive key, such as a property that identifies the item, or a string built from several properties. -->
+
+@for (line of lines(); track `${line.orderId}-${line.sku}`) { … }
+<!-- accepted: strings are compared by value -->
+```
+
+Not reported:
+
+- A key that is a property, a string built from several, `$index` or the item itself.
+- A literal that is only part of the expression, such as `{ a: line.id }.a` or `ids[line.key]`, which give a stable value.
+- A call or a pipe, such as `track keyOf(line)`: what it returns is not known without its body, and [`no-template-method-calls`](#no-template-method-calls) reports the call.
+- A `track` expression that Angular types as `any` or `unknown`, or as a type parameter without a constraint.
+- The `trackBy` of `*ngFor`.
+
+The rule is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates and host bindings in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and a `track` expression is a function that is not called for only some of them, the message names those components.
+
+Angular's extended diagnostic NG8115 (`uninvokedTrackFunction`) covers `track trackByName` in its documentation, but with `@angular/compiler-cli` 22.3.4 the name is in the compiler's deprecated diagnostics and a method used as `track` compiled without one.
