@@ -15,7 +15,7 @@ export const config: SheriffConfig = {
 		root: ["noTag", "type:rule", "type:shared"],
 		"type:rule": ["noTag", "type:shared", canAccessTests],
 		"type:shared": [canAccessTests],
-		"type:test": ["noTag", "type:rule", "type:shared"]
+		"type:test": ["noTag", "type:rule", "type:shared", "type:test"]
 	},
 	enableBarrelLess: true,
 	entryPoints: {

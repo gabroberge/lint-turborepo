@@ -1,7 +1,7 @@
 import type { Context } from "@oxlint/plugins";
 
 import type { TemplateContext } from "../../../workspace";
-import { componentFindings, componentList, spanLocation } from "../../../workspace";
+import { reportComponentFindings } from "../../../workspace";
 import { nonReactiveReads } from "../reads/non-reactive-reads";
 
 /**
@@ -10,19 +10,9 @@ import { nonReactiveReads } from "../reads/non-reactive-reads";
  * sharing a template names them.
  */
 export function reportNonReactiveReads(context: Context, contexts: readonly TemplateContext[]): void {
-	const findings = componentFindings(contexts, nonReactiveReads, (read) => read.span);
-
-	for (const { components, everywhere, finding } of findings) {
-		let messageId = "nonReactiveRead";
-
-		if (!everywhere) {
-			messageId = "nonReactiveReadInComponents";
-		}
-
-		context.report({
-			data: { components: componentList(components), path: finding.path },
-			loc: spanLocation(context.sourceCode, finding.span),
-			messageId
-		});
-	}
+	reportComponentFindings(context, contexts, nonReactiveReads, (read) => ({
+		data: { path: read.path },
+		messageId: "nonReactiveRead",
+		span: read.span
+	}));
 }

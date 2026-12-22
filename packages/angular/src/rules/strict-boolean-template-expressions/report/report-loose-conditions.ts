@@ -1,7 +1,7 @@
 import type { Context } from "@oxlint/plugins";
 
 import type { TemplateContext } from "../../../workspace";
-import { componentFindings, componentList, spanLocation } from "../../../workspace";
+import { reportComponentFindings } from "../../../workspace";
 import { looseConditions } from "../conditions/loose-conditions";
 
 /**
@@ -10,19 +10,9 @@ import { looseConditions } from "../conditions/loose-conditions";
  * some of the components sharing a template names them.
  */
 export function reportLooseConditions(context: Context, contexts: readonly TemplateContext[]): void {
-	const findings = componentFindings(contexts, looseConditions, (condition) => condition.span);
-
-	for (const { components, everywhere, finding } of findings) {
-		let messageId: string = finding.verdict;
-
-		if (!everywhere) {
-			messageId = `${finding.verdict}InComponents`;
-		}
-
-		context.report({
-			data: { components: componentList(components), falsy: finding.falsy, type: finding.type },
-			loc: spanLocation(context.sourceCode, finding.span),
-			messageId
-		});
-	}
+	reportComponentFindings(context, contexts, looseConditions, (condition) => ({
+		data: { falsy: condition.falsy, type: condition.type },
+		messageId: condition.verdict,
+		span: condition.span
+	}));
 }
