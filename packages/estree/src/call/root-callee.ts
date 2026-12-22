@@ -7,6 +7,8 @@ import { unwrapExpression } from "../unwrap/unwrap-expression";
  * transparent wrappers: `service` for `service.run`, `service(x).run`, or
  * `(service)`. A computed member is walked like any other.
  */
+export function rootCallee(callee: ESTree.Expression): ESTree.Expression;
+export function rootCallee(callee: ESTree.Node): ESTree.Node;
 export function rootCallee(callee: ESTree.Node): ESTree.Node {
 	let current: ESTree.Node = callee;
 

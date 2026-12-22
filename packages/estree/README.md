@@ -114,6 +114,7 @@ traverse(program, (child) => {
 | `isGlobalUndefined`           | Whether a scope sees the global `undefined`                                          |
 | `isGlobalReference`           | Whether an identifier reads a global, with no declaration of the file binding it     |
 | `constantInitializer`         | The initializer of the `const` a name refers to, declared before it in the file      |
+| `isParameterOf`               | Whether an identifier refers to a parameter of a function, with nothing shadowing it |
 
 ### Walk
 

@@ -44,6 +44,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/no-manual-field-instantiation` |             |            | error   | An instance field of a NestJS-managed class initialized with `new`                |
 | `nestjs/no-type-only-injection`        | yes         | suggestion | error   | A constructor parameter or `@Inject()` property typed by a type-only import       |
 | `nestjs/no-unknown-route-param`        | yes         |            | error   | `@Param("name")` when no route of the handler declares `name`                     |
+| `nestjs/no-res-without-passthrough`    | yes         | suggestion | error   | A value returned by a handler that injects `@Res()` without `passthrough`         |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -150,3 +151,36 @@ RouterModule.register([{ path: "orgs/:orgId", module: UsersModule }]);
 	}
 }
 ```
+
+### `nestjs/no-res-without-passthrough`
+
+Injecting the response with `@Res()` or `@Response()`, or `next` with `@Next()`, leaves the handler to send the response itself: Nest no longer sends what the handler returns, and interceptors do not see that value. With NestJS 12.7 on Express, a handler that returns a value and sends nothing leaves the request without a response.
+
+```ts
+@Get()
+findAll(@Res() res: Response) {
+	res.setHeader("Cache-Control", "no-store");
+
+	return this.users.findAll();
+}
+```
+
+```
+`@Res()` without `passthrough` turns off Nest's response handling, so Nest ignores the value this handler returns. Use `@Res({ passthrough: true })` to have Nest send it, or send the response with `res`.
+```
+
+The rule checks the HTTP handlers of a `@Controller` class and reports each value a handler returns, a value returned from one branch included. `{ passthrough: true }` on one `@Res()` or `@Response()` holds for the whole handler, `@Next()` included.
+
+Nothing is reported for:
+
+- a bare `return`, and the returns of a nested function;
+- a returned call that starts from an injected parameter, awaited or not: `return res.sendFile(path)`, `return res.status(200).json(body)`, `return next()`;
+- options that cannot be read from the decorator: a variable, a spread, a computed key, a `passthrough` that is not `true` or `false`.
+
+The suggestion sets `passthrough: true` on the `@Res()` or `@Response()`. It is not an autofix, since the handler may also send the response itself. A handler that injects `@Next()` alone has its own message and no suggestion.
+
+Limitations:
+
+- A response sent through another name, such as `const reply = res` or a helper that takes `res`, is not followed: `return send(res, users)` is reported.
+- Whether a handler that returns nothing sends a response is not checked.
+- Handlers inherited from a base class are not checked.

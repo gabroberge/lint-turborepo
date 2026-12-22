@@ -67,6 +67,7 @@ export { fieldsReadBy } from "./scope/fields-read-by";
 export { instanceReferences } from "./scope/instance-references";
 export { isGlobalReference } from "./scope/is-global-reference";
 export { isGlobalUndefined } from "./scope/is-global-undefined";
+export { isParameterOf } from "./scope/is-parameter-of";
 export { isReadWithin } from "./scope/is-read-within";
 export { keepsFieldReadOrder } from "./scope/keeps-field-read-order";
 export { isWrittenFromNestedFunction } from "./scope/is-written-from-nested-function";
