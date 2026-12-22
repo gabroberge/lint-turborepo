@@ -50,6 +50,7 @@ export default [angular.configs.recommended];
 
 | Rule                                | Recommended | Fix | Default | What it reports                                                                          |
 | ----------------------------------- | ----------- | --- | ------- | ---------------------------------------------------------------------------------------- |
+| `angular/no-async-pipe`             | no          | no  | warn    | The `async` pipe of `@angular/common` in a component template, where a signal would do   |
 | `angular/no-impure-pipes`           | no          | no  | error   | An impure pipe in a component template, such as `json` or a pipe with `pure: false`      |
 | `angular/no-template-method-calls`  | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed      |
 | `angular/ordered-computeds`         | yes         | yes | error   | A group of `computed()` fields that is not sorted by name                                |
@@ -284,3 +285,23 @@ Not reported:
 
 - A name that Angular resolves to no pipe. The compiler already rejects it.
 - A pipe of a dependency whose purity cannot be read: the package compiles it in no script that its `package.json` names, or two of its pipe classes share a name with different purities.
+
+### `no-async-pipe`
+
+Recommends a signal over the `async` pipe in a component template, and reports the pipe on its name: `{{ total$ | async }}`, `@if (user$ | async; as user)` or `*ngIf="user$ | async as user"`. A signal is read like any other state of the component, can be given an initial value where the pipe gives `null`, and can feed `computed()`. For an observable, `toSignal()` makes one:
+
+```ts
+// Before: {{ total$ | async }}
+protected readonly total$ = this.orders.total$;
+
+// After: {{ total() }}
+protected readonly total = toSignal(this.orders.total$, { initialValue: 0 });
+```
+
+It is an architectural recommendation, not a ban, so the rule warns by default. Turn it off where the pipe is the better tool, for example for a stream that must only be subscribed to while a part of the template is rendered.
+
+The rule has no fix. `toSignal()` subscribes when the component is created and unsubscribes when it is destroyed, while the pipe subscribes when its part of the template renders: replacing one with the other changes when the subscription starts and ends, which is a decision for the author.
+
+The pipe reported is the `AsyncPipe` of `@angular/common`, whether the component imports it directly or through `CommonModule`. It is identified by the class Angular resolves the name to, not by the name `async`: a pipe of the application named `async` is not reported. `no-impure-pipes` leaves that same `AsyncPipe` alone, so one use is never reported by both rules.
+
+The rule is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and `async` is Angular's pipe for only some of them, the message names those components.

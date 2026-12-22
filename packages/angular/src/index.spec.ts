@@ -8,6 +8,7 @@ describe("angular plugin", () => {
 			expect.assertions(1);
 
 			expect(plugin.configs.templates.rules).toStrictEqual({
+				"angular/no-async-pipe": "warn",
 				"angular/no-impure-pipes": "error",
 				"angular/no-template-method-calls": "error"
 			});
