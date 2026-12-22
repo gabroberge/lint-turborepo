@@ -75,6 +75,7 @@ export default [angular.configs.recommended];
 | `angular/prefer-immutable-resource`              | yes         | yes | error   | A `resource` / `rxResource` field, or a `ResourceRef` annotation, that is not `readonly`        |
 | `angular/prefer-protected-outputs`               | yes         | yes | error   | An `output()` field, or an `OutputEmitterRef` annotation, that is not `protected`               |
 | `angular/restrict-template-interpolation`        | no          | no  | error   | A template interpolation or template literal that converts an object or a function to text      |
+| `angular/restrict-template-plus-operands`        | no          | no  | error   | A template `+` whose operands make an ambiguous addition or concatenation                       |
 | `angular/sort-metadata-arrays`                   | yes         | yes | error   | A metadata array of `@NgModule`, `@Component` or `@Directive` that is not sorted                |
 | `angular/strict-boolean-template-expressions`    | no          | no  | error   | A template condition whose type is ambiguous, always truthy or always falsy                     |
 
@@ -566,6 +567,43 @@ Not reported:
 - Other bindings that convert to a string, such as `[attr.aria-label]` or `[textContent]`.
 
 An observable or a promise is an object, so `{{ orders$ }}` is reported here like any other object. Another rule may report it too, with a more specific message.
+
+### `restrict-template-plus-operands`
+
+Reports an operand of a `+` in a component template whose addition or concatenation is ambiguous, though TypeScript accepts it. In a template `+` concatenates as soon as one side is a string, and converts the other side without a word. It is the template counterpart of typescript-eslint's [`restrict-plus-operands`](https://typescript-eslint.io/rules/restrict-plus-operands/), which does not see templates. It reads the `+` of rendering expressions and of event handlers.
+
+The type of each operand comes from Angular's type-checking of the template. An operand is reported when:
+
+| Its type                                                                                                                    | The `+`                                                                 |
+| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| is `any`, unless `$any()` gives it                                                                                          | adds numbers or concatenates strings, as it turns out                   |
+| may be `null` or `undefined`, an object without a `toString` of its own, or a function, where the other operand is a string | gives `undefined`, `[object Object]` or the source code of the function |
+
+```html
+<!-- order: Signal<Order>, dueDate: Signal<string | undefined>, payload: any -->
+<p>{{ 'Order: ' + order() }}</p>
+<!-- This `+` concatenates a string with a value of type `Order`, which gives `[object Object]`: read a property or format the value. -->
+
+<p>{{ 'Due ' + dueDate() }}</p>
+<!-- This `+` concatenates a string with a value of type `string | undefined`, which gives `null` or `undefined`: give it a default with `??`. -->
+
+<p>{{ payload.count + 1 }}</p>
+<!-- This operand of `+` is typed `any`, so `+` adds numbers or concatenates strings as its value turns out. Give it a type, or cast it with `$any()` where the ambiguity is intended. -->
+```
+
+A string with a number or a boolean, two numbers, two bigints and two strings are accepted, as is a string with an object that has its own `toString`, such as a `Date`, or with an array of strings. `'Page ' + page()` is common and harmless, and the rule has no option. A chain `a + b + c` reports each operand once, on the operand.
+
+Not reported:
+
+- An operation that TypeScript rejects, such as `order() + 1` or `maybeNumber + 1`: Angular's type-checking already reports it.
+- An operand cast with `$any()`.
+- An operand that is itself a `+`: the `+` that reads the `any` reports it.
+- An operand typed `unknown` or as a type parameter without a constraint.
+- The other operators.
+
+The rule is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates and host bindings in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and an operand is ambiguous for only some of them, the message names those components.
+
+It reports the same conversion as [`restrict-template-interpolation`](#restrict-template-interpolation), through `+` instead of an interpolation, and `@angular-eslint/template/prefer-template-literal` moves these cases to template literals, which that rule reports. An uncalled signal in a `+` is not covered by Angular's NG8109, which only reads interpolations.
 
 ### `no-non-reactive-template-reads`
 

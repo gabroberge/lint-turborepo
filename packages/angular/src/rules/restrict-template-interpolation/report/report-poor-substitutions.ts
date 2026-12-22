@@ -1,10 +1,9 @@
 import type { Context } from "@oxlint/plugins";
 
-import { rendersAs } from "../../../stringification";
+import { remedyFor, rendersAs } from "../../../stringification";
 import type { TemplateContext } from "../../../workspace";
 import { reportComponentFindings } from "../../../workspace";
 import { poorSubstitutions } from "../substitutions/poor-substitutions";
-import { remedyFor } from "./remedy-for";
 
 /**
  * Report each expression that a template converts to a string that is not

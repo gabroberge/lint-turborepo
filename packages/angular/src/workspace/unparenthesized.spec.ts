@@ -1,31 +1,13 @@
-import type { AST } from "@angular/compiler";
-import { ASTWithSource, parseTemplate, TmplAstIfBlock } from "@angular/compiler";
 import { describe, expect, it } from "vitest";
 
+import { parsedExpression } from "./testing/parsed-expression";
 import { unparenthesized } from "./unparenthesized";
 
-function hasSource(expression: AST): expression is ASTWithSource {
-	return expression instanceof ASTWithSource;
-}
-
-/** The text of the expression that `unparenthesized` gives for `expression`, written as the condition of an `@if`. */
+/** The text of the expression that `unparenthesized` gives for `expression`. */
 function unwrapped(expression: string): string {
-	const template = `@if (${expression}) {}`;
-	const [block] = parseTemplate(template, "component.ts").nodes;
+	const { ast, textOf } = parsedExpression(expression);
 
-	if (!(block instanceof TmplAstIfBlock)) {
-		throw new TypeError(`${template} has no @if`);
-	}
-
-	const condition = block.branches[0]?.expression;
-
-	if (condition === null || condition === undefined || !hasSource(condition)) {
-		throw new TypeError(`${template} has no condition`);
-	}
-
-	const { end, start } = unparenthesized(condition.ast).sourceSpan;
-
-	return template.slice(start, end);
+	return textOf(unparenthesized(ast));
 }
 
 describe(unparenthesized, () => {
