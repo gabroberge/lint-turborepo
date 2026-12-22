@@ -60,6 +60,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/no-unregistered-provider-exports`  | yes         |            | error   | An entry of `exports` that the module neither provides nor imports                |
 | `nestjs/no-uninjectable-parameter`         | yes         |            | error   | A constructor parameter or `@Inject()` property whose type emits no class         |
 | `nestjs/prefer-no-content-response`        |             |            | warn    | An HTTP handler that returns nothing and declares no status                       |
+| `nestjs/require-injectable-decorator`      | yes         | suggestion | error   | A class Nest instantiates that has constructor parameters and no decorator        |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -1011,3 +1012,63 @@ Limitations:
 - `@ApiResponse()` and `@ApiNoContentResponse()` of `@nestjs/swagger` document a status and declare none: they are not read.
 - Resolvers, gateways and message handlers are not checked.
 - The statuses are asserted against NestJS 12 on Express in `src/rules/prefer-no-content-response/integration/`. Fastify was not checked.
+
+### `nestjs/require-injectable-decorator`
+
+TypeScript emits the parameter types of a constructor, `design:paramtypes`, only for a class that has a decorator or a decorated constructor parameter. A class without either gives Nest no parameter list: Nest calls its constructor without arguments, the application starts, and the failure comes later as a `TypeError` on first use.
+
+```ts
+// mailer.ts
+export class Mailer {
+	constructor(private readonly config: ConfigService) {}
+}
+
+// mail.module.ts
+@Module({ providers: [Mailer] })
+export class MailModule {}
+```
+
+```
+`Mailer` is provided by `MailModule` but has no decorator, so its constructor parameters are not injected and `config` is `undefined`. Add `@Injectable()`.
+```
+
+The rule reports a class declaration, on its name, when the three hold:
+
+- it has no decorator, extends nothing, and its constructor has at least one parameter and no decorated parameter;
+- a `tsconfig.json` project holds its file;
+- the project shows that Nest instantiates it: a module names it in `providers` or `controllers`, in `@Module` or in an object a static method returns; a provider object names it with `useClass`; or `@UseGuards()`, `@UseInterceptors()`, `@UsePipes()` or `@UseFilters()` names it on a class a module instantiates, or on one of its methods.
+
+The class is matched by its declaration, through imports, barrels and `const` arrays, never by its name. One mistake gives one report, in the file of the class: the message names one place, a module before a decorated class, then the first by name. The suggestion adds `@Injectable()` and its import from `@nestjs/common`, or `@Controller()` for a class named in `controllers`.
+
+Nothing is reported for:
+
+- a class without constructor parameters;
+- a class that extends another, with or without its own constructor;
+- a class with any decorator, of Nest or not;
+- a constructor with at least one decorated parameter, such as `@Inject()`;
+- a class used only with `useFactory`, `useValue` or `useExisting`, or passed to an enhancer decorator as an instance;
+- a class nothing in the project names, and a class of a dependency.
+
+| Class                                                        | `design:paramtypes` from `tsc` | What NestJS 12 passes        |
+| ------------------------------------------------------------ | ------------------------------ | ---------------------------- |
+| no decorator                                                 | not emitted                    | `undefined`                  |
+| a class decorator, of Nest or not                            | emitted                        | the dependencies             |
+| one decorated constructor parameter                          | emitted for every parameter    | the dependencies             |
+| a decorated method only                                      | not emitted                    |                              |
+| no decorator, no constructor, extends a decorated class      | not emitted                    | the dependencies of the base |
+| no decorator, its own constructor, extends a decorated class | not emitted                    | the dependencies of the base |
+
+A subclass without a decorator is injected according to the parameter list of its decorated base class, whatever its own constructor declares: with `constructor(clock: Clock, dep: Dep)` over a base that takes `dep: Dep`, the subclass receives the `Dep` as `clock` and `undefined` as `dep`. Since the same subclass works while both constructors take the same dependencies, the rule leaves every class that extends another alone.
+
+A guard, a pipe, an interceptor and a filter without a decorator each get `undefined`, and the route still answers. A class listed in `controllers` without a decorator gets `undefined` in an application context; an HTTP application refuses to start, since the class has no `@Controller()`. These rows are asserted on the output of `tsc` 6.0 and against NestJS 12 on Express in `src/rules/require-injectable-decorator/integration/`.
+
+`typescript` is loaded and the module index of the project built the first time the rule meets a class without a decorator whose constructor has undecorated parameters only; any other file costs nothing. The linted text is the one read, unsaved edits included. The rule works the same under ESLint and Oxlint.
+
+Limitations:
+
+- A class that extends another is never reported, so a subclass whose base classes have no decorator either, or whose constructor takes other parameters than its decorated base class, is missed.
+- A class named only where the project cannot be read statically is not reported: a call, or an array or a provider object reached through a name that is not a `const`.
+- An enhancer passed to a parameter decorator such as `@Body(TrimPipe)`, set with `app.useGlobalGuards()`, or applied by a decorator the class inherits or composes with `applyDecorators` is not followed.
+- A class expression is not checked.
+- Whether the project emits decorator metadata is not read: with another compiler, or without `emitDecoratorMetadata`, the class is reported all the same.
+- The suggestion does not check that the name of the decorator is free in the file.

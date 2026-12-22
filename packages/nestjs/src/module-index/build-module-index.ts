@@ -3,13 +3,16 @@ import { classDeclarations } from "@gabroberge/typescript-ast";
 import type { ProgramReader, TokenIdentity } from "../module-metadata";
 import { classModuleDefinition, isCompleteDefinition, isProjectFile, tokenKey } from "../module-metadata";
 import { classRecord } from "./class-record";
+import { instantiatedTokens } from "./instantiated-tokens";
 import { listedTokens } from "./listed-tokens";
 import type { IndexedClass, IndexedModule, ModuleIndex, ProviderRegistration } from "./module-index";
 
 /**
  * The module index of a program, built in one pass over the files of its
  * project: every class is recorded, every `@Module` class is read, then each
- * module's listings and provider objects are filed under their tokens.
+ * module's listings and provider objects are filed under their tokens, and
+ * each class under the classes that modules and enhancer decorators have
+ * Nest instantiate.
  */
 export function buildModuleIndex(reader: ProgramReader): ModuleIndex {
 	const classes = new Map<string, IndexedClass>();
@@ -32,8 +35,11 @@ export function buildModuleIndex(reader: ProgramReader): ModuleIndex {
 
 	for (const module of modules.values()) {
 		fileListings(classes, module);
+		fileModuleInstantiations(classes, module);
 		fileRegistrations(registrations, module);
 	}
+
+	fileEnhancerInstantiations(classes);
 
 	return {
 		classOf: (token) => filed(classes, token) ?? null,
@@ -52,6 +58,21 @@ function filed<Value>(map: ReadonlyMap<string, Value>, token: TokenIdentity): Va
 	return map.get(key);
 }
 
+function fileEnhancerInstantiations(classes: ReadonlyMap<string, IndexedClass>): void {
+	// Nest instantiates the enhancers of the classes a module has it instantiate.
+	const hosts = [...classes.values()].filter((host) => host.instantiations.length > 0);
+
+	for (const host of hosts) {
+		for (const enhancer of host.enhancers) {
+			filed(classes, enhancer.token)?.instantiations.push({
+				decorator: enhancer.decorator,
+				host: host.token,
+				kind: "enhancer"
+			});
+		}
+	}
+}
+
 function fileListings(classes: ReadonlyMap<string, IndexedClass>, module: IndexedModule): void {
 	for (const listed of listedTokens(module.definition)) {
 		filed(classes, listed.token)?.listings.push({ module: module.token, role: listed.role });
@@ -67,6 +88,16 @@ function fileModule(
 	const definition = classModuleDefinition(reader, record.declaration);
 	if (definition !== null) {
 		modules.set(key, { complete: isCompleteDefinition(definition), definition, token: record.token });
+	}
+}
+
+function fileModuleInstantiations(classes: ReadonlyMap<string, IndexedClass>, module: IndexedModule): void {
+	for (const instantiated of instantiatedTokens(module.definition)) {
+		filed(classes, instantiated.token)?.instantiations.push({
+			kind: "module",
+			module: module.token,
+			role: instantiated.role
+		});
 	}
 }
 

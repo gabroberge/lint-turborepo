@@ -1,14 +1,41 @@
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import type { TokenIdentity } from "../module-metadata";
 import { declarationToken } from "../module-metadata";
 import { fixtureClass } from "../testing/module-index-fixture/fixture-class";
 import { fixtureReader } from "../testing/module-index-fixture/fixture-reader";
+import { readerOf } from "../testing/reader-of";
 import { tokenName } from "../testing/token-name";
+import { typedCode } from "../testing/typed-code";
 import { buildModuleIndex } from "./build-module-index";
+import type { ModuleIndex } from "./module-index";
 
 const reader = fixtureReader();
 const index = buildModuleIndex(reader);
+
+/** A module whose controller, provider and `useClass` target apply enhancers, beside a class no module names. */
+const ENHANCED = typedCode(
+	'import { Module, UseGuards, UseInterceptors } from "@nestjs/common";',
+	"class RolesGuard {}",
+	"class OrphanGuard {}",
+	"class AuditInterceptor {}",
+	"class UsersController {",
+	"	@UseGuards(RolesGuard)",
+	"	find(): void {}",
+	"}",
+	"@UseInterceptors(AuditInterceptor)",
+	"class UsersService {}",
+	"@UseInterceptors(AuditInterceptor)",
+	"class UsersGateway {}",
+	"@UseGuards(OrphanGuard)",
+	"class Orphan {}",
+	"@Module({",
+	"	controllers: [UsersController],",
+	'	providers: [UsersService, AuditInterceptor, { provide: "gateway", useClass: UsersGateway }]',
+	"})",
+	"export class UsersModule {}"
+);
 
 /** The identity of the class `name` that the file at `path` of the fixture project declares. */
 function classToken(path: string, name: string): TokenIdentity {
@@ -18,6 +45,29 @@ function classToken(path: string, name: string): TokenIdentity {
 	}
 
 	return declarationToken(declaration.name);
+}
+
+/** The name of the class `name` that the in-memory source declares. */
+function enhancedClass(name: string): ts.Identifier {
+	const declaration = ENHANCED.declarationOf(name);
+	if (!ts.isClassDeclaration(declaration) || declaration.name === undefined) {
+		throw new Error(`${name} is not a named class`);
+	}
+
+	return declaration.name;
+}
+
+/** The instantiations of a class in the order of the index, as the name of the module or host and the role or decorator. */
+function instantiations(from: ModuleIndex, token: TokenIdentity): string[] {
+	const found = from.classOf(token)?.instantiations ?? [];
+
+	return found.map((instantiation) => {
+		if (instantiation.kind === "module") {
+			return `${tokenName(instantiation.module)}.${instantiation.role}`;
+		}
+
+		return `${tokenName(instantiation.host)}.${instantiation.decorator}`;
+	});
 }
 
 /** The listings of a class, as the name of the module and the role, sorted. */
@@ -128,6 +178,56 @@ describe(buildModuleIndex, () => {
 				"UsersModule.imports",
 				"WorkerModule.imports"
 			]);
+		});
+	});
+
+	describe("the places that have Nest instantiate a class", () => {
+		it("gives the module that lists a provider, and not the one that only exports it", () => {
+			expect.assertions(1);
+
+			expect(instantiations(index, USERS_SERVICE)).toStrictEqual(["UsersModule.providers"]);
+		});
+
+		it("gives the module that lists a controller", () => {
+			expect.assertions(1);
+
+			const controller = classToken("apps/api/src/users/users.controller.ts", "UsersController");
+
+			expect(instantiations(index, controller)).toStrictEqual(["UsersModule.controllers"]);
+		});
+
+		it("gives the module whose provider object names the class with useClass", () => {
+			expect.assertions(1);
+
+			const cache = classToken("apps/api/src/users/users.cache.ts", "UsersCache");
+
+			expect(instantiations(index, cache)).toStrictEqual(["UsersModule.useClass"]);
+		});
+
+		it("gives nothing for a module, which other modules import", () => {
+			expect.assertions(1);
+
+			expect(instantiations(index, SHARED_MODULE)).toStrictEqual([]);
+		});
+	});
+
+	describe("the enhancers a class applies by name", () => {
+		const enhanced = buildModuleIndex(readerOf(ENHANCED));
+
+		it.each([
+			["a controller of a module", "RolesGuard", ["UsersController.UseGuards"]],
+			[
+				"a provider and a useClass target, after the module that provides it",
+				"AuditInterceptor",
+				["UsersModule.providers", "UsersService.UseInterceptors", "UsersGateway.UseInterceptors"]
+			],
+			["a class no module names", "OrphanGuard", []]
+		])("files an enhancer applied by %s", (_, name, expected) => {
+			expect.assertions(1);
+
+			const token = declarationToken(enhancedClass(name));
+
+			expect(instantiations(enhanced, token)).toStrictEqual(expected);
 		});
 	});
 

@@ -19,6 +19,8 @@ const source = typedCode(
 	'export const useValue = { provide: "mailer", useValue: 1 };',
 	"export const classToken = { provide: Mailer, useClass: SmtpMailer, scope: Scope.TRANSIENT };",
 	"export const computedToken = { provide: getToken(Mailer), useClass: SmtpMailer };",
+	"declare function mailerClass(): typeof SmtpMailer;",
+	'export const computedClass = { provide: "mailer", useClass: mailerClass() };',
 	'export const factory = { provide: "mailer", useFactory: (mailer: Mailer) => mailer, inject: [Mailer, { token: "options", optional: true }] };',
 	'export const factoryWithoutInject = { provide: "mailer", useFactory: () => 1 };',
 	'export const factoryWithHeldInject = { provide: "mailer", useFactory: () => 1, inject: INJECTED };',
@@ -43,10 +45,34 @@ function provider(name: string): ReadProviderEntry | UnknownEntry {
 
 describe(literalProvider, () => {
 	describe("when the object substitutes its token", () => {
-		it.each(["useClass", "useExisting", "useValue"] as const)("reads the token and %s", (use) => {
+		it.each(["useExisting", "useValue"] as const)("reads the token and %s", (use) => {
 			expect.assertions(1);
 
-			expect(provider(use)).toStrictEqual({ kind: "provider", scope: null, token: MAILER, use });
+			expect(provider(use)).toStrictEqual({
+				implementation: null,
+				kind: "provider",
+				scope: null,
+				token: MAILER,
+				use
+			});
+		});
+
+		it("reads the token, useClass and the class it names", () => {
+			expect.assertions(1);
+
+			expect(provider("useClass")).toMatchObject({
+				implementation: { kind: "declaration", name: "SmtpMailer" },
+				kind: "provider",
+				scope: null,
+				token: MAILER,
+				use: "useClass"
+			});
+		});
+
+		it("leaves unknown the class of a useClass that is not a name", () => {
+			expect.assertions(1);
+
+			expect(provider("computedClass")).toMatchObject({ implementation: { kind: "unknown" }, use: "useClass" });
 		});
 
 		it("reads a class token and the scope the object sets", () => {

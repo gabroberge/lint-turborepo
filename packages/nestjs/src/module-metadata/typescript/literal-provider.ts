@@ -5,6 +5,7 @@ import type { ObjectLiteralExpression } from "typescript";
 import type { InjectionScope } from "../../injection-scope";
 import { typedScopeValue } from "../../injection-scope";
 import type { UnknownEntry } from "../model/module-entry";
+import type { TokenIdentity } from "../model/token-identity";
 import { providerShape } from "../policy/provider-shape";
 import { elementList } from "./element-list";
 import { expressionToken } from "./expression-token";
@@ -15,9 +16,10 @@ import type { ReadProviderEntry } from "./sourced-entry";
 /**
  * A provider object of a TypeScript program, the counterpart of
  * `providerEntry`: its `provide` token, the one of `useClass`,
- * `useExisting`, `useFactory` or `useValue` it has, the `inject` of a
- * factory, and the scope it sets. Unknown when it has a spread, a computed
- * key, a method or an accessor, no `provide`, or not exactly one of the four.
+ * `useExisting`, `useFactory` or `useValue` it has, the class `useClass`
+ * names, the `inject` of a factory, and the scope it sets. Unknown when it
+ * has a spread, a computed key, a method or an accessor, no `provide`, or not
+ * exactly one of the four.
  */
 export function literalProvider(
 	reader: ProgramReader,
@@ -33,18 +35,28 @@ export function literalProvider(
 	const scope = providerScope(reader, properties);
 	const token = expressionToken(reader, shape.provide.value);
 	if (use !== "useFactory") {
-		return { kind: "provider", scope, token, use };
+		return { implementation: providerImplementation(reader, properties), kind: "provider", scope, token, use };
 	}
 
 	const inject = properties.find((property) => property.key === "inject");
 
 	return {
+		implementation: null,
 		inject: elementList(reader, inject?.value, (element) => injectElement(reader, element)),
 		kind: "provider",
 		scope,
 		token,
 		use
 	};
+}
+
+function providerImplementation(reader: ProgramReader, properties: readonly StaticProperty[]): TokenIdentity | null {
+	const useClass = properties.find((property) => property.key === "useClass");
+	if (useClass === undefined) {
+		return null;
+	}
+
+	return expressionToken(reader, useClass.value);
 }
 
 function providerScope(reader: ProgramReader, properties: readonly StaticProperty[]): InjectionScope | null {
