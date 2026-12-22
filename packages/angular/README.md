@@ -55,6 +55,7 @@ export default [angular.configs.recommended];
 | `angular/no-impure-pipes`                        | no          | no  | error   | An impure pipe in a component template, such as `json` or a pipe with `pure: false`             |
 | `angular/no-non-reactive-template-reads`         | no          | no  | warn    | A template read of a mutable property that is not a signal                                      |
 | `angular/no-shadowed-template-members`           | no          | no  | error   | A template declaration that hides a member of the component or a variable of an enclosing scope |
+| `angular/no-signal-writes-in-rendering-context`  | no          | no  | error   | A signal write that happens while a template renders                                            |
 | `angular/no-template-method-calls`               | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed             |
 | `angular/no-unnecessary-template-type-assertion` | no          | yes | error   | A `!` in a template on a value that is never `null` or `undefined` there                        |
 | `angular/no-unstable-track-expression`           | no          | no  | error   | A `@for` key that is a new object each time, or a function that is not called                   |
@@ -560,3 +561,62 @@ The rule has no option. It is typed and configured like [`no-template-method-cal
 - A redundant `?.` or `??`.
 
 `@angular-eslint/template/no-non-null-assertion` reports every `!` whatever the type: a project that enables it has no use for this rule. `$any()` is another concern, covered by `@angular-eslint/template/no-any`.
+
+### `no-signal-writes-in-rendering-context`
+
+Reports a signal write that happens while Angular renders a template or the host bindings of a component. Angular throws NG0600 for it at run time, on the code path that happens to write, and no compiler diagnostic announces it, so a write behind a rarely rendered branch can reach production.
+
+A rendering expression is one Angular evaluates to render: an interpolation, a property, attribute, class or style binding, the expression of `@if`, `@for`, `@switch` and the other blocks, a `@let`, a `track` expression and the `host` property bindings. The handler of an event binding, a host listener and the write half of a two-way binding are not rendering expressions: writing there is fine.
+
+```ts
+@Component({
+	template: `
+		<p>{{ label }}</p>
+		<button (click)="count.set(0)">Reset</button>
+	`,
+	host: { "[class.touched]": "markTouched()" }
+})
+export class Counter {
+	protected readonly count = signal(0);
+	protected readonly reads = signal(0);
+	protected readonly touched = signal(false);
+
+	protected get label(): string {
+		this.reads.update((reads) => reads + 1); // reported on `label` in the template
+
+		return `Count: ${this.count()}`;
+	}
+
+	protected markTouched(): boolean {
+		this.touched.set(true); // reported on `markTouched()` in the host binding
+
+		return true;
+	}
+}
+```
+
+Two cases are reported, each on the template expression:
+
+- The template calls `set` or `update` on a writable signal: `{{ counter.set(1) }}`. The message is `` `counter.set(…)` writes a signal in the template, which throws NG0600 at run time… ``.
+- The template reads a getter or calls a method of the component whose own body makes such a call. The message names the write and the member: `` `label` is read while the template renders, and `reads.update(…)` in it writes a signal, which throws NG0600 at run time… ``.
+
+Both end by saying to move the write to an event handler or an effect, or to derive the value with `computed()`. A signal is recognized by type, not by name: `set` or `update` must be declared in `@angular/core` and the receiver must be callable, so `WritableSignal`, `ModelSignal` and what `linkedSignal` returns are writes, and the `set` of a `Map` or of a store is not.
+
+The rule is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates and host bindings in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and a write happens for only some of them, the message names those components.
+
+Not reported:
+
+- A write in an event handler, a host listener or a two-way binding.
+- A write in a nested function of the getter or method: the callbacks of `effect`, `untracked`, `subscribe`, `setTimeout` or `then`.
+- A write in an async method.
+- A write in a pipe's `transform` or in a `computed()` callback, which throw the same error but are not judged.
+- Anything of type `any`, and a getter or method declared outside the project's source files.
+
+#### Limitations
+
+- Only a write directly in the body of the getter or the method is found. A write behind another call, in a service or a store, is not followed, nor is a method held in a property such as `save = () => …`.
+- A signal that a call gives, as in `{{ pick().set(1) }}`, is reported, but not one reached through a parenthesised receiver.
+
+#### Overlap with `no-template-method-calls`
+
+A call such as `{{ counter.set(1) }}` or `{{ markTouched() }}` in a rendering expression is also reported by `no-template-method-calls`, which says it is a method call. This rule is complete on its own and says why this particular call fails: the write throws NG0600. It also covers what that rule does not see: a getter read, which is not a call, and the `host` bindings of a component. Pipes are not judged. The two reports can appear together when both rules are enabled.

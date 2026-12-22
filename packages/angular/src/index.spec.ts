@@ -13,6 +13,7 @@ describe("angular plugin", () => {
 				"angular/no-impure-pipes": "error",
 				"angular/no-non-reactive-template-reads": "warn",
 				"angular/no-shadowed-template-members": "error",
+				"angular/no-signal-writes-in-rendering-context": "error",
 				"angular/no-template-method-calls": "error",
 				"angular/no-unnecessary-template-type-assertion": "error",
 				"angular/no-unstable-track-expression": "error",

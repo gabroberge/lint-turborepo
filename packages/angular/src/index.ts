@@ -6,6 +6,7 @@ import { noDeprecatedTemplateApiRule } from "./rules/no-deprecated-template-api/
 import { noImpurePipesRule } from "./rules/no-impure-pipes/no-impure-pipes";
 import { noNonReactiveTemplateReadsRule } from "./rules/no-non-reactive-template-reads/no-non-reactive-template-reads";
 import { noShadowedTemplateMembersRule } from "./rules/no-shadowed-template-members/no-shadowed-template-members";
+import { noSignalWritesInRenderingContextRule } from "./rules/no-signal-writes-in-rendering-context/no-signal-writes-in-rendering-context";
 import { noTemplateMethodCallsRule } from "./rules/no-template-method-calls/no-template-method-calls";
 import { noUnnecessaryTemplateTypeAssertionRule } from "./rules/no-unnecessary-template-type-assertion/no-unnecessary-template-type-assertion";
 import { noUnstableTrackExpressionRule } from "./rules/no-unstable-track-expression/no-unstable-track-expression";
@@ -35,6 +36,7 @@ const configuredPlugin = defineConfiguredPlugin("angular", [
 	noImpurePipesRule,
 	noNonReactiveTemplateReadsRule,
 	noShadowedTemplateMembersRule,
+	noSignalWritesInRenderingContextRule,
 	noTemplateMethodCallsRule,
 	noUnstableTrackExpressionRule,
 	noUnnecessaryTemplateTypeAssertionRule,
@@ -61,6 +63,7 @@ const plugin: AngularPlugin = Object.assign(configuredPlugin, {
 			noImpurePipesRule,
 			noNonReactiveTemplateReadsRule,
 			noShadowedTemplateMembersRule,
+			noSignalWritesInRenderingContextRule,
 			noTemplateMethodCallsRule,
 			noUnstableTrackExpressionRule,
 			preferExhaustiveTemplateSwitchRule,
