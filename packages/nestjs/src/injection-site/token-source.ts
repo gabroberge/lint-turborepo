@@ -1,6 +1,6 @@
 import type { ESTree, SourceCode } from "@oxlint/plugins";
 
-import { NEST_COMMON, nestDecorator } from "../../../nest-decorator";
+import { NEST_COMMON, nestDecorator } from "../nest-decorator";
 
 /**
  * Where Nest reads the injection token of a site from:

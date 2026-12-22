@@ -58,6 +58,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/require-uploaded-file-validation`  |             |            | warn    | An uploaded file without a declared size limit or, on request, type validation    |
 | `nestjs/require-route-guard`               |             |            | warn    | An HTTP handler without a guard or a public marker, on it or on its controller    |
 | `nestjs/no-unregistered-provider-exports`  | yes         |            | error   | An entry of `exports` that the module neither provides nor imports                |
+| `nestjs/no-uninjectable-parameter`         | yes         |            | error   | A constructor parameter or `@Inject()` property whose type emits no class         |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -866,3 +867,83 @@ Limitations:
 
 - In a project, a value of an installed package that the file reaches through a barrel of the project is unknown, as is a token held by a `const` that is neither a string nor a `Symbol(…)`.
 - The first module file linted in a process pays for the TypeScript program of its project and for its type checker, once per project.
+
+### `nestjs/no-uninjectable-parameter`
+
+Nest reads the injection token of a constructor parameter from the `design:paramtypes` metadata TypeScript emits, and the one of a property under `@Inject()` from `design:type`. `tsc` writes the class there only when the annotation is a reference to a name declared as a class. For an interface it emits `Object`, and NestJS 12 fails at startup without naming the type:
+
+```
+Nest can't resolve dependencies of the UsersFacade (?). Please make sure that the argument at index [0] is available in the current module.
+```
+
+```ts
+export interface UsersPort {
+	find(id: string): Promise<User>;
+}
+
+@Injectable()
+export class UsersFacade {
+	constructor(private readonly users: UsersPort) {}
+}
+```
+
+```
+`UsersPort` is an interface and does not exist at runtime, so Nest has no injection token for this parameter. Name the token with `@Inject()`.
+```
+
+The rule checks the same classes as `no-type-only-injection`: every constructor parameter without a decorator, with `@Optional()` alone or with `@Inject()` without an argument, and every property under `@Inject()` without an argument. It decides from the form of the annotation, as the compiler does, and asks the type checker only what the name of a type reference is declared as. What the checker resolves an alias to is not what is emitted:
+
+| Annotation                                                     | Emitted by `tsc`             | Reported |
+| -------------------------------------------------------------- | ---------------------------- | -------- |
+| a class, an abstract class, a generic class `Repository<User>` | the class                    |          |
+| an interface, imported or declared in the file                 | `Object`                     | yes      |
+| a type alias, of a class included: `type Users = UsersService` | `Object`                     | yes      |
+| a union of classes, an intersection, an object literal type    | `Object`                     | yes      |
+| `any`, `unknown`, no annotation                                | `Object`                     | yes      |
+| `number`, `string`, a string literal type                      | `Number`, `String`, `String` | yes      |
+| a function type; an array or a tuple                           | `Function`; `Array`          | yes      |
+| `UsersService \| null`, `UsersService \| undefined`            | see below                    |          |
+| a class imported type-only                                     | `Function`                   |          |
+
+Each row is asserted on the output of `tsc` 6.0 in `src/rules/no-uninjectable-parameter/integration/`. SWC and Bun emit their own metadata, which was not checked.
+
+For an alias, the message names the class behind it when there is one:
+
+```ts
+type Users = UsersService;
+
+constructor(@Inject() private readonly users: Users) {}
+```
+
+```
+`Users` is a type alias, and TypeScript does not emit the class behind an alias, so `@Inject()` without a token has nothing to read. Use `UsersService` as the type, or pass the token to `@Inject()`.
+```
+
+Nothing is reported when a decorator names the token: `@Inject(token)`, or a decorator other than `@Inject` and `@Optional` of `@nestjs/common`, such as `@InjectRepository(User)`, which is assumed to supply one. An abstract class is a valid token.
+
+```ts
+constructor(
+	@Inject(USERS_PORT) private readonly users: UsersPort,
+	@InjectRepository(User) private readonly repository: Repository<User>,
+	private readonly config: ConfigService
+) {}
+```
+
+#### Compiler options
+
+The rule reads the `tsconfig.json` project that holds the file, the nearest one above it or a project it references, and reports only where it can establish that the metadata is emitted as above:
+
+- `emitDecoratorMetadata` and `experimentalDecorators` both enabled: the rule reports;
+- `emitDecoratorMetadata` set to `false`: nothing is injected by type, and nothing is reported;
+- the options not set, or no project for the file: nothing is reported, since another compiler such as SWC may emit the metadata with its own configuration.
+
+`typescript` is loaded and the program built the first time the rule meets a managed class with a parameter or property to check; a file without one costs nothing. The linted text is the one read, unsaved edits included. The rule works the same under ESLint and Oxlint, without typed-linting configuration.
+
+Limitations:
+
+- `UsersService | null` and `UsersService | undefined` are not reported. `tsc` 6.0 emits `Object` for them under `strictNullChecks` and the class without it; this was observed on one compiler version only. The same union around an interface or an alias is reported.
+- A name the checker cannot resolve is not reported, nor is a name that a value also declares, such as an enum or a constant beside an interface.
+- A type-only import is left to `no-type-only-injection`.
+- A rest parameter is not checked.
+- A managed class that the application builds itself with `new`, such as a filter, never goes through injection and is reported all the same.
+- `Module` classes, and classes registered as providers without a decorator, are not checked.

@@ -5,9 +5,20 @@ import { fileURLToPath } from "node:url";
 
 import plugin from "../../dist/index.mjs";
 
+// The typed rule to prove, and the fixture file it has something to check in.
+const [typedRule, checkedFile] = process.argv.slice(2);
+
 const packageRoot = fileURLToPath(new URL("../../", import.meta.url));
+const fixtures = `${packageRoot}fixtures/`;
 const linter = new Linter({ configType: "flat", cwd: packageRoot });
 const loadedModules = createRequire(import.meta.url).cache;
+
+// Files of TypeScript projects in which no typed rule has anything to ask a program:
+// a class without a module, and a class whose parameters all name their token.
+const idleFiles = [
+	"no-unregistered-provider-exports/src/users/users.service.ts",
+	"no-uninjectable-parameter/enabled/src/tokens.facade.ts"
+];
 
 function typescriptIsLoaded() {
 	return Object.keys(loadedModules).some((file) => file.includes("/node_modules/typescript/"));
@@ -22,7 +33,7 @@ console.log(`plugin imported, typescript loaded: ${typescriptIsLoaded()}`);
 const forwardedImport =
 	'import { forwardRef } from "@nestjs/common";\nexport const imports = [forwardRef(() => imports)];\n';
 const syntactic = linter.verify(forwardedImport, [{ files: ["**/*.js"], ...plugin.configs.all }], {
-	filename: `${packageRoot}fixtures/typescript-loading/app.module.js`
+	filename: `${fixtures}typescript-loading/app.module.js`
 });
 
 console.log(`syntactic rules report ${reportedRules(syntactic)}, typescript loaded: ${typescriptIsLoaded()}`);
@@ -30,10 +41,9 @@ console.log(`syntactic rules report ${reportedRules(syntactic)}, typescript load
 // The TypeScript parser loads `typescript` for itself. Once it has parsed a file, its copy is
 // forgotten, so that `typescript` is loaded again only when the plugin asks for it.
 const { parser } = await import("typescript-eslint");
-const project = `${packageRoot}fixtures/no-unregistered-provider-exports/src/users/`;
 const typescriptFiles = { files: ["**/*.ts"], languageOptions: { parser } };
 
-linter.verify("export {};\n", [typescriptFiles], { filename: `${project}parsed.ts` });
+linter.verify("export {};\n", [typescriptFiles], { filename: `${fixtures}${idleFiles[0]}` });
 
 for (const file of Object.keys(loadedModules)) {
 	if (file.includes("/node_modules/typescript/")) {
@@ -42,18 +52,20 @@ for (const file of Object.keys(loadedModules)) {
 }
 
 function lintedInProject(name, config) {
-	const file = `${project}${name}`;
+	const file = `${fixtures}${name}`;
 
 	return linter.verify(readFileSync(file, "utf8"), [{ ...typescriptFiles, ...config }], { filename: file });
 }
 
-lintedInProject("users.service.ts", plugin.configs.all);
+for (const file of idleFiles) {
+	lintedInProject(file, plugin.configs.all);
+}
 
-console.log(`every rule linted a project file without a module, typescript loaded: ${typescriptIsLoaded()}`);
+console.log(`every rule linted project files with nothing to check, typescript loaded: ${typescriptIsLoaded()}`);
 
-const typed = lintedInProject("users.module.ts", {
+const typed = lintedInProject(checkedFile, {
 	plugins: plugin.configs.all.plugins,
-	rules: { "nestjs/no-unregistered-provider-exports": "error" }
+	rules: { [typedRule]: "error" }
 });
 
-console.log(`typed rules report ${reportedRules(typed)}, typescript loaded: ${typescriptIsLoaded()}`);
+console.log(`the typed rule reports ${reportedRules(typed)}, typescript loaded: ${typescriptIsLoaded()}`);

@@ -5,6 +5,19 @@ import { injectionSites } from "./injection-sites";
 import type { SiteSummary } from "./testing/site-summary";
 import { siteSummary } from "./testing/site-summary";
 
+/** The source text of the node of each site of the class `UsersFacade` with the members `body`. */
+function nodes(...body: string[]): string[] {
+	const code = lines("class UsersFacade {", ...body, "}");
+
+	return visitCode<string>(code, "users.facade.ts", (context, collect) => ({
+		ClassDeclaration(node) {
+			for (const site of injectionSites(node)) {
+				collect(context.sourceCode.getText(site.node));
+			}
+		}
+	}));
+}
+
 /** The sites of the class `UsersFacade` with the members `body`. */
 function sites(...body: string[]): SiteSummary[] {
 	const code = lines("class UsersFacade {", ...body, "}");
@@ -42,6 +55,16 @@ describe(injectionSites, () => {
 				{ decorators: ["@Inject()"], target: "property", type: "UsersService" },
 				{ decorators: [], target: "property", type: null }
 			]);
+		});
+	});
+
+	describe("the node of a site", () => {
+		it("is the parameter or the property with its decorators", () => {
+			expect.assertions(1);
+
+			const found = nodes("\tconstructor(private users: UsersService) {}", "\t@Inject() clock!: Clock;");
+
+			expect(found).toStrictEqual(["private users: UsersService", "@Inject() clock!: Clock;"]);
 		});
 	});
 

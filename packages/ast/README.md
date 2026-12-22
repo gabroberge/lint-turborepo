@@ -67,5 +67,6 @@ propertyName(ts, flag.name);
 | `constantString`          | The string an expression always evaluates to, or `null`            |
 | `staticProperties`        | The `key: value` properties of an object literal with a static key |
 | `returnedExpressions`     | What a function returns, nested functions left out                 |
+| `innermostAt`             | What a picker gives for the innermost node that covers a position  |
 
-`unionConstituents`, `hasStrictNullChecks`, `isAny`, `isCallable`, `isDeclaredInPackage`, `isSubscribable` and `isThenable` only read what they are given and take no TypeScript instance.
+`unionConstituents`, `hasStrictNullChecks`, `innermostAt`, `isAny`, `isCallable`, `isDeclaredInPackage`, `isSubscribable` and `isThenable` only read what they are given and take no TypeScript instance.

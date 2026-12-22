@@ -1,8 +1,8 @@
 import type { ExpressionSymbol, PipeSymbol } from "@angular/compiler-cli";
+import { innermostAt } from "@gabroberge/typescript-ast";
 import type ts from "typescript";
 
 import { angularCompiler } from "./angular-compiler";
-import { innermostAt } from "./innermost-at";
 
 /** What the code that Angular type-checks a call or a pipe expression with resolves it to. */
 export interface CallSignatures {

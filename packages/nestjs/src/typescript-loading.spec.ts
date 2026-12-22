@@ -4,28 +4,32 @@ import { describe, expect, it } from "vitest";
 
 /**
  * What the `typescript-loading` fixture prints: a process of its own that
- * imports the built plugin, lints with every rule of the plugin a file
- * without a module class, then with the typed rule a module of a TypeScript
- * project, and says each time whether `typescript` is loaded. The package
- * must be built from the current sources.
+ * imports the built plugin, lints with every rule of the plugin files in
+ * which no typed rule has anything to check, then lints `checkedFile`, a
+ * fixture file of a TypeScript project, with the typed rule `rule` alone,
+ * and says each time whether `typescript` is loaded. The package must be
+ * built from the current sources.
  */
-function loadingReport(): string[] {
+function loadingReport(rule: string, checkedFile: string): string[] {
 	const script = fileURLToPath(new URL("../fixtures/typescript-loading/main.mjs", import.meta.url));
-	const run = spawnSync("node", [script], { encoding: "utf8" });
+	const run = spawnSync("node", [script, rule, checkedFile], { encoding: "utf8" });
 
 	return [...run.stdout.split("\n"), run.stderr];
 }
 
 describe("loading of typescript by the plugin", { timeout: 60_000 }, () => {
-	describe("in a process that lints files without a module, then a module of a project with the typed rule", () => {
-		it("loads typescript only once the typed rule checks a module", () => {
+	describe("in a process that lints files with nothing for a typed rule to check, then a file with something", () => {
+		it.each([
+			["nestjs/no-unregistered-provider-exports", "no-unregistered-provider-exports/src/users/users.module.ts"],
+			["nestjs/no-uninjectable-parameter", "no-uninjectable-parameter/enabled/src/reported.facade.ts"]
+		])("loads typescript only once %s checks a file", (rule, checkedFile) => {
 			expect.assertions(1);
 
-			expect(loadingReport()).toStrictEqual([
+			expect(loadingReport(rule, checkedFile)).toStrictEqual([
 				"plugin imported, typescript loaded: false",
 				"syntactic rules report nestjs/no-forward-ref, typescript loaded: false",
-				"every rule linted a project file without a module, typescript loaded: false",
-				"typed rules report nestjs/no-unregistered-provider-exports, typescript loaded: true",
+				"every rule linted project files with nothing to check, typescript loaded: false",
+				`the typed rule reports ${rule}, typescript loaded: true`,
 				"",
 				""
 			]);
