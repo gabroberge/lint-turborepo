@@ -43,6 +43,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/ordered-routes`                | yes         | yes        | error   | Controller handlers that are not ordered by HTTP method, then by path specificity |
 | `nestjs/no-manual-field-instantiation` |             |            | error   | An instance field of a NestJS-managed class initialized with `new`                |
 | `nestjs/no-type-only-injection`        | yes         | suggestion | error   | A constructor parameter or `@Inject()` property typed by a type-only import       |
+| `nestjs/no-unknown-route-param`        | yes         |            | error   | `@Param("name")` when no route of the handler declares `name`                     |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -99,3 +100,53 @@ Limitations:
 - A union, an array or a local alias around the type-only import is not reported.
 - `Module` classes, and classes registered as providers without a decorator, are not checked.
 - The emitted metadata was checked with `tsc` only, not with SWC or Bun.
+
+### `nestjs/no-unknown-route-param`
+
+`@Param("name")` reads a parameter of the route. When no path declares `name`, Nest passes `undefined`: a pipe such as `ParseIntPipe` then rejects every request, and without a pipe the handler runs with `undefined`.
+
+```ts
+@Controller("users")
+export class UsersController {
+	@Get(":id")
+	find(@Param("userId") userId: string) {}
+}
+```
+
+```
+`userId` is not a parameter of `users/:id`, so this is always `undefined`. The route parameters are: `id`.
+```
+
+The rule checks the HTTP handlers of a `@Controller` class. The name is the first argument of `@Param` when it is a string, written in place or held by a constant of the file, with or without pipes after it. It is looked up in every controller prefix, in the string, array and object forms of `@Controller`, and in every path of every HTTP method decorator of the handler. A name that one of them declares is accepted: a handler with several paths may read a parameter only some of them have.
+
+Recognized parameters are `:id`, `:id?`, `:id(\\d+)`, `{:id}`, `:"quoted-name"`, and the named wildcards `*splat` and `{*splat}`.
+
+A name written with its colon has its own message, whatever the paths are:
+
+```ts
+@Get(":id")
+find(@Param(":id") id: string) {}
+```
+
+```
+`@Param()` takes the parameter name without the colon: `id`.
+```
+
+Nothing is reported for `@Param()` without a name, nor when a prefix or a path of the handler cannot be read from the file (an imported constant, an enum member, a template literal with such an expression) or has a wildcard without a name (`*`, `(.*)`), which each HTTP adapter names its own way.
+
+Limitations:
+
+- Only the controller file is read. A parameter that comes from a prefix set elsewhere, with `RouterModule.register()` or `setGlobalPrefix()`, is reported as unknown. List such names in `ignoredParams`.
+- Handlers inherited from a base class are not checked.
+
+```ts
+RouterModule.register([{ path: "orgs/:orgId", module: UsersModule }]);
+```
+
+```js
+{
+	rules: {
+		"nestjs/no-unknown-route-param": ["error", { ignoredParams: ["orgId"] }]
+	}
+}
+```
