@@ -9,6 +9,7 @@ describe("angular plugin", () => {
 
 			expect(plugin.configs.templates.rules).toStrictEqual({
 				"angular/no-async-pipe": "warn",
+				"angular/no-deprecated-template-api": "error",
 				"angular/no-impure-pipes": "error",
 				"angular/no-template-method-calls": "error"
 			});

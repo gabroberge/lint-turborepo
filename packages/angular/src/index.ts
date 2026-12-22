@@ -2,6 +2,7 @@ import type { ConfiguredPlugin, PluginConfigs, Preset } from "@gabroberge/oxlint
 import { configFor, defineConfiguredPlugin } from "@gabroberge/oxlint-plugin";
 
 import { noAsyncPipeRule } from "./rules/no-async-pipe/no-async-pipe";
+import { noDeprecatedTemplateApiRule } from "./rules/no-deprecated-template-api/no-deprecated-template-api";
 import { noImpurePipesRule } from "./rules/no-impure-pipes/no-impure-pipes";
 import { noTemplateMethodCallsRule } from "./rules/no-template-method-calls/no-template-method-calls";
 import { orderedComputedsRule } from "./rules/ordered-computeds/ordered-computeds";
@@ -24,6 +25,7 @@ export interface AngularPlugin extends ConfiguredPlugin {
 
 const configuredPlugin = defineConfiguredPlugin("angular", [
 	noAsyncPipeRule,
+	noDeprecatedTemplateApiRule,
 	noImpurePipesRule,
 	noTemplateMethodCallsRule,
 	orderedComputedsRule,
@@ -43,6 +45,7 @@ const plugin: AngularPlugin = Object.assign(configuredPlugin, {
 		...configuredPlugin.configs,
 		templates: configFor("angular", configuredPlugin, [
 			noAsyncPipeRule,
+			noDeprecatedTemplateApiRule,
 			noImpurePipesRule,
 			noTemplateMethodCallsRule
 		])

@@ -48,21 +48,22 @@ export default [angular.configs.recommended];
 
 ## Rules
 
-| Rule                                | Recommended | Fix | Default | What it reports                                                                          |
-| ----------------------------------- | ----------- | --- | ------- | ---------------------------------------------------------------------------------------- |
-| `angular/no-async-pipe`             | no          | no  | warn    | The `async` pipe of `@angular/common` in a component template, where a signal would do   |
-| `angular/no-impure-pipes`           | no          | no  | error   | An impure pipe in a component template, such as `json` or a pipe with `pure: false`      |
-| `angular/no-template-method-calls`  | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed      |
-| `angular/ordered-computeds`         | yes         | yes | error   | A group of `computed()` fields that is not sorted by name                                |
-| `angular/ordered-injections`        | yes         | yes | error   | A group of properties initialized with `inject()` that is not sorted by name             |
-| `angular/ordered-inputs`            | yes         | yes | error   | A group of `input()` / `model()` fields that is not sorted by name                       |
-| `angular/ordered-linked-signals`    | yes         | yes | error   | A group of `linkedSignal()` fields that is not sorted by name                            |
-| `angular/ordered-outputs`           | yes         | yes | error   | A group of `output()` / `outputFromObservable()` fields that is not sorted by name       |
-| `angular/ordered-queries`           | yes         | yes | error   | A group of `viewChild()` / `contentChildren()` and other query fields not sorted by name |
-| `angular/ordered-signals`           | yes         | yes | error   | A group of `signal()` fields that is not sorted by name                                  |
-| `angular/prefer-immutable-resource` | yes         | yes | error   | A `resource` / `rxResource` field, or a `ResourceRef` annotation, that is not `readonly` |
-| `angular/prefer-protected-outputs`  | yes         | yes | error   | An `output()` field, or an `OutputEmitterRef` annotation, that is not `protected`        |
-| `angular/sort-metadata-arrays`      | yes         | yes | error   | A metadata array of `@NgModule`, `@Component` or `@Directive` that is not sorted         |
+| Rule                                 | Recommended | Fix | Default | What it reports                                                                          |
+| ------------------------------------ | ----------- | --- | ------- | ---------------------------------------------------------------------------------------- |
+| `angular/no-async-pipe`              | no          | no  | warn    | The `async` pipe of `@angular/common` in a component template, where a signal would do   |
+| `angular/no-deprecated-template-api` | no          | no  | error   | A deprecated member, component, directive, pipe, input or output used in a template      |
+| `angular/no-impure-pipes`            | no          | no  | error   | An impure pipe in a component template, such as `json` or a pipe with `pure: false`      |
+| `angular/no-template-method-calls`   | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed      |
+| `angular/ordered-computeds`          | yes         | yes | error   | A group of `computed()` fields that is not sorted by name                                |
+| `angular/ordered-injections`         | yes         | yes | error   | A group of properties initialized with `inject()` that is not sorted by name             |
+| `angular/ordered-inputs`             | yes         | yes | error   | A group of `input()` / `model()` fields that is not sorted by name                       |
+| `angular/ordered-linked-signals`     | yes         | yes | error   | A group of `linkedSignal()` fields that is not sorted by name                            |
+| `angular/ordered-outputs`            | yes         | yes | error   | A group of `output()` / `outputFromObservable()` fields that is not sorted by name       |
+| `angular/ordered-queries`            | yes         | yes | error   | A group of `viewChild()` / `contentChildren()` and other query fields not sorted by name |
+| `angular/ordered-signals`            | yes         | yes | error   | A group of `signal()` fields that is not sorted by name                                  |
+| `angular/prefer-immutable-resource`  | yes         | yes | error   | A `resource` / `rxResource` field, or a `ResourceRef` annotation, that is not `readonly` |
+| `angular/prefer-protected-outputs`   | yes         | yes | error   | An `output()` field, or an `OutputEmitterRef` annotation, that is not `protected`        |
+| `angular/sort-metadata-arrays`       | yes         | yes | error   | A metadata array of `@NgModule`, `@Component` or `@Directive` that is not sorted         |
 
 `prefer-immutable-resource` only recognizes a direct `resource` / `rxResource` / `ResourceRef` identifier. Autofix inserts `readonly` before the property name.
 
@@ -305,3 +306,30 @@ The rule has no fix. `toSignal()` subscribes when the component is created and u
 The pipe reported is the `AsyncPipe` of `@angular/common`, whether the component imports it directly or through `CommonModule`. It is identified by the class Angular resolves the name to, not by the name `async`: a pipe of the application named `async` is not reported. `no-impure-pipes` leaves that same `AsyncPipe` alone, so one use is never reported by both rules.
 
 The rule is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and `async` is Angular's pipe for only some of them, the message names those components.
+
+### `no-deprecated-template-api`
+
+Reports a deprecated API that a component template uses, on the name the template writes. Angular's compiler does not report these at build time: only its language service does, as suggestions in an editor.
+
+The rule asks Angular's compiler what each name of the template resolves to, and reads the `@deprecated` tag of its TypeScript declaration, in the project or in a dependency. The message names the API and quotes the tag:
+
+| Use                                                       | Reported on   | Message                                                |
+| --------------------------------------------------------- | ------------- | ------------------------------------------------------ |
+| A member read by an expression: `{{ account.login }}`     | `login`       | `` `login` is deprecated: Use `name` instead. ``       |
+| A component: `<app-old-card />`                           | the tag name  | ``The component `OldCard` is deprecated: … ``          |
+| A directive: `<p appOldTip>`, `<p *ngIf="visible">`       | the attribute | ``The directive `NgIf` is deprecated: … ``             |
+| An input: `<app-card [width]="size" />`                   | `width`       | ``The input `width` of `Card` is deprecated: … ``      |
+| An output: `<app-card (dismissed)="close()" />`           | `dismissed`   | ``The output `dismissed` of `Card` is deprecated: … `` |
+| A pipe, by its class or its `transform`: `{{ x \| old }}` | the pipe name | ``The pipe `old` is deprecated: … ``                   |
+
+Members are checked wherever the template reads them: interpolations, property and event bindings, control flow, `@let`, the `track` of `@for` and the `host` bindings of the decorator.
+
+The rule is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and an API is deprecated for only some of them, the message names those components.
+
+Not reported:
+
+- A name that Angular resolves to nothing, or types as `any`.
+- A name the template declares, such as a `@let` or a `@for` item. The deprecated member it is declared from is reported.
+- A method or a `transform` with several overloads, unless each of them is deprecated. A call is not matched to the overload it resolves to.
+- The inputs and outputs of a deprecated component or directive: the component or directive is reported.
+- A deprecated host directive, where the template uses its host.

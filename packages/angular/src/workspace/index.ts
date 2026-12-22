@@ -1,11 +1,14 @@
+export { compilerCli } from "./compiler-cli";
 export type { TemplateContext } from "./compiler/template-context";
 export type { ComponentFinding } from "./component-findings";
 export { componentFindings } from "./component-findings";
 export { componentList } from "./component-list";
 export { isAsyncPipe } from "./is-async-pipe";
+export { parseSpan } from "./parse-span";
 export { sharedWorkspace } from "./shared-workspace";
 export { spanLocation } from "./span-location";
 export { templatePipes } from "./template-pipes";
+export type { TemplateSpan } from "./template-span";
 export { templateVisitor } from "./template-visitor";
 export { typescript } from "./typescript";
 export { visitTemplate } from "./visit-template";

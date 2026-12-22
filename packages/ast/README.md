@@ -40,6 +40,7 @@ propertyName(ts, flag.name);
 | `unwrapExpression`    | Strip grouping and other transparent wrappers                    |
 | `unionConstituents`   | The constituents of a union type, or the type itself             |
 | `computedKeySymbols`  | The symbols that key a property written with a computed name     |
+| `deprecationOf`       | The `@deprecated` tag of what a symbol declares, or `null`       |
 | `declaringTypeAlias`  | The type alias that writes a call signature, or `undefined`      |
 | `isDeclaredInPackage` | Whether a node is written in a file of an installed package      |
 
