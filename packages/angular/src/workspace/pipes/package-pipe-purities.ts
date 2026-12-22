@@ -1,4 +1,5 @@
-import { readText } from "../files/read-text";
+import { readText } from "@gabroberge/typescript-workspace";
+
 import { declaredPipePurities } from "./declared-pipe-purities";
 import { packageScripts } from "./package-scripts";
 

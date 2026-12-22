@@ -1,7 +1,8 @@
-import { candidateContexts } from "./candidate-contexts";
+import { projectWorkspace } from "@gabroberge/typescript-workspace";
+
+import { angularProjectCompiler } from "./angular-project-compiler";
 import type { TemplateContext } from "./compiler/template-context";
-import { workspaceFiles } from "./files/workspace-files";
-import { workspaceProjects } from "./project/workspace-projects";
+import { templateContexts } from "./compiler/template-contexts";
 
 export interface AngularWorkspace {
 	/**
@@ -20,15 +21,10 @@ export interface AngularWorkspace {
  * is read again.
  */
 export function angularWorkspace(diskCheckInterval: number): AngularWorkspace {
-	const files = workspaceFiles(diskCheckInterval);
-	const projects = workspaceProjects(files);
+	const workspace = projectWorkspace(angularProjectCompiler, diskCheckInterval);
 
 	return {
-		templateContexts(file, text) {
-			files.lint(file, text);
-
-			// A file no project holds may have been created since the projects were read.
-			return candidateContexts(file, projects, false) ?? candidateContexts(file, projects, true) ?? [];
-		}
+		templateContexts: (file, text) =>
+			workspace.inProject(file, text, (program) => templateContexts(program, file)) ?? []
 	};
 }

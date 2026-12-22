@@ -3,10 +3,9 @@ import { CombinedRecursiveAstVisitor } from "@angular/compiler";
 import type { PipeSymbol } from "@angular/compiler-cli";
 import { lines, withTemporaryDirectory } from "@gabroberge/oxlint-testing";
 import { classDeclarations } from "@gabroberge/typescript-ast";
+import { projectHost, workspaceFiles } from "@gabroberge/typescript-workspace";
 import { describe, expect, it } from "vitest";
 
-import { workspaceFiles } from "../files/workspace-files";
-import { projectHost } from "../project/project-host";
 import { fixturesDir } from "../testing/fixtures-dir";
 import { projectFiles } from "../testing/project-files";
 import { angularCompiler } from "./angular-compiler";
@@ -53,7 +52,7 @@ function panel(template: string): string {
 function resultTypes(template: string): (string | null)[][] {
 	return withTemporaryDirectory(fixturesDir, projectFiles({ "panel.ts": panel(template) }), (directory) => {
 		const configuration = projectConfiguration(`${directory}/tsconfig.json`);
-		const host = projectHost(configuration.options, workspaceFiles(0));
+		const host = projectHost(angularCompiler().ts, configuration.options, workspaceFiles(0));
 		const ngProgram = typeCheckedProgram(configuration, host.compilerHost, undefined);
 		const program = ngProgram.compiler.getCurrentProgram();
 		const typeChecker = ngProgram.compiler.getTemplateTypeChecker();

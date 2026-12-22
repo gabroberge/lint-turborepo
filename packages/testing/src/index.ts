@@ -14,6 +14,7 @@ export { classExpression } from "./class-expression";
 export { classSource } from "./class-source";
 export { decorator } from "./decorator";
 export { emptyStatement } from "./empty-statement";
+export { ensurePackageBuild } from "./ensure-package-build";
 export { eslintRule } from "./eslint-rule";
 export { expressionStatement } from "./expression-statement";
 export { functionExpression } from "./function-expression";

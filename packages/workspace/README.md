@@ -1,0 +1,87 @@
+# @gabroberge/typescript-workspace
+
+TypeScript projects for lint rules that need types where the linter gives none, as under Oxlint. It finds the tsconfig file of a linted file, builds the program of that project once, and keeps it up to date with unsaved editor buffers and with changes on disk.
+
+## Install
+
+```bash
+npm install @gabroberge/typescript-workspace typescript
+```
+
+`typescript` is a peer dependency. The package never loads it: the caller gives a function that returns the TypeScript instance, and that function is called when a program is first asked for. A plugin that loads TypeScript there keeps a lint run with syntactic rules only free of it.
+
+## Usage
+
+```ts
+import { typescriptWorkspace } from "@gabroberge/typescript-workspace";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const workspace = typescriptWorkspace(() => require("typescript"), 1000);
+
+// In a rule, with the file and the text the linter gives.
+const program = workspace.program(context.filename, context.sourceCode.text);
+
+if (program !== null) {
+	const checker = program.getTypeChecker();
+}
+```
+
+Keep one workspace for the process, so that every rule shares its programs.
+
+## How a file finds its project
+
+The candidates are the `tsconfig.json` of the nearest directory above the file that has one, then the projects it references, then theirs, in the order they are listed. The first candidate whose program holds the file wins. No glob is configured, so a monorepo needs nothing more than its tsconfig files. A file that no candidate holds has no program: `program` gives `null`.
+
+A tsconfig file that cannot be read or parsed throws, with its path and TypeScript's messages. A tsconfig file without files of its own, such as one that only references projects, is skipped.
+
+## How a program stays up to date
+
+- The text the linter gives for a file replaces the file while it differs from the disk: an unsaved buffer. It is dropped once the file changes on disk or is linted as saved.
+- A change on disk is seen by the modification time of the files the program read, checked at most once per `diskCheckInterval` milliseconds for each file. The linted file is checked on every lint.
+- A changed file makes the next program, built from the previous one. Files under `node_modules` are read once.
+- A file created after its project was read is found when no candidate holds the linted file: the lists of files are then read again.
+- A change to a tsconfig file, or to a file it extends, starts its project over.
+
+## Another compiler
+
+`projectWorkspace` takes a `ProjectCompiler`, which says how a tsconfig file is read and how a program is made from it. `typescriptWorkspace` is `projectWorkspace` over `typescriptCompiler`. A compiler built on TypeScript's, such as Angular's, supplies its own:
+
+```ts
+import { projectWorkspace } from "@gabroberge/typescript-workspace";
+
+const workspace = projectWorkspace(
+	{
+		createProgram: (configuration, host, previous) => compile(configuration, host, previous),
+		readConfiguration: (tsconfig) => read(tsconfig),
+		typescript: () => ts
+	},
+	1000
+);
+
+const result = workspace.inProject(file, text, (program) => lookUp(program, file));
+```
+
+`inProject` calls its last argument with the program of each candidate until it gives something other than `null`, so the caller decides what it means for a program to hold a file.
+
+The host a program reads through also serves resources, the files a compiler reads beside the source files: `readResource` gives the workspace's text for one, and `getModifiedResourceFiles` the resources that changed between the last two programs.
+
+## Exports
+
+| Export                 | Role                                                                       |
+| ---------------------- | -------------------------------------------------------------------------- |
+| `typescriptWorkspace`  | A workspace of plain TypeScript projects: `program(file, text)`            |
+| `projectWorkspace`     | A workspace over any `ProjectCompiler`: `inProject(file, text, read)`      |
+| `typescriptCompiler`   | The `ProjectCompiler` of plain TypeScript, over `ts.createProgram`         |
+| `configurationErrors`  | The messages of the diagnostics that make a tsconfig file unusable         |
+| `projectHost`          | The compiler host of a project over the files of a workspace               |
+| `workspaceFiles`       | The files of a workspace: unsaved buffers, disk modification times, stamps |
+| `readText`             | The text of a file, or `undefined` when it cannot be read                  |
+| `ProjectCompiler`      | How a tsconfig file is read and a program made                             |
+| `ProjectConfiguration` | The compiler options and root files of a project                           |
+| `ProjectCompilerHost`  | A TypeScript compiler host that also serves resources                      |
+| `ProjectHost`          | A compiler host, and what forgets the files that changed                   |
+| `ProjectWorkspace`     | The type of a workspace over a compiler                                    |
+| `TypescriptWorkspace`  | The type of a workspace of plain TypeScript projects                       |
+| `WorkspaceFiles`       | The type of the files of a workspace                                       |
+| `TypeScript`           | The type of a TypeScript instance, `typeof import("typescript")`           |

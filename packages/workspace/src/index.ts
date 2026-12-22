@@ -1,0 +1,14 @@
+export { readText } from "./files/read-text";
+export type { WorkspaceFiles } from "./files/workspace-files";
+export { workspaceFiles } from "./files/workspace-files";
+export type { ProjectWorkspace } from "./project-workspace";
+export { projectWorkspace } from "./project-workspace";
+export type { ProjectCompiler } from "./project/project-compiler";
+export type { ProjectConfiguration } from "./project/project-configuration";
+export type { ProjectCompilerHost, ProjectHost } from "./project/project-host";
+export { projectHost } from "./project/project-host";
+export type { TypescriptWorkspace } from "./typescript-workspace";
+export { typescriptWorkspace } from "./typescript-workspace";
+export { configurationErrors } from "./typescript/configuration-errors";
+export type { TypeScript } from "./typescript/type-script";
+export { typescriptCompiler } from "./typescript/typescript-compiler";

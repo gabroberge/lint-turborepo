@@ -1,0 +1,13 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"composite": false,
+		"incremental": false,
+		"noEmit": true,
+		"paths": {
+			"@app/shared": ["./fixtures/nest-monorepo/libs/shared/src"]
+		},
+		"rootDir": "../.."
+	},
+	"include": ["src/**/*.ts", "tsdown.config.ts", "vitest.config.ts"]
+}

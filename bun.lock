@@ -38,6 +38,7 @@
         "@gabroberge/oxlint-estree": "workspace:*",
         "@gabroberge/oxlint-plugin": "workspace:*",
         "@gabroberge/typescript-ast": "workspace:*",
+        "@gabroberge/typescript-workspace": "workspace:*",
         "@oxlint/plugins": "^1.86.0",
       },
       "devDependencies": {
@@ -140,6 +141,17 @@
       },
       "devDependencies": {
         "@gabroberge/oxlint-testing": "workspace:*",
+      },
+    },
+    "packages/workspace": {
+      "name": "@gabroberge/typescript-workspace",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@gabroberge/oxlint-testing": "workspace:*",
+        "typescript": "6.0.3",
+      },
+      "peerDependencies": {
+        "typescript": ">=5.0",
       },
     },
   },
@@ -321,6 +333,8 @@
     "@gabroberge/oxlint-testing": ["@gabroberge/oxlint-testing@workspace:packages/testing"],
 
     "@gabroberge/typescript-ast": ["@gabroberge/typescript-ast@workspace:packages/ast"],
+
+    "@gabroberge/typescript-workspace": ["@gabroberge/typescript-workspace@workspace:packages/workspace"],
 
     "@humanfs/core": ["@humanfs/core@0.19.2", "", { "dependencies": { "@humanfs/types": "^0.15.0" } }, "sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA=="],
 

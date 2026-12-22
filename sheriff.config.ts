@@ -26,7 +26,8 @@ export const config: SheriffConfig = {
 		plugin: "./packages/plugin/src/index.ts",
 		testing: "./packages/testing/src/index.ts",
 		typescript: "./packages/typescript/src/index.ts",
-		vitest: "./packages/vitest/src/index.ts"
+		vitest: "./packages/vitest/src/index.ts",
+		workspace: "./packages/workspace/src/index.ts"
 	},
 	modules: {
 		"packages/<package>/src": "type:shared",

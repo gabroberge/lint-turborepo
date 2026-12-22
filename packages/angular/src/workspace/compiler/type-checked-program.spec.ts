@@ -1,16 +1,16 @@
 import { lines, withTemporaryDirectory } from "@gabroberge/oxlint-testing";
+import { projectHost, workspaceFiles } from "@gabroberge/typescript-workspace";
 import { describe, expect, it } from "vitest";
 
-import { workspaceFiles } from "../files/workspace-files";
-import { projectHost } from "../project/project-host";
 import { fixturesDir } from "../testing/fixtures-dir";
 import { projectFiles } from "../testing/project-files";
 import { workspaceFixture } from "../testing/workspace-fixture";
+import { angularCompiler } from "./angular-compiler";
 import { projectConfiguration } from "./project-configuration";
 import { typeCheckedProgram } from "./type-checked-program";
 
 const configuration = projectConfiguration(`${workspaceFixture}/tsconfig.app.json`);
-const host = projectHost(configuration.options, workspaceFiles(0));
+const host = projectHost(angularCompiler().ts, configuration.options, workspaceFiles(0));
 const program = typeCheckedProgram(configuration, host.compilerHost, undefined);
 
 /** A component that imports a name nothing declares, as a file does while it is being edited. */
@@ -49,7 +49,7 @@ describe(typeCheckedProgram, { timeout: 60_000 }, () => {
 			projectFiles({ "panel.ts": BROKEN_PANEL }),
 			(directory) => {
 				const broken = projectConfiguration(`${directory}/tsconfig.json`);
-				const brokenHost = projectHost(broken.options, workspaceFiles(0));
+				const brokenHost = projectHost(angularCompiler().ts, broken.options, workspaceFiles(0));
 
 				return typeCheckedProgram(broken, brokenHost.compilerHost, undefined)
 					.compiler.getCurrentProgram()

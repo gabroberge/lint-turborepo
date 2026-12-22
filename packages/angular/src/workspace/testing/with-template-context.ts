@@ -1,13 +1,12 @@
 import { withTemporaryDirectory } from "@gabroberge/oxlint-testing";
 import { classDeclarations } from "@gabroberge/typescript-ast";
+import { projectHost, workspaceFiles } from "@gabroberge/typescript-workspace";
 
 import { angularCompiler } from "../compiler/angular-compiler";
 import { projectConfiguration } from "../compiler/project-configuration";
 import type { TemplateContext } from "../compiler/template-context";
 import { templateContext } from "../compiler/template-context";
 import { typeCheckedProgram } from "../compiler/type-checked-program";
-import { workspaceFiles } from "../files/workspace-files";
-import { projectHost } from "../project/project-host";
 import { fixturesDir } from "./fixtures-dir";
 import { projectFiles } from "./project-files";
 
@@ -23,7 +22,7 @@ export function withTemplateContext<Result>(
 ): Result {
 	return withTemporaryDirectory(fixturesDir, projectFiles(files), (directory) => {
 		const configuration = projectConfiguration(`${directory}/tsconfig.json`);
-		const host = projectHost(configuration.options, workspaceFiles(0));
+		const host = projectHost(angularCompiler().ts, configuration.options, workspaceFiles(0));
 		const program = typeCheckedProgram(configuration, host.compilerHost, undefined);
 		const declaration = program
 			.getTsProgram()

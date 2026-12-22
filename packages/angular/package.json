@@ -49,6 +49,7 @@
 		"@gabroberge/oxlint-estree": "workspace:*",
 		"@gabroberge/oxlint-plugin": "workspace:*",
 		"@gabroberge/typescript-ast": "workspace:*",
+		"@gabroberge/typescript-workspace": "workspace:*",
 		"@oxlint/plugins": "^1.86.0"
 	},
 	"devDependencies": {

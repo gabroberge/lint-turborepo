@@ -31,6 +31,32 @@ const CARD_PROJECT = projectFiles({
 	"model.ts": MODEL
 });
 
+/**
+ * How many programs a workspace has built after each of the lints `run`
+ * makes, in order: every program has a type checker of its own.
+ */
+function programBuilds(
+	workspace: AngularWorkspace,
+	run: (lint: (file: string, text: string) => void, lintSaved: (file: string) => void) => void
+): number[] {
+	const checkers = new Set<unknown>();
+	const builds: number[] = [];
+
+	const lint = (file: string, text: string): void => {
+		for (const context of workspace.templateContexts(file, text)) {
+			checkers.add(context.checker);
+		}
+
+		builds.push(checkers.size);
+	};
+
+	run(lint, (file) => {
+		lint(file, readFileSync(file, "utf8"));
+	});
+
+	return builds;
+}
+
 /** The types a workspace gives `name` in the file linted with `text`, one per template context. */
 function typesIn(workspace: AngularWorkspace, file: string, text: string, name: string): (string | null)[] {
 	return workspace.templateContexts(file, text).map((context) => typeOfName(context, name));
@@ -215,6 +241,34 @@ describe(angularWorkspace, { timeout: 60_000 }, () => {
 			});
 
 			expect(types).toStrictEqual(["() => string"]);
+		});
+	});
+
+	describe("program builds", () => {
+		it("builds a program only for a lint that changes what its project reads", () => {
+			expect.assertions(1);
+
+			const builds = withTemporaryDirectory(fixturesDir, CARD_PROJECT, (project) =>
+				programBuilds(angularWorkspace(0), (lint, lintSaved) => {
+					lintSaved(`${project}/card.html`);
+					lintSaved(`${project}/card.html`);
+					lintSaved(`${project}/card.ts`);
+
+					lint(`${project}/card.html`, "{{ model.name }}");
+					lint(`${project}/card.html`, "{{ model.name }}");
+					lintSaved(`${project}/card.html`);
+
+					writeFileLater(`${project}/model.ts`, MODEL.replace('"model"', "1"));
+					lintSaved(`${project}/card.html`);
+
+					writeFileSync(`${project}/panel.html`, "{{ title() }}");
+					writeFileSync(`${project}/panel.ts`, CARD.replace("card.html", "panel.html"));
+					lintSaved(`${project}/panel.html`);
+					lintSaved(`${project}/card.html`);
+				})
+			);
+
+			expect(builds).toStrictEqual([1, 1, 1, 2, 2, 3, 4, 5, 5]);
 		});
 	});
 });

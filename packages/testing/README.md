@@ -10,6 +10,7 @@ Test helpers shared by the lint plugin packages. Private: it is not published, a
 | `applySuggestion`           | The code once the first suggestion of an ESLint message is applied                          |
 | `withTemporaryDirectory`    | Run a callback with a new directory holding the given files, removed afterwards             |
 | `writeFileLater`            | Write a file with a later modification time, as a save a moment later would                 |
+| `ensurePackageBuild`        | Build a package when its `dist` is missing, for a Vitest global setup                       |
 | `typedSource`               | A TypeScript checker over in-memory code, and the type of its top-level declarations        |
 | `visitCode`                 | What a visitor collects while ESLint walks code once, for a helper that needs a real source |
 | `instanceOf`                | A value typed as an instance of a class, or a thrown error that fails the test's setup      |

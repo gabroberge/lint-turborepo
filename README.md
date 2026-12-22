@@ -17,11 +17,12 @@ Each plugin exposes `configs.recommended` and `configs.all`.
 
 ### Helpers
 
-| Package                                                  | Role                                                        |
-| -------------------------------------------------------- | ----------------------------------------------------------- |
-| [`@gabroberge/oxlint-plugin`](packages/plugin/README.md) | `defineConfiguredPlugin` plus `all` / `recommended` configs |
-| [`@gabroberge/oxlint-estree`](packages/estree/README.md) | ESTree names, ranges, shapes, and traversal                 |
-| [`@gabroberge/typescript-ast`](packages/ast/README.md)   | TypeScript class, modifier, and source helpers              |
+| Package                                                            | Role                                                        |
+| ------------------------------------------------------------------ | ----------------------------------------------------------- |
+| [`@gabroberge/oxlint-plugin`](packages/plugin/README.md)           | `defineConfiguredPlugin` plus `all` / `recommended` configs |
+| [`@gabroberge/oxlint-estree`](packages/estree/README.md)           | ESTree names, ranges, shapes, and traversal                 |
+| [`@gabroberge/typescript-ast`](packages/ast/README.md)             | TypeScript class, modifier, and source helpers              |
+| [`@gabroberge/typescript-workspace`](packages/workspace/README.md) | TypeScript projects and programs for typed rules            |
 
 ## Use a plugin
 

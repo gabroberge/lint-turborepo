@@ -1,0 +1,15 @@
+{
+	"compilerOptions": {
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"noEmit": true,
+		"skipLibCheck": true,
+		"strict": true,
+		"target": "ES2023",
+		"types": [],
+		"paths": {
+			"@app/shared": ["./libs/shared/src"],
+			"@app/shared/*": ["./libs/shared/src/*"]
+		}
+	}
+}

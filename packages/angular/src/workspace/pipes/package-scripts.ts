@@ -1,7 +1,7 @@
+import { readText } from "@gabroberge/typescript-workspace";
 import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { readText } from "../files/read-text";
 import { manifestScripts } from "./manifest-scripts";
 
 const SCRIPT = /\.[cm]?js$/u;
