@@ -58,6 +58,7 @@ export default [angular.configs.recommended];
 | `angular/no-signal-writes-in-rendering-context`  | no          | no  | error   | A signal write that happens while a template renders                                            |
 | `angular/no-template-method-calls`               | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed             |
 | `angular/no-unnecessary-template-type-assertion` | no          | yes | error   | A `!` in a template on a value that is never `null` or `undefined` there                        |
+| `angular/no-unsafe-template-assignment`          | no          | no  | error   | A template value typed `any` bound to a typed input                                             |
 | `angular/no-unsafe-template-call`                | no          | no  | error   | A call of a template value typed `any`                                                          |
 | `angular/no-unsafe-template-member-access`       | no          | no  | error   | A member read from a template value typed `any`                                                 |
 | `angular/no-unstable-track-expression`           | no          | no  | error   | A `@for` key that is a new object each time, or a function that is not called                   |
@@ -477,6 +478,31 @@ Not reported:
 - `$any(x)`, which is how a template opts out of type-checking: a call of it, or of a member of it, is not reported.
 
 `no-template-method-calls` leaves a callee typed `any` alone and does not read event handlers: this rule closes the first gap and adds the second. On `legacy.format()`, `no-unsafe-template-member-access` reports `format` and this rule reports the call, as their typescript-eslint counterparts do. Angular has no diagnostic for these calls.
+
+### `no-unsafe-template-assignment`
+
+Reports an expression Angular types `any` that a component template binds to an input of a component or a directive: a property binding, a two-way binding or an attribute of a structural directive. It is the template counterpart of typescript-eslint's [`no-unsafe-assignment`](https://typescript-eslint.io/rules/no-unsafe-assignment/), which does not see templates. `strictTemplates` checks that a bound value fits its input, and `any` fits everything: the type of the input then guarantees nothing about what it receives.
+
+```html
+<!-- payload: any; title = input<string>() -->
+<app-card [title]="payload.title" />
+<!-- An expression typed `any` is bound to the input `title`, which accepts `string`, so the binding is unchecked. Give the expression a type. -->
+```
+
+What an input accepts is what Angular's type-checking of the template assigns it, not what it holds: a signal input, `model()` and a two-way binding accept the type they declare, and an input with a `transform` accepts the type of the parameter of the transform. The expression is reported, and the message names the input and the type it accepts. Rendering expressions and `host` bindings are read like the rest of the template.
+
+The rule is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates and host bindings in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and the value is `any` for only some of them, the message names those components. The rule has no option and no fix.
+
+Not reported:
+
+- An input that accepts `any` or `unknown`, such as `input<unknown>()` or `[(ngModel)]`: it accepts anything by design.
+- A DOM property, an attribute, a class or a style binding, such as `[value]="payload.name"` on an `<input>`: Angular does not hold them to a type, and they set no input.
+- A `@let`, an event binding and an input set by a static attribute.
+- `any` nested in the type of the value, such as `any[]` bound to `input<string[]>()`.
+- An input of an `@Input()` with a `transform` function, and an input that several directives of the element declare: Angular does not resolve the type they accept to a single one.
+- A name Angular could not resolve, which the compiler already reports, and `$any(x)`, which is how a template opts out.
+
+`no-unsafe-template-member-access` reports `payload.title` as a read and this rule reports where it lands: both fire on one expression, as typescript-eslint's do. Angular has no diagnostic for these bindings, since a wrong but known type is already rejected and only `any` is left to this rule.
 
 ### `no-non-reactive-template-reads`
 

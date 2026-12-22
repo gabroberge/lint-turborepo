@@ -44,6 +44,7 @@ propertyName(ts, flag.name);
 | `computedKeySymbols`  | The symbols that key a property written with a computed name     |
 | `deprecationOf`       | The `@deprecated` tag of what a symbol declares, or `null`       |
 | `isAny`               | Whether a type is `any`, not the type of an unresolved name      |
+| `isAnyOrUnknown`      | Whether any value can be given to a type                         |
 | `isCallable`          | Whether a value of a type can be called                          |
 | `isNullable`          | Whether a value of a type may be `null` or `undefined`           |
 | `hasStrictNullChecks` | Whether compiler options enable `strictNullChecks`               |

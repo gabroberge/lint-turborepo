@@ -14,6 +14,7 @@ export type { Deprecation } from "./symbol/deprecation-of";
 export { deprecationOf } from "./symbol/deprecation-of";
 export { isMutableProperty } from "./symbol/is-mutable-property";
 export { isAny } from "./type/is-any";
+export { isAnyOrUnknown } from "./type/is-any-or-unknown";
 export { isCallable } from "./type/is-callable";
 export { isNullable } from "./type/is-nullable";
 export { isReadonlyMapped } from "./type/is-readonly-mapped";

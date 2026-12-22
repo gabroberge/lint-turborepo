@@ -1,14 +1,22 @@
-import type { AST, BindingPipe, TmplAstNode } from "@angular/compiler";
+import type { AST, BindingPipe, TmplAstBoundAttribute, TmplAstNode } from "@angular/compiler";
 import type { Symbol as AngularSymbol, BindingSymbol, ClassSymbol, NgtscProgram } from "@angular/compiler-cli";
 import type ts from "typescript";
 
 import { angularCompiler } from "./angular-compiler";
+import { inputAcceptedType } from "./input-accepted-type";
 import { pipePurity } from "./pipe-purity";
 import { pipeResultType } from "./pipe-result-type";
 import { variableUseType } from "./variable-use-type";
 
 /** What a component makes of a template: the same template file has one context per component that uses it. */
 export interface TemplateContext {
+	/**
+	 * The type that the input a binding sets accepts, as Angular's
+	 * type-checking of the template assigns it: what a signal input or an
+	 * input with a `transform` takes. `null` when the binding sets no input
+	 * of a directive, sets several, or Angular resolved it to nothing.
+	 */
+	acceptedTypeOf: (binding: TmplAstBoundAttribute) => ts.Type | null;
 	checker: ts.TypeChecker;
 	/** The options the project compiles with. */
 	compilerOptions: ts.CompilerOptions;
@@ -95,6 +103,14 @@ export function templateContext(
 	}
 
 	return {
+		acceptedTypeOf(binding) {
+			const symbol = typeChecker.getSymbolOfNode(binding, component);
+			if (symbol?.kind !== angularCompiler().ngc.SymbolKind.Input) {
+				return null;
+			}
+
+			return inputAcceptedType(program.compiler.getCurrentProgram(), symbol);
+		},
 		checker,
 		compilerOptions: program.getTsProgram().getCompilerOptions(),
 		component: component.name?.text ?? "",

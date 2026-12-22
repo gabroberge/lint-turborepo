@@ -1,15 +1,26 @@
-import type { TmplAstNode } from "@angular/compiler";
-import { parseTemplate } from "@angular/compiler";
+import type { TmplAstBoundAttribute, TmplAstNode } from "@angular/compiler";
+import { CombinedRecursiveAstVisitor, parseTemplate } from "@angular/compiler";
 import { describe, expect, it } from "vitest";
 
 import { fixtureClass } from "../testing/fixture-class";
 import { fixtureProgram } from "../testing/fixture-program";
 import { propertyReads } from "../testing/property-reads";
 import { typeOfName } from "../testing/type-of-name";
+import { withTemplateContext } from "../testing/with-template-context";
 import { workspaceFixture } from "../testing/workspace-fixture";
+import { visitTemplate } from "../visit-template";
 import { angularCompiler } from "./angular-compiler";
 import type { TemplateContext } from "./template-context";
 import { templateContext } from "./template-context";
+
+class BoundAttributes extends CombinedRecursiveAstVisitor {
+	public readonly attributes: TmplAstBoundAttribute[] = [];
+
+	public override visitBoundAttribute(attribute: TmplAstBoundAttribute): void {
+		this.attributes.push(attribute);
+		super.visitBoundAttribute(attribute);
+	}
+}
 
 /** The template Angular compiled for a component of the fixture. */
 function compiledTemplate(file: string, component: string): TmplAstNode[] {
@@ -41,6 +52,52 @@ function resolved(context: TemplateContext, name: string): ReturnType<TemplateCo
 	}
 
 	return context.symbolOf(read);
+}
+
+const PANEL = [
+	'import { booleanAttribute, Component, Directive, input, Input, model } from "@angular/core";',
+	'@Component({ selector: "app-card", template: "" })',
+	"export class Card {",
+	'	@Input() oldTitle = "";',
+	"	@Input() set setter(value: number) {}",
+	"	title = input<string>();",
+	"	count = input(0, { transform: (value: string | number) => Number(value) });",
+	"	anything = input<unknown>();",
+	"	list = input<string[]>([]);",
+	"	open = model(false);",
+	"}",
+	'@Directive({ selector: "[appFirst]" })',
+	'export class First { shared = input<string>(""); }',
+	'@Directive({ selector: "[appSecond]" })',
+	'export class Second { shared = input<string>(""); }',
+	"@Component({",
+	'	selector: "app-panel",',
+	"	imports: [Card, First, Second],",
+	"	template: `",
+	'		<app-card [oldTitle]="a" [setter]="a" [title]="a" [count]="a" [anything]="a" [list]="a" [(open)]="a" />',
+	'		<app-card [unknown]="a" [attr.foo]="a" [class.bar]="a" [style.width]="a" />',
+	'		<input [value]="a" />',
+	'		<p appFirst appSecond [shared]="a"></p>`',
+	"})",
+	"export class Panel { a: any; }"
+].join("\n");
+
+/** What each bound attribute of the panel template accepts, by the order the template writes them, as TypeScript prints it. */
+function acceptedTypes(): (string | null)[] {
+	return withTemplateContext({ "panel.ts": PANEL }, "Panel", (context) => {
+		const visitor = new BoundAttributes();
+
+		visitTemplate(visitor, context.nodes);
+
+		return visitor.attributes.map((attribute) => {
+			const type = context.acceptedTypeOf(attribute);
+			if (type === null) {
+				return null;
+			}
+
+			return context.checker.typeToString(type);
+		});
+	});
 }
 
 describe(templateContext, { timeout: 60_000 }, () => {
@@ -210,6 +267,28 @@ describe(templateContext, { timeout: 60_000 }, () => {
 			expect(kinds).toStrictEqual([
 				angularCompiler().ts.SyntaxKind.PropertyDeclaration,
 				angularCompiler().ts.SyntaxKind.MethodDeclaration
+			]);
+		});
+	});
+
+	describe("acceptedTypeOf", () => {
+		it("gives what each kind of input accepts, and nothing for what sets no input", () => {
+			expect.assertions(1);
+
+			expect(acceptedTypes()).toStrictEqual([
+				"string",
+				"number",
+				"string | undefined",
+				"string | number",
+				"unknown",
+				"string[]",
+				"boolean",
+				null,
+				null,
+				null,
+				null,
+				null,
+				null
 			]);
 		});
 	});
