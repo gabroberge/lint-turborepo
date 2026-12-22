@@ -1,30 +1,27 @@
-import { unwrapExpression } from "@gabroberge/oxlint-estree";
-import type { ESTree } from "@oxlint/plugins";
+import type { ESTree, SourceCode } from "@oxlint/plugins";
 
+import { nestDecorator } from "../../../nest-decorator";
 import type { HttpMethod } from "../../../order-routes";
-import type { Binding } from "../binding/binding-from-exported-name";
+import { httpMethodFromDecoratorName } from "./http-method-from-decorator-name";
+import { NEST_COMMON } from "./nest-common";
 import { parsePaths } from "./parse-paths";
 import type { ParsedPaths } from "./parsed-paths";
-import { resolveDecorator } from "./resolve-decorator";
 
 export interface HttpRoute {
 	method: HttpMethod;
 	paths: ParsedPaths;
 }
 
-export function httpRouteFromDecorator(
-	decorator: ESTree.Decorator,
-	bindings: ReadonlyMap<string, Binding>
-): HttpRoute | null {
-	const expression = unwrapExpression(decorator.expression);
-	if (expression.type !== "CallExpression") {
+export function httpRouteFromDecorator(decorator: ESTree.Decorator, sourceCode: SourceCode): HttpRoute | null {
+	const resolved = nestDecorator(sourceCode, decorator);
+	if (resolved?.package !== NEST_COMMON) {
 		return null;
 	}
 
-	const binding = resolveDecorator(expression.callee, bindings);
-	if (binding?.type !== "method") {
+	const method = httpMethodFromDecoratorName(resolved.name);
+	if (method === null) {
 		return null;
 	}
 
-	return { method: binding.method, paths: parsePaths(expression.arguments) };
+	return { method, paths: parsePaths(resolved.arguments) };
 }

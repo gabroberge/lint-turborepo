@@ -1,12 +1,12 @@
-import { decoratorTarget, unwrapExpression } from "@gabroberge/oxlint-estree";
-import type { ESTree } from "@oxlint/plugins";
+import type { ESTree, SourceCode } from "@oxlint/plugins";
 
-import type { Binding } from "../binding/binding-from-exported-name";
-import { resolveDecorator } from "./resolve-decorator";
+import { nestDecorator } from "../../../nest-decorator";
+import { NEST_COMMON } from "./nest-common";
 
-export function hasControllerDecorator(node: ESTree.Class, bindings: ReadonlyMap<string, Binding>): boolean {
+export function hasControllerDecorator(node: ESTree.Class, sourceCode: SourceCode): boolean {
 	return node.decorators.some((decorator) => {
-		const target = decoratorTarget(unwrapExpression(decorator.expression));
-		return resolveDecorator(target, bindings)?.type === "controller";
+		const resolved = nestDecorator(sourceCode, decorator);
+
+		return resolved?.package === NEST_COMMON && resolved.name === "Controller";
 	});
 }

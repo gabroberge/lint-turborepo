@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { bindingFromExportedName } from "./binding-from-exported-name";
+import { httpMethodFromDecoratorName } from "./http-method-from-decorator-name";
 
-describe(bindingFromExportedName, () => {
+describe(httpMethodFromDecoratorName, () => {
 	describe("http decorator exports", () => {
 		it.each([
 			{ exported: "All", method: "ALL" },
@@ -18,27 +18,15 @@ describe(bindingFromExportedName, () => {
 		] as const)("maps $exported to $method", ({ exported, method }) => {
 			expect.assertions(1);
 
-			expect(bindingFromExportedName(exported)).toStrictEqual({ method, type: "method" });
+			expect(httpMethodFromDecoratorName(exported)).toBe(method);
 		});
 	});
 
-	it("maps Controller to a controller binding", () => {
-		expect.assertions(1);
-
-		expect(bindingFromExportedName("Controller")).toStrictEqual({ type: "controller" });
-	});
-
-	it("rejects an unknown export", () => {
-		expect.assertions(1);
-
-		expect(bindingFromExportedName("Injectable")).toBeNull();
-	});
-
-	describe("when the name is missing", () => {
-		it("returns null", () => {
+	describe("other exports", () => {
+		it("rejects an export that is not an HTTP method decorator", () => {
 			expect.assertions(1);
 
-			expect(bindingFromExportedName(null)).toBeNull();
+			expect(httpMethodFromDecoratorName("Controller")).toBeNull();
 		});
 	});
 });

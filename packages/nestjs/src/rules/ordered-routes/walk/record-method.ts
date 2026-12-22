@@ -9,7 +9,7 @@ export function recordMethod(state: WalkState, node: ESTree.MethodDefinition, so
 		return;
 	}
 
-	const entry = handlerFromMethod(node, state.bindings, source);
+	const entry = handlerFromMethod(node, source);
 	if (entry === null) {
 		return;
 	}

@@ -2,7 +2,6 @@ import { ownedRange } from "@gabroberge/oxlint-estree";
 import type { ESTree, SourceCode } from "@oxlint/plugins";
 
 import { leastSpecificPath } from "../../../order-routes";
-import type { Binding } from "../binding/binding-from-exported-name";
 import { applyPathArrayRewrite } from "../path-array/apply-path-array-rewrite";
 import { pathArrayRewrite } from "../path-array/path-array-rewrite";
 import type { ControllerEntry } from "./handler";
@@ -10,16 +9,12 @@ import { httpRoutesOnMethod } from "./http-routes-on-method";
 import { isInstanceMethod } from "./is-instance-method";
 import { movableHttpRoute } from "./movable-http-route";
 
-export function handlerFromMethod(
-	node: ESTree.MethodDefinition,
-	bindings: ReadonlyMap<string, Binding>,
-	source: SourceCode
-): ControllerEntry | null {
+export function handlerFromMethod(node: ESTree.MethodDefinition, source: SourceCode): ControllerEntry | null {
 	if (!isInstanceMethod(node)) {
 		return null;
 	}
 
-	const routes = httpRoutesOnMethod(node, bindings);
+	const routes = httpRoutesOnMethod(node, source);
 	if (routes.length === 0) {
 		return null;
 	}
