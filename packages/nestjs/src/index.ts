@@ -15,6 +15,7 @@ import { noTypeOnlyInjectionRule } from "./rules/no-type-only-injection/no-type-
 import { noUnknownRouteParamRule } from "./rules/no-unknown-route-param/no-unknown-route-param";
 import { noUnwrappedForwardRefTypeRule } from "./rules/no-unwrapped-forward-ref-type/no-unwrapped-forward-ref-type";
 import { orderedRoutesRule } from "./rules/ordered-routes/ordered-routes";
+import { requireTestingModuleCloseRule } from "./rules/require-testing-module-close/require-testing-module-close";
 
 const plugin: ConfiguredPlugin = defineConfiguredPlugin("nestjs", [
 	noAppTokenLookupRule,
@@ -30,7 +31,8 @@ const plugin: ConfiguredPlugin = defineConfiguredPlugin("nestjs", [
 	noTypeOnlyInjectionRule,
 	noUnknownRouteParamRule,
 	noUnwrappedForwardRefTypeRule,
-	orderedRoutesRule
+	orderedRoutesRule,
+	requireTestingModuleCloseRule
 ]);
 
 export default plugin;

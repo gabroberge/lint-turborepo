@@ -49,19 +49,20 @@ traverse(program, (child) => {
 
 ### Ranges and unwrap
 
-| Export                    | Role                                                                                       |
-| ------------------------- | ------------------------------------------------------------------------------------------ |
-| `startOf` / `endOf`       | Bounds of a ranged node                                                                    |
-| `lineStartOf`             | The offset where the line containing an offset starts                                      |
-| `offsetPosition`          | The 1-based line and column of an offset in a text                                         |
-| `indentOf`                | The spaces and tabs before a node on its line, or `""`                                     |
-| `lineIndent`              | The whitespace before a node on its line, or `null` when code comes first                  |
-| `ownedLineStart`          | Where a node starts with the comments directly above it, snapped to the start of that line |
-| `ownedStart`              | Where a node starts with its own leading comments, past the previous token's line          |
-| `ownedRange`              | The text a node takes when it moves: from `ownedStart` to the end of its line comments     |
-| `Ranged`                  | Something with `range`                                                                     |
-| `unwrapExpression`        | Strip grouping and other transparent wrappers                                              |
-| `unwrapAwaitedExpression` | Also unwrap `await`                                                                        |
+| Export                      | Role                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------ |
+| `startOf` / `endOf`         | Bounds of a ranged node                                                                    |
+| `lineStartOf`               | The offset where the line containing an offset starts                                      |
+| `offsetPosition`            | The 1-based line and column of an offset in a text                                         |
+| `indentOf`                  | The spaces and tabs before a node on its line, or `""`                                     |
+| `lineIndent`                | The whitespace before a node on its line, or `null` when code comes first                  |
+| `ownedLineStart`            | Where a node starts with the comments directly above it, snapped to the start of that line |
+| `ownedStart`                | Where a node starts with its own leading comments, past the previous token's line          |
+| `ownedRange`                | The text a node takes when it moves: from `ownedStart` to the end of its line comments     |
+| `Ranged`                    | Something with `range`                                                                     |
+| `unwrapExpression`          | Strip grouping and other transparent wrappers                                              |
+| `unwrapAwaitedExpression`   | Also unwrap `await`                                                                        |
+| `wrappingAwaitedExpression` | The outermost expression that only wraps a node, through wrappers and `await`              |
 
 ### Imports and lists
 
@@ -138,6 +139,7 @@ traverse(program, (child) => {
 | `rootCallee`                      | The node a callee starts from, past member access, nested calls and wrappers       |
 | `expressionArgument`              | A call argument as an expression, or `null` when it is missing or spread           |
 | `initializerCalleeName`           | The dotted name of the function a field initializer calls directly, or `null`      |
+| `calledName`                      | The name of the function or method a call is made by, or `null`                    |
 | `lastFunctionArgument`            | The last function written inline as an argument of a call, or `null`               |
 | `containsNodeType`                | Whether a subtree contains a node type                                             |
 | `traverse`                        | Walk a tree; return `"skip"` to ignore children, or `"stop"` to end the walk       |

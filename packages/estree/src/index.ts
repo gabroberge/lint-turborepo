@@ -1,5 +1,6 @@
 export { declaredAnnotation } from "./annotation/declared-annotation";
 export { callOfArgument } from "./call/call-of-argument";
+export { calledName } from "./call/called-name";
 export { callbackCall } from "./call/callback-call";
 export { callsInChain } from "./call/calls-in-chain";
 export { expressionArgument } from "./call/expression-argument";
@@ -93,3 +94,4 @@ export { isNode } from "./traverse/is-node";
 export { traverse } from "./traverse/traverse";
 export { unwrapAwaitedExpression } from "./unwrap/unwrap-awaited-expression";
 export { unwrapExpression } from "./unwrap/unwrap-expression";
+export { wrappingAwaitedExpression } from "./unwrap/wrapping-awaited-expression";

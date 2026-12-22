@@ -54,6 +54,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/no-app-token-lookup`               | yes         |            | error   | `APP_GUARD` and the other global enhancer tokens injected or looked up            |
 | `nestjs/no-forward-ref`                    |             |            | warn    | A call of `forwardRef()`, which is meant for circular dependencies                |
 | `nestjs/no-unwrapped-forward-ref-type`     |             |            | error   | A `forwardRef()` injection typed as the imported class it defers                  |
+| `nestjs/require-testing-module-close`      |             |            | warn    | A compiled testing module that the file never closes                              |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -535,3 +536,69 @@ Limitations:
 - Both sides of a cycle are reported, though only the file evaluated first fails.
 - A class declared in the same file is not reported.
 - A type written as a namespace member (`services.ProfileService`) is not reported.
+
+### `nestjs/require-testing-module-close`
+
+A testing module that is never closed keeps what its providers opened, such as database connections, timers and message consumers, and its shutdown hooks never run. The test run may then not exit, or exhaust a connection pool across spec files.
+
+```ts
+describe("UsersService", () => {
+	let moduleRef: TestingModule;
+
+	beforeEach(async () => {
+		moduleRef = await Test.createTestingModule({ providers: [UsersService] }).compile();
+	});
+
+	it("finds a user", () => {});
+});
+```
+
+```
+This testing module is never closed, so its providers keep their connections and timers. Call `moduleRef.close()` in `afterEach`.
+```
+
+The rule reports `Test.createTestingModule(…).compile()`, `Test` bound to its import from `@nestjs/testing`, when the file has no `close()` for it. The builder may carry overrides or be held in a `const`. The result is followed through the variables that hold it, wherever the file reads them, so a module assigned in one hook and closed in another is accepted. The application that `createNestApplication()` or `createNestMicroservice()` gives is followed too, with or without `init()`, and closing it closes the module:
+
+```ts
+let app: INestApplication;
+
+beforeAll(async () => {
+	const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+
+	app = moduleRef.createNestApplication();
+	await app.init();
+});
+
+afterAll(async () => {
+	await app.close();
+});
+```
+
+A module created in `beforeEach` whose every close is in `afterAll` has its own message, since all instances but the last stay open:
+
+```
+This testing module is created before each test and closed only in `afterAll`, so every instance but the last stays open. Call `moduleRef.close()` in `afterEach`.
+```
+
+Nothing is reported once the module or its application leaves what the rule can follow: returned by the function that creates it, passed to another function, stored in a property or a destructured name, handled with `then()`, or used in any expression other than a member access.
+
+`createAliases` lists the names of functions and methods whose result has to be closed like a compiled module. `closeAliases` lists the names that close one, besides `close`: as a method called on it, or as a function or method that receives it.
+
+```js
+{
+	rules: {
+		"nestjs/require-testing-module-close": [
+			"warn",
+			{ createAliases: ["createTestApp"], closeAliases: ["closeTestApp"] }
+		]
+	}
+}
+```
+
+The rule is a warning outside `recommended` and has no fix.
+
+Limitations:
+
+- A module with nothing to close, such as one with value providers only, is reported like any other.
+- The rule checks that a close is written, not that it runs. Apart from `beforeEach` with `afterAll`, where the creation and the close are written is not compared.
+- A builder held in a `let`, a parameter or a property is not recognized, and neither is a module created by a helper that `createAliases` does not list.
