@@ -49,6 +49,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/no-duplicate-routes`               | yes         |            | error   | A handler whose route an earlier handler of the same controller already answers   |
 | `nestjs/no-duplicate-decorators`           | yes         |            | error   | A decorator that stores one value applied more than once on the same target       |
 | `nestjs/no-redundant-inject`               |             | suggestion | warn    | `@Inject(X)` on a constructor parameter whose type is already `X`                 |
+| `nestjs/no-duplicate-provider-token`       | yes         |            | error   | A provider whose token an earlier provider of the same array already registers    |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -317,3 +318,37 @@ Limitations:
 - A token written as a namespace member, `@Inject(services.UsersService)`, is not reported.
 - An undecorated class is not checked: TypeScript emits its parameter types only while a parameter is decorated.
 - With two reports in one file, each suggestion keeps the `Inject` import, which the other decorator still uses.
+
+### `nestjs/no-duplicate-provider-token`
+
+Two providers of one module with the same token do not conflict: the last one replaces the others without a word. With NestJS 12.7, after `{ provide: "T", useClass: A }` then `{ provide: "T", useClass: B }`, `app.get("T")` is a `B`.
+
+```ts
+@Module({
+	providers: [
+		{ provide: CACHE, useClass: MemoryCache },
+		{ provide: CACHE, useClass: RedisCache }
+	]
+})
+export class CacheModule {}
+```
+
+```
+`CACHE` is already provided on line 3. Nest keeps the last definition of a token and ignores the others: remove one of them.
+```
+
+The rule checks the `providers` array of `@Module` and the one of each object a static method of the module class returns for it. It reports the token of a provider when an earlier entry of the same array registers it, and names the line of the first such entry. A class written by name is its own token, so `[UsersService, { provide: UsersService, useClass: CachedUsersService }]` is reported.
+
+Tokens are compared by what they are bound to, never by their spelling: one import under two aliases is one token, the same name imported from two modules is two, a string written as a literal and through a `const` is one, and two `Symbol("x")` constants are two.
+
+Nothing is reported for:
+
+- a token whose identity is not certain: a member of an object or an enum, a call, a default import;
+- several providers under `APP_GUARD`, `APP_PIPE`, `APP_FILTER` or `APP_INTERCEPTOR` imported from `@nestjs/core`, an alias or a namespace import included, since Nest registers each of them. A local constant with one of those names is an ordinary token;
+- a provider that may repeat one a spread brings, such as `[...baseProviders, { provide: CACHE, useClass: RedisCache }]`;
+- `Test.createTestingModule({ providers })`.
+
+Limitations:
+
+- Each array is checked on its own: the providers of `@Module` are not compared with those a static method returns, nor those of two modules with each other.
+- Providers written through a variable, or in an array built outside the decorator, are not read.
