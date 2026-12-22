@@ -48,22 +48,23 @@ export default [angular.configs.recommended];
 
 ## Rules
 
-| Rule                                 | Recommended | Fix | Default | What it reports                                                                          |
-| ------------------------------------ | ----------- | --- | ------- | ---------------------------------------------------------------------------------------- |
-| `angular/no-async-pipe`              | no          | no  | warn    | The `async` pipe of `@angular/common` in a component template, where a signal would do   |
-| `angular/no-deprecated-template-api` | no          | no  | error   | A deprecated member, component, directive, pipe, input or output used in a template      |
-| `angular/no-impure-pipes`            | no          | no  | error   | An impure pipe in a component template, such as `json` or a pipe with `pure: false`      |
-| `angular/no-template-method-calls`   | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed      |
-| `angular/ordered-computeds`          | yes         | yes | error   | A group of `computed()` fields that is not sorted by name                                |
-| `angular/ordered-injections`         | yes         | yes | error   | A group of properties initialized with `inject()` that is not sorted by name             |
-| `angular/ordered-inputs`             | yes         | yes | error   | A group of `input()` / `model()` fields that is not sorted by name                       |
-| `angular/ordered-linked-signals`     | yes         | yes | error   | A group of `linkedSignal()` fields that is not sorted by name                            |
-| `angular/ordered-outputs`            | yes         | yes | error   | A group of `output()` / `outputFromObservable()` fields that is not sorted by name       |
-| `angular/ordered-queries`            | yes         | yes | error   | A group of `viewChild()` / `contentChildren()` and other query fields not sorted by name |
-| `angular/ordered-signals`            | yes         | yes | error   | A group of `signal()` fields that is not sorted by name                                  |
-| `angular/prefer-immutable-resource`  | yes         | yes | error   | A `resource` / `rxResource` field, or a `ResourceRef` annotation, that is not `readonly` |
-| `angular/prefer-protected-outputs`   | yes         | yes | error   | An `output()` field, or an `OutputEmitterRef` annotation, that is not `protected`        |
-| `angular/sort-metadata-arrays`       | yes         | yes | error   | A metadata array of `@NgModule`, `@Component` or `@Directive` that is not sorted         |
+| Rule                                          | Recommended | Fix | Default | What it reports                                                                          |
+| --------------------------------------------- | ----------- | --- | ------- | ---------------------------------------------------------------------------------------- |
+| `angular/no-async-pipe`                       | no          | no  | warn    | The `async` pipe of `@angular/common` in a component template, where a signal would do   |
+| `angular/no-deprecated-template-api`          | no          | no  | error   | A deprecated member, component, directive, pipe, input or output used in a template      |
+| `angular/no-impure-pipes`                     | no          | no  | error   | An impure pipe in a component template, such as `json` or a pipe with `pure: false`      |
+| `angular/no-template-method-calls`            | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed      |
+| `angular/ordered-computeds`                   | yes         | yes | error   | A group of `computed()` fields that is not sorted by name                                |
+| `angular/ordered-injections`                  | yes         | yes | error   | A group of properties initialized with `inject()` that is not sorted by name             |
+| `angular/ordered-inputs`                      | yes         | yes | error   | A group of `input()` / `model()` fields that is not sorted by name                       |
+| `angular/ordered-linked-signals`              | yes         | yes | error   | A group of `linkedSignal()` fields that is not sorted by name                            |
+| `angular/ordered-outputs`                     | yes         | yes | error   | A group of `output()` / `outputFromObservable()` fields that is not sorted by name       |
+| `angular/ordered-queries`                     | yes         | yes | error   | A group of `viewChild()` / `contentChildren()` and other query fields not sorted by name |
+| `angular/ordered-signals`                     | yes         | yes | error   | A group of `signal()` fields that is not sorted by name                                  |
+| `angular/prefer-immutable-resource`           | yes         | yes | error   | A `resource` / `rxResource` field, or a `ResourceRef` annotation, that is not `readonly` |
+| `angular/prefer-protected-outputs`            | yes         | yes | error   | An `output()` field, or an `OutputEmitterRef` annotation, that is not `protected`        |
+| `angular/sort-metadata-arrays`                | yes         | yes | error   | A metadata array of `@NgModule`, `@Component` or `@Directive` that is not sorted         |
+| `angular/strict-boolean-template-expressions` | no          | no  | error   | A template condition whose type is ambiguous, always truthy or always falsy              |
 
 `prefer-immutable-resource` only recognizes a direct `resource` / `rxResource` / `ResourceRef` identifier. Autofix inserts `readonly` before the property name.
 
@@ -333,3 +334,44 @@ Not reported:
 - A method or a `transform` with several overloads, unless each of them is deprecated. A call is not matched to the overload it resolves to.
 - The inputs and outputs of a deprecated component or directive: the component or directive is reported.
 - A deprecated host directive, where the template uses its host.
+
+### `strict-boolean-template-expressions`
+
+Reports an expression that a component template uses as a condition without a type that makes a sound one. It is the template counterpart of typescript-eslint's [`strict-boolean-expressions`](https://typescript-eslint.io/rules/strict-boolean-expressions/), which does not see templates. Neither Angular's compiler nor its extended diagnostics check the type of a condition.
+
+A condition is:
+
+- the expression of an `@if` or an `@else if`, and of a `when` trigger of a `@defer`;
+- the expression bound to `NgIf` of `@angular/common`, as `*ngIf="…"` or `[ngIf]="…"`;
+- the test of a ternary, the operand of `!`, and the left operand of `&&` and `||`;
+- both operands of an `&&` or an `||` that is itself a condition.
+
+The type of each comes from Angular's type-checking of the template, so a pipe gives the type of its value and a type is narrowed as the template narrows it. A condition is reported when:
+
+| Its type                                                                                            | For example                                                                         |
+| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| is false for several kinds of values: `null` or `undefined`, `false`, `0` or `NaN`, an empty string | `number \| undefined`, `boolean \| undefined`, `string \| null`, `string \| number` |
+| is always truthy and may be an object                                                               | an object, an array, a signal that is not called                                    |
+| is always `null` or `undefined`                                                                     | `null`                                                                              |
+
+```html
+<!-- count: Signal<number | undefined> -->
+@if (count()) { … }
+<!-- The condition on `number | undefined` is ambiguous: it is false for `null` or `undefined`, and for `0` or `NaN`. Compare it explicitly, so the condition says which case it tests. -->
+
+@if (count() !== undefined) { … }
+<!-- accepted -->
+```
+
+A boolean, a string, a number and a nullable object are sound conditions: only one kind of value makes each false. So are `@if (user(); as user)`, `@if (items().length)` and `@if (user$ | async; as user)`.
+
+This is what `strict-boolean-expressions` reports with its default options, except for a union such as `User | false`, which it reports and this rule accepts: only `false` makes it false. The rule has no option. Each option of `strict-boolean-expressions` accepts or rejects one of these ambiguities, and a template settles any of them with an explicit comparison or `??`.
+
+The rule is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates and host bindings in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and a condition is unsound for only some of them, the message names those components.
+
+Not reported:
+
+- A condition that Angular types as `any` or `unknown`, or as a type parameter without a constraint: `$any(x)`, a name the component does not declare, or a `let-x` variable whose directive does not type its context.
+- A class, style or attribute binding, such as `[class.active]="count()"`. Angular reads its truthiness, but it is no condition of the template.
+- The right operand of an `&&` or an `||` that is not itself a condition, such as `{{ name || fallback }}`, and the operands of `??`.
+- A project without `strictNullChecks`: its types do not say what may be `null` or `undefined`.

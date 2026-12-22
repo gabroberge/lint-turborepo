@@ -2,7 +2,9 @@ import type { AST, BindingPipe, TmplAstNode } from "@angular/compiler";
 import type { Symbol as AngularSymbol, BindingSymbol, ClassSymbol, NgtscProgram } from "@angular/compiler-cli";
 import type ts from "typescript";
 
+import { angularCompiler } from "./angular-compiler";
 import { pipePurity } from "./pipe-purity";
+import { pipeResultType } from "./pipe-result-type";
 
 /** What a component makes of a template: the same template file has one context per component that uses it. */
 export interface TemplateContext {
@@ -29,7 +31,10 @@ export interface TemplateContext {
 	symbolOf: (node: AST | TmplAstNode) => AngularSymbol | null;
 	/** The TypeScript symbol that a symbol of `symbolOf` stands for, or `null` when it stands for none. */
 	tsSymbolOf: (symbol: AngularSymbol | BindingSymbol | ClassSymbol) => ts.Symbol | null;
-	/** The type Angular gives a node or an expression of `nodes`, or `null` when it gives none. */
+	/**
+	 * The type Angular gives a node or an expression of `nodes`, or `null`
+	 * when it gives none. For a pipe expression, the type of its value.
+	 */
 	typeOf: (node: AST | TmplAstNode) => ts.Type | null;
 }
 
@@ -52,6 +57,10 @@ export function templateContext(
 			const symbol = typeChecker.getSymbolOfNode(node, component);
 			if (symbol === null) {
 				return null;
+			}
+
+			if (symbol.kind === angularCompiler().ngc.SymbolKind.Pipe) {
+				return pipeResultType(program.compiler.getCurrentProgram(), symbol);
 			}
 
 			return typeChecker.getTypeOfSymbol(symbol);

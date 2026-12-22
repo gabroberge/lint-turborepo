@@ -11,6 +11,8 @@ export { sourceFrom } from "./source/source-from";
 export { computedKeySymbols } from "./symbol/computed-key-symbols";
 export type { Deprecation } from "./symbol/deprecation-of";
 export { deprecationOf } from "./symbol/deprecation-of";
+export type { Truthiness, ValueKind } from "./type/truthiness-of";
+export { truthinessOf } from "./type/truthiness-of";
 export { unionConstituents } from "./type/union-constituents";
 export type { TypeScript } from "./typescript";
 export { unwrapExpression } from "./unwrap/unwrap-expression";

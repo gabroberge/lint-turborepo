@@ -15,6 +15,7 @@ import { orderedSignalsRule } from "./rules/ordered-signals/ordered-signals";
 import { preferImmutableResourceRule } from "./rules/prefer-immutable-resource/prefer-immutable-resource";
 import { preferProtectedOutputsRule } from "./rules/prefer-protected-outputs/prefer-protected-outputs";
 import { sortMetadataArraysRule } from "./rules/sort-metadata-arrays/sort-metadata-arrays";
+import { strictBooleanTemplateExpressionsRule } from "./rules/strict-boolean-template-expressions/strict-boolean-template-expressions";
 
 export interface AngularPlugin extends ConfiguredPlugin {
 	configs: PluginConfigs & {
@@ -37,7 +38,8 @@ const configuredPlugin = defineConfiguredPlugin("angular", [
 	orderedSignalsRule,
 	preferImmutableResourceRule,
 	preferProtectedOutputsRule,
-	sortMetadataArraysRule
+	sortMetadataArraysRule,
+	strictBooleanTemplateExpressionsRule
 ]);
 
 const plugin: AngularPlugin = Object.assign(configuredPlugin, {
@@ -47,7 +49,8 @@ const plugin: AngularPlugin = Object.assign(configuredPlugin, {
 			noAsyncPipeRule,
 			noDeprecatedTemplateApiRule,
 			noImpurePipesRule,
-			noTemplateMethodCallsRule
+			noTemplateMethodCallsRule,
+			strictBooleanTemplateExpressionsRule
 		])
 	}
 });

@@ -39,6 +39,7 @@ propertyName(ts, flag.name);
 | `propertyName`        | A static property name, `"computed"`, or `null`                  |
 | `unwrapExpression`    | Strip grouping and other transparent wrappers                    |
 | `unionConstituents`   | The constituents of a union type, or the type itself             |
+| `truthinessOf`        | The kinds of falsy and truthy values a type holds                |
 | `computedKeySymbols`  | The symbols that key a property written with a computed name     |
 | `deprecationOf`       | The `@deprecated` tag of what a symbol declares, or `null`       |
 | `declaringTypeAlias`  | The type alias that writes a call signature, or `undefined`      |
