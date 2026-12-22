@@ -38,13 +38,14 @@ export default [nestjs.configs.recommended];
 
 ## Rules
 
-| Rule                                   | Recommended | Fix        | Default | What it reports                                                                   |
-| -------------------------------------- | ----------- | ---------- | ------- | --------------------------------------------------------------------------------- |
-| `nestjs/ordered-routes`                | yes         | yes        | error   | Controller handlers that are not ordered by HTTP method, then by path specificity |
-| `nestjs/no-manual-field-instantiation` |             |            | error   | An instance field of a NestJS-managed class initialized with `new`                |
-| `nestjs/no-type-only-injection`        | yes         | suggestion | error   | A constructor parameter or `@Inject()` property typed by a type-only import       |
-| `nestjs/no-unknown-route-param`        | yes         |            | error   | `@Param("name")` when no route of the handler declares `name`                     |
-| `nestjs/no-res-without-passthrough`    | yes         | suggestion | error   | A value returned by a handler that injects `@Res()` without `passthrough`         |
+| Rule                                       | Recommended | Fix        | Default | What it reports                                                                   |
+| ------------------------------------------ | ----------- | ---------- | ------- | --------------------------------------------------------------------------------- |
+| `nestjs/ordered-routes`                    | yes         | yes        | error   | Controller handlers that are not ordered by HTTP method, then by path specificity |
+| `nestjs/no-manual-field-instantiation`     |             |            | error   | An instance field of a NestJS-managed class initialized with `new`                |
+| `nestjs/no-type-only-injection`            | yes         | suggestion | error   | A constructor parameter or `@Inject()` property typed by a type-only import       |
+| `nestjs/no-unknown-route-param`            | yes         |            | error   | `@Param("name")` when no route of the handler declares `name`                     |
+| `nestjs/no-res-without-passthrough`        | yes         | suggestion | error   | A value returned by a handler that injects `@Res()` without `passthrough`         |
+| `nestjs/no-request-scoped-lifecycle-hooks` | yes         |            | error   | A lifecycle hook on a request-scoped class, which Nest never calls                |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -184,3 +185,29 @@ Limitations:
 - A response sent through another name, such as `const reply = res` or a helper that takes `res`, is not followed: `return send(res, users)` is reported.
 - Whether a handler that returns nothing sends a response is not checked.
 - Handlers inherited from a base class are not checked.
+
+### `nestjs/no-request-scoped-lifecycle-hooks`
+
+Nest creates a request-scoped class per request, outside the application lifecycle, and does not call lifecycle hooks on it. With NestJS 12.7, `onModuleInit` of a `Scope.REQUEST` provider was never called. A connection opened in `onModuleInit` or released in `onModuleDestroy` of such a class is dead code.
+
+```ts
+@Injectable({ scope: Scope.REQUEST })
+export class TenantConnection implements OnModuleInit {
+	async onModuleInit() {
+		await this.connect();
+	}
+}
+```
+
+```
+Nest does not call `onModuleInit` on a request-scoped class. Move this work to the constructor or to a singleton provider.
+```
+
+The rule checks a class whose own `@Injectable` or `@Controller` of `@nestjs/common` sets `scope: Scope.REQUEST`, with `durable: true` or not, and reports each method named `onModuleInit`, `onApplicationBootstrap`, `onModuleDestroy`, `beforeApplicationShutdown` or `onApplicationShutdown`, with or without the `implements` clause.
+
+Nothing is reported for the default and transient scopes, nor for a scope that cannot be read from the decorator: a variable, a spread, a computed key.
+
+Limitations:
+
+- A class that becomes request-scoped because it injects a request-scoped provider, or through the `scope` of a provider definition, is not seen.
+- A hook inherited from a base class, or declared as a property that holds a function, is not seen.
