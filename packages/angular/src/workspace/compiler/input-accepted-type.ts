@@ -2,6 +2,7 @@ import type { InputBindingSymbol } from "@angular/compiler-cli";
 import type ts from "typescript";
 
 import { angularCompiler } from "./angular-compiler";
+import { innermostAt } from "./innermost-at";
 
 interface StatementPosition {
 	index: number;
@@ -72,29 +73,19 @@ function assignmentTargetAt(file: ts.SourceFile, position: number): ts.Expressio
 /** The innermost list of statements of `node` with a statement that covers `position`, and the index of that statement. */
 function statementAt(node: ts.Node, position: number): StatementPosition | null {
 	const { ts } = angularCompiler();
-	const children: ts.Node[] = [];
 
-	node.forEachChild((child) => {
-		children.push(child);
-	});
-
-	for (const child of children) {
-		if (child.pos <= position && position < child.end) {
-			const inner = statementAt(child, position);
-			if (inner !== null) {
-				return inner;
-			}
+	return innermostAt(node, position, (candidate) => {
+		if (!(ts.isBlock(candidate) || ts.isSourceFile(candidate))) {
+			return null;
 		}
-	}
 
-	if (!(ts.isBlock(node) || ts.isSourceFile(node))) {
-		return null;
-	}
+		const index = candidate.statements.findIndex(
+			(statement) => statement.pos <= position && position < statement.end
+		);
+		if (index === -1) {
+			return null;
+		}
 
-	const index = node.statements.findIndex((statement) => statement.pos <= position && position < statement.end);
-	if (index === -1) {
-		return null;
-	}
-
-	return { index, statements: node.statements };
+		return { index, statements: candidate.statements };
+	});
 }

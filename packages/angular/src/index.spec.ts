@@ -16,6 +16,7 @@ describe("angular plugin", () => {
 				"angular/no-signal-writes-in-rendering-context": "error",
 				"angular/no-template-method-calls": "error",
 				"angular/no-unnecessary-template-type-assertion": "error",
+				"angular/no-unsafe-template-argument": "error",
 				"angular/no-unsafe-template-assignment": "error",
 				"angular/no-unsafe-template-call": "error",
 				"angular/no-unsafe-template-member-access": "error",

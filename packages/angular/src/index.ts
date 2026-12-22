@@ -9,6 +9,7 @@ import { noShadowedTemplateMembersRule } from "./rules/no-shadowed-template-memb
 import { noSignalWritesInRenderingContextRule } from "./rules/no-signal-writes-in-rendering-context/no-signal-writes-in-rendering-context";
 import { noTemplateMethodCallsRule } from "./rules/no-template-method-calls/no-template-method-calls";
 import { noUnnecessaryTemplateTypeAssertionRule } from "./rules/no-unnecessary-template-type-assertion/no-unnecessary-template-type-assertion";
+import { noUnsafeTemplateArgumentRule } from "./rules/no-unsafe-template-argument/no-unsafe-template-argument";
 import { noUnsafeTemplateAssignmentRule } from "./rules/no-unsafe-template-assignment/no-unsafe-template-assignment";
 import { noUnsafeTemplateCallRule } from "./rules/no-unsafe-template-call/no-unsafe-template-call";
 import { noUnsafeTemplateMemberAccessRule } from "./rules/no-unsafe-template-member-access/no-unsafe-template-member-access";
@@ -45,6 +46,7 @@ const configuredPlugin = defineConfiguredPlugin("angular", [
 	noUnstableTrackExpressionRule,
 	noUnnecessaryTemplateTypeAssertionRule,
 	noUnwrappedTemplateAsyncValuesRule,
+	noUnsafeTemplateArgumentRule,
 	noUnsafeTemplateAssignmentRule,
 	noUnsafeTemplateCallRule,
 	noUnsafeTemplateMemberAccessRule,
@@ -77,6 +79,7 @@ const plugin: AngularPlugin = Object.assign(configuredPlugin, {
 			preferExhaustiveTemplateSwitchRule,
 			noUnnecessaryTemplateTypeAssertionRule,
 			noUnwrappedTemplateAsyncValuesRule,
+			noUnsafeTemplateArgumentRule,
 			noUnsafeTemplateAssignmentRule,
 			noUnsafeTemplateCallRule,
 			noUnsafeTemplateMemberAccessRule,

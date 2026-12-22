@@ -58,6 +58,7 @@ export default [angular.configs.recommended];
 | `angular/no-signal-writes-in-rendering-context`  | no          | no  | error   | A signal write that happens while a template renders                                            |
 | `angular/no-template-method-calls`               | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed             |
 | `angular/no-unnecessary-template-type-assertion` | no          | yes | error   | A `!` in a template on a value that is never `null` or `undefined` there                        |
+| `angular/no-unsafe-template-argument`            | no          | no  | error   | A template value typed `any` given to a typed parameter of a call or a pipe                     |
 | `angular/no-unsafe-template-assignment`          | no          | no  | error   | A template value typed `any` bound to a typed input                                             |
 | `angular/no-unsafe-template-call`                | no          | no  | error   | A call of a template value typed `any`                                                          |
 | `angular/no-unsafe-template-member-access`       | no          | no  | error   | A member read from a template value typed `any`                                                 |
@@ -503,6 +504,34 @@ Not reported:
 - A name Angular could not resolve, which the compiler already reports, and `$any(x)`, which is how a template opts out.
 
 `no-unsafe-template-member-access` reports `payload.title` as a read and this rule reports where it lands: both fire on one expression, as typescript-eslint's do. Angular has no diagnostic for these bindings, since a wrong but known type is already rejected and only `any` is left to this rule.
+
+### `no-unsafe-template-argument`
+
+Reports an argument Angular types `any` that a component template gives to a parameter with a stricter type: an argument of a call, and the value and the arguments of a pipe. It is the template counterpart of typescript-eslint's [`no-unsafe-argument`](https://typescript-eslint.io/rules/no-unsafe-argument/), which does not see templates. `any` fits every parameter, so neither `strictTemplates` nor the signature of the method or of the pipe protects anything against it.
+
+```html
+<!-- payload: any; select(id: number): void -->
+<button (click)="select(payload.id)">Select</button>
+<!-- An argument typed `any` is given to a parameter typed `number`, so the argument is unchecked. Give the argument a type. -->
+
+<span>{{ payload.total | currency: payload.code }}</span>
+<!-- `payload.total`: parameter typed `string | number`; `payload.code`: parameter typed `string | undefined` -->
+```
+
+The parameter is the one of the signature that Angular's type-checking of the template resolves the call to, so a pipe is the call of its `transform`, its value first. Rendering expressions, event handlers, the `track` of a `@for` and `host` bindings are all read. `(change)="name.set(payload.value)"` is an ordinary call: it is reported when `name` is a `WritableSignal<string>`. An `$event` typed `any`, as that of an `output<any>()`, is an argument like another.
+
+The rule is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates and host bindings in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and the argument is `any` for only some of them, the message names those components. The rule has no option and no fix.
+
+Not reported:
+
+- An argument given to a parameter typed `any` or `unknown`, such as that of `JsonPipe.transform`.
+- An argument of a callee typed `any`: it has no typed parameter, and `no-unsafe-template-call` reports the call.
+- An argument that a spread stands for, and the ones after it, and `any` nested in the type of an argument, such as `any[]`.
+- An argument given to a parameter of a generic signature that the call resolved from the argument itself.
+- An argument of an overloaded method or pipe, unless every overload types the parameter at its position: TypeScript resolves a call with an `any` argument to the first overload that fits, so the signature is not known with certainty. `currency` and `date` are reported, as none of their overloads accepts anything. The message gives the type of the parameter of the overload TypeScript picked.
+- A name Angular could not resolve, which the compiler already reports, and `$any(x)`, which is how a template opts out.
+
+`no-unsafe-template-member-access` reports `payload.total` as a read and this rule reports where it is given: both fire on one expression, as typescript-eslint's do. Where `no-template-method-calls` is on, what this rule adds is pipes and event handlers.
 
 ### `no-non-reactive-template-reads`
 

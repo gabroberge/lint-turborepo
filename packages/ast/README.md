@@ -50,6 +50,7 @@ propertyName(ts, flag.name);
 | `hasStrictNullChecks` | Whether compiler options enable `strictNullChecks`               |
 | `isSubscribable`      | Whether a value of a type has a callable `subscribe` member      |
 | `isThenable`          | Whether a value of a type has a callable `then` member           |
+| `parameterTypeAt`     | The type of the parameter that receives the argument at an index |
 | `isReadonlyMapped`    | Whether a type is a mapped type that makes properties `readonly` |
 | `isMutableProperty`   | Whether a symbol is a property or variable assignable again      |
 | `declaringTypeAlias`  | The type alias that writes a call signature, or `undefined`      |

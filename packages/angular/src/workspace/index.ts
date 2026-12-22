@@ -1,4 +1,5 @@
 export { compilerCli } from "./compiler-cli";
+export type { CallSignatures } from "./compiler/call-signatures";
 export type { TemplateContext } from "./compiler/template-context";
 export type { ComponentFinding } from "./component-findings";
 export { componentFindings } from "./component-findings";

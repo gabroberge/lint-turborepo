@@ -20,6 +20,7 @@ export { isNullable } from "./type/is-nullable";
 export { isReadonlyMapped } from "./type/is-readonly-mapped";
 export { isSubscribable } from "./type/is-subscribable";
 export { isThenable } from "./type/is-thenable";
+export { parameterTypeAt } from "./type/parameter-type-at";
 export type { Truthiness, ValueKind } from "./type/truthiness-of";
 export { truthinessOf } from "./type/truthiness-of";
 export { unionConstituents } from "./type/union-constituents";

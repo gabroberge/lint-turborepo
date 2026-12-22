@@ -1,4 +1,4 @@
-import type { TmplAstBoundAttribute, TmplAstNode } from "@angular/compiler";
+import type { BindingPipe, Call, SafeCall, TmplAstBoundAttribute, TmplAstNode } from "@angular/compiler";
 import { CombinedRecursiveAstVisitor, parseTemplate } from "@angular/compiler";
 import { describe, expect, it } from "vitest";
 
@@ -82,6 +82,25 @@ const PANEL = [
 	"export class Panel { a: any; }"
 ].join("\n");
 
+class CallLikes extends CombinedRecursiveAstVisitor {
+	public readonly nodes: (BindingPipe | Call | SafeCall)[] = [];
+
+	public override visitCall(ast: Call, context: unknown): void {
+		this.nodes.push(ast);
+		super.visitCall(ast, context);
+	}
+
+	public override visitPipe(ast: BindingPipe, context: unknown): void {
+		this.nodes.push(ast);
+		super.visitPipe(ast, context);
+	}
+
+	public override visitSafeCall(ast: SafeCall, context: unknown): void {
+		this.nodes.push(ast);
+		super.visitSafeCall(ast, context);
+	}
+}
+
 /** What each bound attribute of the panel template accepts, by the order the template writes them, as TypeScript prints it. */
 function acceptedTypes(): (string | null)[] {
 	return withTemplateContext({ "panel.ts": PANEL }, "Panel", (context) => {
@@ -96,6 +115,49 @@ function acceptedTypes(): (string | null)[] {
 			}
 
 			return context.checker.typeToString(type);
+		});
+	});
+}
+
+const CALLS = [
+	'import { Component, Pipe } from "@angular/core";',
+	'@Pipe({ name: "money" })',
+	"export class Money {",
+	"	transform(value: number, code: string): string {",
+	"		return code + value;",
+	"	}",
+	"}",
+	"@Component({",
+	'	selector: "app-panel",',
+	"	imports: [Money],",
+	"	template: `",
+	"		{{ take(a) }} {{ over(a) }} {{ maybe?.(a) }} {{ a | money: a }} {{ legacy(a) }}`",
+	"})",
+	"export class Panel {",
+	"	a: any;",
+	"	legacy: any;",
+	"	maybe?: (n: number) => void;",
+	"	take(n: number): void {}",
+	"	over(n: number): void;",
+	"	over(n: string): void;",
+	"	over(n: any): void {}",
+	"}"
+].join("\n");
+
+/** The signature each call and pipe of the calls template resolves to, with the number of signatures the callee declares. */
+function signaturesOfCalls(): (string | null)[] {
+	return withTemplateContext({ "panel.ts": CALLS }, "Panel", (context) => {
+		const visitor = new CallLikes();
+
+		visitTemplate(visitor, context.nodes);
+
+		return visitor.nodes.map((node) => {
+			const signatures = context.callSignaturesOf(node);
+			if (signatures === null) {
+				return null;
+			}
+
+			return `${context.checker.signatureToString(signatures.resolved)} of ${String(signatures.declared.length)}`;
 		});
 	});
 }
@@ -288,6 +350,20 @@ describe(templateContext, { timeout: 60_000 }, () => {
 				null,
 				null,
 				null,
+				null
+			]);
+		});
+	});
+
+	describe("callSignaturesOf", () => {
+		it("gives the signature of each call and pipe, and nothing for a callee typed any", () => {
+			expect.assertions(1);
+
+			expect(signaturesOfCalls()).toStrictEqual([
+				"(n: number): void of 1",
+				"(n: number): void of 2",
+				"(n: number): void | undefined of 1",
+				"(value: number, code: string): string of 1",
 				null
 			]);
 		});

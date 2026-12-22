@@ -1,8 +1,10 @@
-import type { AST, BindingPipe, TmplAstBoundAttribute, TmplAstNode } from "@angular/compiler";
+import type { AST, BindingPipe, Call, SafeCall, TmplAstBoundAttribute, TmplAstNode } from "@angular/compiler";
 import type { Symbol as AngularSymbol, BindingSymbol, ClassSymbol, NgtscProgram } from "@angular/compiler-cli";
 import type ts from "typescript";
 
 import { angularCompiler } from "./angular-compiler";
+import type { CallSignatures } from "./call-signatures";
+import { callSignatures } from "./call-signatures";
 import { inputAcceptedType } from "./input-accepted-type";
 import { pipePurity } from "./pipe-purity";
 import { pipeResultType } from "./pipe-result-type";
@@ -17,6 +19,12 @@ export interface TemplateContext {
 	 * of a directive, sets several, or Angular resolved it to nothing.
 	 */
 	acceptedTypeOf: (binding: TmplAstBoundAttribute) => ts.Type | null;
+	/**
+	 * The signature Angular's type-checking of the template resolves a call
+	 * or a pipe expression to, and the signatures its callee declares. `null`
+	 * when it resolves to none, as for a callee typed `any`.
+	 */
+	callSignaturesOf: (node: BindingPipe | Call | SafeCall) => CallSignatures | null;
 	checker: ts.TypeChecker;
 	/** The options the project compiles with. */
 	compilerOptions: ts.CompilerOptions;
@@ -110,6 +118,15 @@ export function templateContext(
 			}
 
 			return inputAcceptedType(program.compiler.getCurrentProgram(), symbol);
+		},
+		callSignaturesOf(node) {
+			const symbol = typeChecker.getSymbolOfNode(node, component);
+			const { SymbolKind } = angularCompiler().ngc;
+			if (symbol?.kind !== SymbolKind.Expression && symbol?.kind !== SymbolKind.Pipe) {
+				return null;
+			}
+
+			return callSignatures(program.compiler.getCurrentProgram(), symbol);
 		},
 		checker,
 		compilerOptions: program.getTsProgram().getCompilerOptions(),
