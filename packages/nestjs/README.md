@@ -56,6 +56,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/no-unwrapped-forward-ref-type`     |             |            | error   | A `forwardRef()` injection typed as the imported class it defers                  |
 | `nestjs/require-testing-module-close`      |             |            | warn    | A compiled testing module that the file never closes                              |
 | `nestjs/require-uploaded-file-validation`  |             |            | warn    | An uploaded file without a declared size limit or, on request, type validation    |
+| `nestjs/require-route-guard`               |             |            | warn    | An HTTP handler without a guard or a public marker, on it or on its controller    |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -677,3 +678,59 @@ Limitations:
 - A `fileFilter` in the Multer options is not read as a type validation.
 - Handlers inherited from a base class are not checked.
 - Uploads on Fastify use other packages and are not covered.
+
+### `nestjs/require-route-guard`
+
+In an application that guards its routes one by one with `@UseGuards()`, a handler written without a guard is public, and nothing says so.
+
+```ts
+@Controller("users")
+export class UsersController {
+	@Get()
+	@UseGuards(AuthGuard)
+	findAll() {}
+
+	@Delete(":id")
+	remove() {}
+}
+```
+
+```
+`remove` has no guard, on the handler or on its controller. Add `@UseGuards()`, or mark the route as public with a decorator listed in `publicDecorators`.
+```
+
+The rule checks the HTTP handlers of a `@Controller` class and reports, on its name, each handler that declares no guard. A guard is declared by `@UseGuards()` of `@nestjs/common` with at least one argument, on the handler or on its class. `@UseGuards()` without arguments guards nothing and does not count.
+
+This is a convention check, which is why it is a warning outside `recommended`. An application that registers a global guard with `APP_GUARD` or `useGlobalGuards()` and marks its public routes instead would get a report on every handler: it leaves the rule off, or lists its decorators in the options.
+
+A composite decorator built with `applyDecorators`, such as `@Auth("admin")`, cannot be seen through. Two options list the decorators that count, on the handler or on the class:
+
+- `guardDecorators`: decorators that apply a guard;
+- `publicDecorators`: decorators that declare a route public on purpose.
+
+```js
+{
+	rules: {
+		"nestjs/require-route-guard": [
+			"warn",
+			{
+				guardDecorators: ["Auth"],
+				publicDecorators: ["Public"]
+			}
+		]
+	}
+}
+```
+
+Both are matched by the name the decorator is written with (`@Public`, `@Public()`, `@auth.Public()`), whatever it is imported from, and both accept a handler the same way.
+
+A controller inherits the guards of the class it extends, so nothing is reported for a controller with an `extends` clause.
+
+The rule has no fix.
+
+Limitations:
+
+- The rule says a guard is declared, not that it is the right one.
+- Guards registered globally are not seen.
+- Handlers inherited from a base class are not checked, and neither are the handlers of a controller that extends a class.
+- Resolvers, gateways and message handlers are not checked.

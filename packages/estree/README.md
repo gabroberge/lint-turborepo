@@ -30,6 +30,7 @@ traverse(program, (child) => {
 | `bindsName`                                    | Whether a binding introduces a name                                 |
 | `classMemberName`                              | `x` or `#x` for a class member key or member access, if static      |
 | `decoratorArguments`                           | The arguments of `@X(a, b)`, or none for `@X`                       |
+| `decoratorName`                                | `X` for `@X`, `@X()` and `@ns.X()`, otherwise `null`                |
 | `decoratorRemovalRange`                        | A decorator with the whitespace after it, for removing it           |
 | `decoratorTarget`                              | The callee of `@X()`, or `X` itself for `@X`                        |
 | `dottedName`                                   | `a` or `a.b` as written (non-computed, one level), otherwise `null` |

@@ -11,6 +11,7 @@ export { endOfLineComments } from "./comment/end-of-line-comments";
 export { hasLineDirective } from "./comment/has-line-directive";
 export { keepLineBreak } from "./comment/keep-line-break";
 export { decoratorArguments } from "./decorator/decorator-arguments";
+export { decoratorName } from "./decorator/decorator-name";
 export { decoratorRemovalRange } from "./decorator/decorator-removal-range";
 export { decoratorTarget } from "./decorator/decorator-target";
 export { enclosingFunctions } from "./function/enclosing-functions";
