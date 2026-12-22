@@ -47,8 +47,7 @@ describe("strict-boolean-template-expressions meta", () => {
 	});
 });
 
-// The first typed lint builds the fixture's Angular program, which takes over 5 seconds on CI.
-describe("strict-boolean-template-expressions", { timeout: 30_000 }, () => {
+describe("strict-boolean-template-expressions", () => {
 	describe("sound conditions", () => {
 		it.each([
 			["a boolean signal", "@if (open()) { <p></p> }"],

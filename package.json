@@ -7,6 +7,7 @@
 	"type": "module",
 	"scripts": {
 		"build": "turbo run build",
+		"coverage:merge": "mkdir -p coverage && jq -s add packages/*/coverage/coverage-final.json > coverage/coverage-final.json",
 		"fallow": "fallow",
 		"fallow:dead-code": "fallow dead-code",
 		"fallow:dupes": "fallow dupes",
@@ -17,7 +18,7 @@
 		"prepare": "husky",
 		"start:dev": "turbo run start:dev",
 		"test": "turbo run test",
-		"test:coverage": "vitest run --config vitest.coverage.config.ts --coverage",
+		"test:coverage": "turbo run test:coverage",
 		"typecheck": "turbo run typecheck"
 	},
 	"devDependencies": {

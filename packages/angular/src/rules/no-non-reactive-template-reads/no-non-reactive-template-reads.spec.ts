@@ -44,8 +44,7 @@ describe("no-non-reactive-template-reads meta", () => {
 	});
 });
 
-// The first typed lint builds the fixture's Angular program, which takes over 5 seconds on CI.
-describe("no-non-reactive-template-reads", { timeout: 30_000 }, () => {
+describe("no-non-reactive-template-reads", () => {
 	describe("reactive and constant reads", () => {
 		it.each([
 			["a signal", "{{ title() }}"],

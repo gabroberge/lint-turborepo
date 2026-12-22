@@ -1,9 +1,19 @@
 #!/usr/bin/env bash
-# Configure GitHub repository security and branch protection for master + dev.
-# Requires: gh auth login (repo + admin:repo_hook scopes as needed)
+# Configure GitHub repository security and the branch rulesets for master + dev.
+# Requires: gh auth login (repo + admin:repo_hook scopes as needed), jq
 set -euo pipefail
 
 REPO="${1:-gabroberge/lint-turborepo}"
+RULESET_NAME="Protected branches"
+FORCE_PUSH_RULESET_NAME="No force push"
+# ci-complete fails unless every other job of the CI workflow succeeds.
+CI_CHECKS=(ci-complete)
+# dev stays open to force pushes.
+FORCE_PUSH_PROTECTED_BRANCHES=(master)
+# Only checks reported by GitHub Actions satisfy the ruleset.
+GITHUB_ACTIONS_APP_ID=15368
+# The repository's admin role bypasses the rulesets; drop it from bypass_actors to hold admins to them too.
+ADMIN_ROLE_ID=5
 if [[ $# -le 1 ]]; then
 	BRANCHES=(master dev)
 else
@@ -11,25 +21,104 @@ else
 	BRANCHES=("$@")
 fi
 
-protect_branch() {
-	local branch="$1"
-	echo "→ Applying branch protection on ${branch}…"
-	gh api --method PUT "repos/${REPO}/branches/${branch}/protection" \
-		--input - <<EOF
-{
-  "required_status_checks": {
-    "strict": true,
-    "contexts": ["commitlint", "oxfmt", "packages"]
-  },
-  "enforce_admins": false,
-  "required_pull_request_reviews": null,
-  "restrictions": null,
-  "allow_force_pushes": false,
-  "allow_deletions": false,
-  "block_creations": false,
-  "required_conversation_resolution": false
+json_array() {
+	printf '%s\n' "$@" | jq -R . | jq -sc .
 }
-EOF
+
+apply_ruleset() {
+	local name="$1" branches="$2" rules="$3"
+	echo "→ Applying the \"${name}\" ruleset…"
+
+	local payload existing_id
+	payload=$(jq -n \
+		--arg name "$name" \
+		--argjson admin "$ADMIN_ROLE_ID" \
+		--argjson branches "$branches" \
+		--argjson rules "$rules" \
+		'{
+			name: $name,
+			target: "branch",
+			enforcement: "active",
+			conditions: { ref_name: { include: ($branches | map("refs/heads/" + .)), exclude: [] } },
+			bypass_actors: [{ actor_id: $admin, actor_type: "RepositoryRole", bypass_mode: "always" }],
+			rules: $rules
+		}')
+
+	existing_id=$(gh api "repos/${REPO}/rulesets" --jq ".[] | select(.name == \"${name}\") | .id")
+
+	if [[ -n "$existing_id" ]]; then
+		gh api --method PUT "repos/${REPO}/rulesets/${existing_id}" --input - <<<"$payload" >/dev/null
+	else
+		gh api --method POST "repos/${REPO}/rulesets" --input - <<<"$payload" >/dev/null
+	fi
+}
+
+protect_branches() {
+	local rules
+
+	rules=$(jq -n \
+		--argjson app "$GITHUB_ACTIONS_APP_ID" \
+		--argjson checks "$(json_array "${CI_CHECKS[@]}")" \
+		'[
+			{ type: "deletion" },
+			{ type: "required_signatures" },
+			{
+				type: "pull_request",
+				parameters: {
+					required_approving_review_count: 0,
+					dismiss_stale_reviews_on_push: false,
+					required_reviewers: [],
+					require_code_owner_review: false,
+					require_last_push_approval: false,
+					required_review_thread_resolution: false,
+					require_extra_approval_for_unattributed_changes: true,
+					allowed_merge_methods: ["merge", "squash", "rebase"]
+				}
+			},
+			{
+				type: "required_status_checks",
+				parameters: {
+					strict_required_status_checks_policy: true,
+					do_not_enforce_on_create: false,
+					required_status_checks: ($checks | map({ context: ., integration_id: $app }))
+				}
+			}
+		]')
+
+	apply_ruleset "$RULESET_NAME" "$(json_array "${BRANCHES[@]}")" "$rules"
+
+	apply_ruleset "$FORCE_PUSH_RULESET_NAME" \
+		"$(json_array "${FORCE_PUSH_PROTECTED_BRANCHES[@]}")" \
+		'[{ "type": "non_fast_forward" }]'
+}
+
+# The classic protection of a branch is removed only once the rulesets enforce every rule that replaces
+# it, so the branch is never left without required checks.
+remove_classic_protection() {
+	local branch="$1" expected active
+
+	expected='["deletion", "required_status_checks"]'
+	if [[ " ${FORCE_PUSH_PROTECTED_BRANCHES[*]} " == *" ${branch} "* ]]; then
+		expected='["deletion", "non_fast_forward", "required_status_checks"]'
+	fi
+
+	active=$(gh api "repos/${REPO}/rules/branches/${branch}" | jq -c \
+		--argjson expected "$expected" \
+		--argjson checks "$(json_array "${CI_CHECKS[@]}")" \
+		'($expected - map(.type) | length == 0)
+			and ($checks - [.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context] | length == 0)')
+
+	if [[ "$active" != "true" ]]; then
+		echo "✗ The rulesets do not cover ${branch} yet: its classic protection is kept." >&2
+		exit 1
+	fi
+
+	if ! gh api "repos/${REPO}/branches/${branch}/protection" >/dev/null 2>&1; then
+		return
+	fi
+
+	echo "→ Removing the classic protection of ${branch}, replaced by the rulesets…"
+	gh api --method DELETE "repos/${REPO}/branches/${branch}/protection"
 }
 
 echo "→ Repository: $REPO (branches: ${BRANCHES[*]})"
@@ -91,14 +180,15 @@ gh api --method PUT "repos/${REPO}/actions/permissions/selected-actions" --input
 }
 EOF
 
+protect_branches
+
 for branch in "${BRANCHES[@]}"; do
-	protect_branch "$branch"
+	remove_classic_protection "$branch"
 done
 
 echo ""
 echo "Done. Optional / UI-only:"
 echo "  • Settings → Actions → Fork PR workflows → require approval for outside contributors"
-echo "  • Branch protection → require PR before merge (solo maintainer: optional)"
-echo "  • Branch protection → enforce for administrators (stricter lockdown)"
+echo "  • Rulesets → remove the admin bypass (stricter lockdown)"
 echo ""
 gh api "repos/${REPO}" -q '"Visibility: " + .visibility + " | Issues: " + (.has_issues|tostring)'

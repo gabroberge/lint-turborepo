@@ -29,8 +29,7 @@ describe("no-template-method-calls meta", () => {
 	});
 });
 
-// The first typed lint builds the fixture's TypeScript program, which takes over 5 seconds on CI.
-describe("no-template-method-calls", { timeout: 30_000 }, () => {
+describe("no-template-method-calls", () => {
 	describe("signal reads", () => {
 		it.each([
 			["an interpolated signal", "{{ title() }}"],

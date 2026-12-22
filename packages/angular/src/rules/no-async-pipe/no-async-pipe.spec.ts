@@ -46,8 +46,7 @@ describe("no-async-pipe meta", () => {
 	});
 });
 
-// The first typed lint builds the fixture's Angular program, which takes over 5 seconds on CI.
-describe("no-async-pipe", { timeout: 30_000 }, () => {
+describe("no-async-pipe", () => {
 	describe("the AsyncPipe of @angular/common", () => {
 		it.each([
 			["an interpolation", "{{ totals$ | async }}"],

@@ -46,12 +46,12 @@ Settings deliberately left at their defaults:
 `fallow health` scores each function's change risk (CRAP) from its complexity and test coverage. Without a coverage file, it estimates coverage from which tests import which modules. To measure it:
 
 ```bash
-bunx turbo run build
 bun run test:coverage
+bun run coverage:merge
 bun run fallow:health -- --coverage coverage/coverage-final.json
 ```
 
-`test:coverage` runs every package's Vitest config as a project of one root run (`vitest.coverage.config.ts`) and writes a single `coverage/coverage-final.json`. The package `test` scripts and the turbo pipeline are unchanged. Package tests import other packages through their built output. Cross-package execution through built artifacts is not currently attributed to the corresponding source files. Coverage of shared helpers therefore depends on tests that exercise their source implementations within their own package.
+`test:coverage` is a Turbo task of each package: it runs the package's tests with coverage and writes `packages/<name>/coverage/coverage-final.json`. Turbo caches that folder, so a cache hit restores the report and replays the test log without running the tests. Fallow reads a single report and counts what is missing from it as uncovered, so `coverage:merge` joins the package reports into `coverage/coverage-final.json` with `jq`. Each report holds only the files of its own package, so the union loses nothing. Vitest writes absolute paths, so the task then runs `scripts/coverage-relative.sh`, which rewrites them relative to the repository root: a report restored from a cache written under another checkout path, such as a CI runner's, still matches the sources. Fallow resolves those relative paths from the project root. The package `test` scripts are unchanged. Package tests import other packages through their built output. Cross-package execution through built artifacts is not currently attributed to the corresponding source files. Coverage of shared helpers therefore depends on tests that exercise their source implementations within their own package.
 
 ## Accepted import cycles
 
@@ -101,6 +101,6 @@ The CI workflow runs each analysis as its own job, alongside `packages`, once `o
 
 - `fallow dead-code` fails on any finding whose rule is `error`. Unused dev dependencies stay `warn` by default. It reads the sources directly and needs no build.
 - `fallow dupes` exits 0 when it finds clone groups, so the job passes `--fail-on-issues`. The default thresholds apply, and any clone group fails the job.
-- `fallow health` fails on any function above the cyclomatic, cognitive or CRAP thresholds, after the overrides in `.fallowrc.jsonc`. Functions longer than `maxUnitSize` are listed as large functions without failing the job, and the file length check is off by default. The job builds the packages and runs `test:coverage` first, so CRAP scores use measured coverage. See [Coverage](#coverage). It fetches the full Git history for hotspots and refactoring targets.
+- `fallow health` fails on any function above the cyclomatic, cognitive or CRAP thresholds, after the overrides in `.fallowrc.jsonc`. Functions longer than `maxUnitSize` are listed as large functions without failing the job, and the file length check is off by default. CRAP scores use measured coverage: the `test` job runs the tests once, through `test:coverage`, merges the package reports and uploads the result as an artifact that this job downloads. It therefore runs after `test`, and not when that job fails. See [Coverage](#coverage). It fetches the full Git history for hotspots and refactoring targets.
 
 The deeper duplication audits and the opt-in rules (`test-only-exports`, `private-type-leaks`) stay out of CI.

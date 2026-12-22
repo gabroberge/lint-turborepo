@@ -56,8 +56,7 @@ describe("no-impure-pipes meta", () => {
 	});
 });
 
-// The first typed lint builds the fixture's Angular program, which takes over 5 seconds on CI.
-describe("no-impure-pipes", { timeout: 30_000 }, () => {
+describe("no-impure-pipes", () => {
 	describe("pure pipes", () => {
 		it.each([
 			["a pipe of the application", "{{ title() | label }}"],

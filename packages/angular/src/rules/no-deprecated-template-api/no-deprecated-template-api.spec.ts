@@ -41,8 +41,7 @@ describe("no-deprecated-template-api meta", () => {
 	});
 });
 
-// The first typed lint builds the fixture's Angular program, which takes over 5 seconds on CI.
-describe("no-deprecated-template-api", { timeout: 30_000 }, () => {
+describe("no-deprecated-template-api", () => {
 	describe("current APIs", () => {
 		it.each([
 			["a member of the component", "{{ title() }}{{ count }}"],

@@ -30,6 +30,11 @@
 		},
 		"typecheck": {
 			"dependsOn": ["^typecheck"]
+		},
+		"test:coverage": {
+			"dependsOn": ["^build"],
+			"inputs": ["$TURBO_DEFAULT$", "!README.md", "!CHANGELOG.md", "$TURBO_ROOT$/scripts/coverage-relative.sh"],
+			"outputs": ["coverage/**"]
 		}
 	}
 }
