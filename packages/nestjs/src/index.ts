@@ -16,6 +16,7 @@ import { noUnknownRouteParamRule } from "./rules/no-unknown-route-param/no-unkno
 import { noUnwrappedForwardRefTypeRule } from "./rules/no-unwrapped-forward-ref-type/no-unwrapped-forward-ref-type";
 import { orderedRoutesRule } from "./rules/ordered-routes/ordered-routes";
 import { requireTestingModuleCloseRule } from "./rules/require-testing-module-close/require-testing-module-close";
+import { requireUploadedFileValidationRule } from "./rules/require-uploaded-file-validation/require-uploaded-file-validation";
 
 const plugin: ConfiguredPlugin = defineConfiguredPlugin("nestjs", [
 	noAppTokenLookupRule,
@@ -32,7 +33,8 @@ const plugin: ConfiguredPlugin = defineConfiguredPlugin("nestjs", [
 	noUnknownRouteParamRule,
 	noUnwrappedForwardRefTypeRule,
 	orderedRoutesRule,
-	requireTestingModuleCloseRule
+	requireTestingModuleCloseRule,
+	requireUploadedFileValidationRule
 ]);
 
 export default plugin;

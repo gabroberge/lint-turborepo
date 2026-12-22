@@ -55,6 +55,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/no-forward-ref`                    |             |            | warn    | A call of `forwardRef()`, which is meant for circular dependencies                |
 | `nestjs/no-unwrapped-forward-ref-type`     |             |            | error   | A `forwardRef()` injection typed as the imported class it defers                  |
 | `nestjs/require-testing-module-close`      |             |            | warn    | A compiled testing module that the file never closes                              |
+| `nestjs/require-uploaded-file-validation`  |             |            | warn    | An uploaded file without a declared size limit or, on request, type validation    |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -602,3 +603,77 @@ Limitations:
 - A module with nothing to close, such as one with value providers only, is reported like any other.
 - The rule checks that a close is written, not that it runs. Apart from `beforeEach` with `afterAll`, where the creation and the close are written is not compared.
 - A builder held in a `let`, a parameter or a property is not recognized, and neither is a module created by a helper that `createAliases` does not list.
+
+### `nestjs/require-uploaded-file-validation`
+
+`@UploadedFile()` hands the handler whatever the client sent. Three protections exist, and they are not interchangeable:
+
+| Protection      | Where it is declared                                                                 | What it does                                                         |
+| --------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| Reception limit | `limits.fileSize` in the options of the Multer interceptor                           | Multer stops the upload when the limit is passed                     |
+| Size validation | `MaxFileSizeValidator` in a `ParseFilePipe`, or `addMaxSizeValidator()` on a builder | Rejects the request once the file has been received in full          |
+| Type validation | `FileTypeValidator`, or `addFileTypeValidator()`                                     | Rejects the request after reception, by what that validator inspects |
+
+Nothing requires any of them, and a `ParseFilePipe` without validators accepts every file.
+
+```ts
+@Post("avatar")
+@UseInterceptors(FileInterceptor("file"))
+upload(@UploadedFile() file: Express.Multer.File) {}
+```
+
+```
+No size limit is declared for this uploaded file. Set `limits.fileSize` on the interceptor to bound what is received, or add a `MaxFileSizeValidator` to reject it after reception.
+```
+
+The rule checks the parameters decorated with `@UploadedFile()` or `@UploadedFiles()` in the HTTP handlers of a `@Controller` class, and reports on the decorator each protection it requires and does not find. It checks that a protection is declared. It does not check that a limit is sensible or what a validator inspects, and a file that passes the rule is not thereby safe to store or serve. In particular, depending on the NestJS version and its options, `FileTypeValidator` may rely on the MIME type the client declares; the rule does not look into it.
+
+A size protection is always required:
+
+- with `sizeLimit: "any"`, the default, a reception limit or a size validation satisfies it;
+- with `sizeLimit: "reception"`, only the reception limit does. A handler that has a size validator alone is reported with its own message:
+
+```
+`MaxFileSizeValidator` rejects this file only after it has been received in full. Set `limits.fileSize` on the interceptor to bound what is received.
+```
+
+`requireTypeValidation: true` also requires a type validation, reported separately, so one parameter can get both reports:
+
+```
+No type validation is declared for this uploaded file. Add a `FileTypeValidator` to a `ParseFilePipe`.
+```
+
+The reception limit is read from `FileInterceptor()`, `FilesInterceptor()`, `FileFieldsInterceptor()` and `AnyFilesInterceptor()` of `@nestjs/platform-express`, applied with `@UseInterceptors()` on the handler or on its class. The options of `FilesInterceptor()` are its third argument; the maximum count is not a size limit. The validations are read from the pipes given to the decorator, after the file key if there is one: the `validators` array of `new ParseFilePipe()`, and a chain written on `new ParseFilePipeBuilder()`.
+
+A protection that may be there through something the file does not show counts as present, and nothing is reported for it:
+
+- interceptor options, `limits`, pipe options or `validators` held by a variable, returned by a call, or with a spread;
+- a pipe that is a variable, an imported name or the result of a call, and a builder held by a variable;
+- when no Multer interceptor is found on the handler or its class: a decorator that is not imported from a NestJS package, which may apply one, an interceptor given by a name or a call, and a controller that extends a base class, whose interceptors it inherits.
+
+`validationPipes` lists the names of custom pipe and validator classes, and `validationDecorators` the names of parameter decorators that wrap `@UploadedFile()` with a pipe. A listed name counts as a size and a type validation, since the rule cannot tell which it does. It never counts as a reception limit. A pipe or validator created with `new` from a class that is not listed counts for nothing.
+
+```js
+{
+	rules: {
+		"nestjs/require-uploaded-file-validation": [
+			"warn",
+			{
+				sizeLimit: "reception",
+				requireTypeValidation: true,
+				validationPipes: ["ImagePipe"],
+				validationDecorators: ["UploadedImage"]
+			}
+		]
+	}
+}
+```
+
+The rule is a warning outside `recommended` and has no fix.
+
+Limitations:
+
+- Limits set once in `MulterModule.register()`, or by an interceptor applied globally, are not seen from the handler. A project that relies on them leaves the rule off.
+- A `fileFilter` in the Multer options is not read as a type validation.
+- Handlers inherited from a base class are not checked.
+- Uploads on Fastify use other packages and are not covered.
