@@ -1,32 +1,22 @@
 import { ownedRange } from "@gabroberge/oxlint-estree";
-import type { ESTree, SourceCode } from "@oxlint/plugins";
+import type { SourceCode } from "@oxlint/plugins";
 
+import type { RouteHandler } from "../../../controller-routes";
 import { leastSpecificPath } from "../../../order-routes";
 import { applyPathArrayRewrite } from "../path-array/apply-path-array-rewrite";
 import { pathArrayRewrite } from "../path-array/path-array-rewrite";
 import type { ControllerEntry } from "./handler";
-import { httpRoutesOnMethod } from "./http-routes-on-method";
-import { isInstanceMethod } from "./is-instance-method";
 import { movableHttpRoute } from "./movable-http-route";
 
-export function handlerFromMethod(node: ESTree.MethodDefinition, source: SourceCode): ControllerEntry | null {
-	if (!isInstanceMethod(node)) {
-		return null;
-	}
-
-	const routes = httpRoutesOnMethod(node, source);
-	if (routes.length === 0) {
-		return null;
-	}
-
-	const route = movableHttpRoute(routes);
+export function handlerFromMethod(routeHandler: RouteHandler, source: SourceCode): ControllerEntry {
+	const route = movableHttpRoute(routeHandler.routes);
 	if (route === null) {
 		return { kind: "barrier" };
 	}
 
 	const fileText = source.getText();
 	const rewrite = pathArrayRewrite(route.decorator, fileText, source);
-	const [start, end] = ownedRange(source, node);
+	const [start, end] = ownedRange(source, routeHandler.node);
 	const originalText = fileText.slice(start, end);
 
 	return {

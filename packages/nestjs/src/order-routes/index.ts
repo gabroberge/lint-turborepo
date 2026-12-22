@@ -5,3 +5,5 @@ export type { HttpMethod } from "./method/known-http-methods";
 export { resolveMethodOrder } from "./method/resolve-method-order";
 export { comparePaths } from "./path/compare-paths";
 export { leastSpecificPath } from "./path/least-specific-path";
+export type { PathSegment } from "./path/parse-segment";
+export { tokenizePath } from "./path/tokenize-path";

@@ -1,7 +1,8 @@
 import type { ESTree } from "@oxlint/plugins";
 
+import type { HandlerRoute } from "../../../controller-routes";
 import type { HttpMethod } from "../../../order-routes";
-import type { DecoratedRoute } from "./decorated-route";
+import { literalPaths } from "./literal-paths";
 
 export interface MovableHttpRoute {
 	decorator: ESTree.Decorator;
@@ -14,15 +15,20 @@ export interface MovableHttpRoute {
  * be moved without splitting the method, so nearby handlers sort on either
  * side of it.
  */
-export function movableHttpRoute(routes: readonly DecoratedRoute[]): MovableHttpRoute | null {
+export function movableHttpRoute(routes: readonly HandlerRoute[]): MovableHttpRoute | null {
 	const [route] = routes;
-	if (route === undefined || routes.length !== 1 || route.route.paths.type === "dynamic") {
+	if (route === undefined || routes.length !== 1) {
+		return null;
+	}
+
+	const paths = literalPaths(route.paths);
+	if (paths === null) {
 		return null;
 	}
 
 	return {
 		decorator: route.decorator,
-		method: route.route.method,
-		paths: route.route.paths.paths
+		method: route.method,
+		paths
 	};
 }

@@ -57,6 +57,7 @@ export { tsTypeReference } from "./ts-type-reference";
 export type { TypedSource } from "./typed-source";
 export { typedSource } from "./typed-source";
 export { unaryExpression } from "./unary-expression";
+export { visitCode } from "./visit-code";
 export { withParents } from "./with-parents";
 export { withRange } from "./with-range";
 export { withTemporaryDirectory } from "./with-temporary-directory";

@@ -86,13 +86,14 @@ traverse(program, (child) => {
 
 ### Shape
 
-| Export                                          | Role                                                   |
-| ----------------------------------------------- | ------------------------------------------------------ |
-| `areIdenticalSafeExpressions`                   | Two expressions that are the same and side-effect-free |
-| `isCopyableReference` / `isCopyableReferenceTo` | A reference that can be compared by identity           |
-| `isSideEffectFree`                              | An expression that does not run code                   |
-| `sameLiteral` / `sameSafeShape`                 | Literal or shape equality that is safe to compare      |
-| `staticValueKey`                                | A canonical key for a static value, or `null`          |
+| Export                                          | Role                                                                                          |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `areIdenticalSafeExpressions`                   | Two expressions that are the same and side-effect-free                                        |
+| `isCopyableReference` / `isCopyableReferenceTo` | A reference that can be compared by identity                                                  |
+| `isSideEffectFree`                              | An expression that does not run code                                                          |
+| `sameLiteral` / `sameSafeShape`                 | Literal or shape equality that is safe to compare                                             |
+| `staticValueKey`                                | A canonical key for a static value, or `null`                                                 |
+| `constantString`                                | The string an expression built from literals and `const`s of the file evaluates to, or `null` |
 
 ### Statements and scope
 
@@ -108,6 +109,7 @@ traverse(program, (child) => {
 | `isWrittenFromNestedFunction` | Whether a function other than the declaring one assigns a variable                   |
 | `variableInScope`             | The variable a name refers to from a scope                                           |
 | `isGlobalUndefined`           | Whether a scope sees the global `undefined`                                          |
+| `constantInitializer`         | The initializer of the `const` a name refers to, declared before it in the file      |
 
 ### Walk
 
