@@ -1,6 +1,5 @@
 import type { RouteHandler, RoutePath } from "../../../controller-routes";
-import { pathParameters } from "../../../controller-routes";
-import { routeText } from "./route-text";
+import { pathParameters, routeText } from "../../../controller-routes";
 
 export interface RouteParameters {
 	/** The parameters of the prefixes and of the handler's paths, each once. */

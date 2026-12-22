@@ -46,6 +46,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/no-unknown-route-param`            | yes         |            | error   | `@Param("name")` when no route of the handler declares `name`                     |
 | `nestjs/no-res-without-passthrough`        | yes         | suggestion | error   | A value returned by a handler that injects `@Res()` without `passthrough`         |
 | `nestjs/no-request-scoped-lifecycle-hooks` | yes         |            | error   | A lifecycle hook on a request-scoped class, which Nest never calls                |
+| `nestjs/no-duplicate-routes`               | yes         |            | error   | A handler whose route an earlier handler of the same controller already answers   |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -211,3 +212,39 @@ Limitations:
 
 - A class that becomes request-scoped because it injects a request-scoped provider, or through the `scope` of a provider definition, is not seen.
 - A hook inherited from a base class, or declared as a property that holds a function, is not seen.
+
+### `nestjs/no-duplicate-routes`
+
+Two handlers of a controller with the same HTTP method, path and version both register, and the first one answers every request. With NestJS 12.7 on Express, every request to two `@Get("dup")` handlers reached the first.
+
+```ts
+@Controller("users")
+export class UsersController {
+	@Get(":id")
+	find() {}
+
+	@Get(":id")
+	findWithOrders() {}
+}
+```
+
+```
+`GET users/:id` is already handled by `find`, declared earlier, so it never reaches this handler.
+```
+
+The rule checks the HTTP handlers of a `@Controller` class and reports a handler once, at the decorator of its first route that an earlier handler answers. Paths are compared without their leading and trailing slashes, and without the names of their parameters and wildcards: `@Get()` and `@Get("/")` are the same route, and so are `@Get(":id")` and `@Get(":userId")`. One common path of a path array is enough, and so is one common version of `@Version(["1", "2"])`. The version is the handler's `@Version`, otherwise the controller's.
+
+Nothing is reported for:
+
+- handlers that differ by HTTP method or by version, a versioned handler against an unversioned one included;
+- `@All()` against a specific method, which `nestjs/ordered-routes` orders;
+- a path that cannot be read from the file (an imported constant, an enum member), and a handler whose version cannot be read (`VERSION_NEUTRAL`, a variable, a `@Controller(options)` whose argument is a variable and may hold a version);
+- a route repeated on one handler.
+
+Limitations:
+
+- Routes of different controllers are not compared. `routeConflictPolicy` of NestJS 12 reports those when the application starts.
+- Handlers inherited from a base class are not checked.
+- Paths with a pattern, such as `:id(\\d+)`, are compared with their parameter names.
+- Paths are compared with their letter case, though Express ignores it by default.
+- With several controller prefixes, the message names the route under the first one.

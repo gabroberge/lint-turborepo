@@ -1,6 +1,7 @@
 import type { ConfiguredPlugin } from "@gabroberge/oxlint-plugin";
 import { defineConfiguredPlugin } from "@gabroberge/oxlint-plugin";
 
+import { noDuplicateRoutesRule } from "./rules/no-duplicate-routes/no-duplicate-routes";
 import { noManualFieldInstantiationRule } from "./rules/no-manual-field-instantiation/no-manual-field-instantiation";
 import { noRequestScopedLifecycleHooksRule } from "./rules/no-request-scoped-lifecycle-hooks/no-request-scoped-lifecycle-hooks";
 import { noResWithoutPassthroughRule } from "./rules/no-res-without-passthrough/no-res-without-passthrough";
@@ -9,6 +10,7 @@ import { noUnknownRouteParamRule } from "./rules/no-unknown-route-param/no-unkno
 import { orderedRoutesRule } from "./rules/ordered-routes/ordered-routes";
 
 const plugin: ConfiguredPlugin = defineConfiguredPlugin("nestjs", [
+	noDuplicateRoutesRule,
 	noManualFieldInstantiationRule,
 	noRequestScopedLifecycleHooksRule,
 	noResWithoutPassthroughRule,
