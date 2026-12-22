@@ -15,6 +15,7 @@ describe(templateCalls, () => {
 		["a property binding", '<p [title]="label()"></p>', ["label()"]],
 		["an @if condition", "@if (isValid()) {}", ["isValid()"]],
 		["a @let value", "@let total = sum();", ["sum()"]],
+		["an @for collection, then its track", "@for (item of items(); track key(item)) {}", ["items()", "key(item)"]],
 		["every node", "{{ title() }}<p>{{ label() }}</p>", ["title()", "label()"]]
 	])("collects the calls of %s", (_name, template, expected) => {
 		expect.assertions(1);

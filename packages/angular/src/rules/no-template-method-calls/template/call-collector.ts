@@ -1,4 +1,4 @@
-import type { Call, SafeCall, TmplAstForLoopBlock } from "@angular/compiler";
+import type { Call, SafeCall } from "@angular/compiler";
 import { CombinedRecursiveAstVisitor } from "@angular/compiler";
 
 /**
@@ -15,15 +15,6 @@ export class CallCollector extends CombinedRecursiveAstVisitor {
 	public override visitCall(ast: Call, context: unknown): void {
 		this.calls.push(ast);
 		super.visitCall(ast, context);
-	}
-
-	// Angular's visitor skips the `track` expression.
-	public override visitForLoopBlock(block: TmplAstForLoopBlock): void {
-		super.visitForLoopBlock(block);
-
-		if (block.trackBy !== null) {
-			this.visit(block.trackBy);
-		}
 	}
 
 	public override visitSafeCall(ast: SafeCall, context: unknown): void {

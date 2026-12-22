@@ -19,8 +19,7 @@ describe(CallCollector, () => {
 	it.each([
 		["a call, then the call it is made on", "{{ user().greet() }}", ["user().greet()", "user()"]],
 		["a call, then the call in its argument", "{{ format(total()) }}", ["format(total())", "total()"]],
-		["the calls of nested nodes", '<p [title]="title()">{{ label() }}</p>', ["title()", "label()"]],
-		["an @for collection, then its track", "@for (item of items(); track key(item)) {}", ["items()", "key(item)"]]
+		["the calls of nested nodes", '<p [title]="title()">{{ label() }}</p>', ["title()", "label()"]]
 	])("collects %s", (_name, template, expected) => {
 		expect.assertions(1);
 

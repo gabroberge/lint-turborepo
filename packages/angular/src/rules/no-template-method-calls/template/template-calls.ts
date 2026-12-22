@@ -1,5 +1,6 @@
 import type { Call, SafeCall, TmplAstNode } from "@angular/compiler";
 
+import { visitTemplate } from "../../../workspace";
 import { CallCollector } from "./call-collector";
 
 /**
@@ -10,9 +11,7 @@ import { CallCollector } from "./call-collector";
 export function templateCalls(nodes: readonly TmplAstNode[]): (Call | SafeCall)[] {
 	const collector = new CallCollector();
 
-	for (const node of nodes) {
-		collector.visit(node);
-	}
+	visitTemplate(collector, nodes);
 
 	return collector.calls;
 }

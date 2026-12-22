@@ -1,6 +1,7 @@
 import type { Context } from "@oxlint/plugins";
 
 import type { TemplateContext } from "../../../workspace";
+import { componentList, spanLocation } from "../../../workspace";
 import { calleeText } from "./callee-text";
 import { methodCalls } from "./method-calls";
 
@@ -13,10 +14,7 @@ export function reportMethodCalls(context: Context, contexts: readonly TemplateC
 
 	for (const { call, components, everywhere } of methodCalls(contexts)) {
 		const callee = calleeText(sourceCode.text, call);
-		const loc = {
-			end: sourceCode.getLocFromIndex(call.sourceSpan.end),
-			start: sourceCode.getLocFromIndex(call.sourceSpan.start)
-		};
+		const loc = spanLocation(sourceCode, call.sourceSpan);
 
 		if (everywhere) {
 			context.report({ data: { callee }, loc, messageId: "methodCall" });
@@ -25,7 +23,7 @@ export function reportMethodCalls(context: Context, contexts: readonly TemplateC
 		}
 
 		context.report({
-			data: { callee, components: components.map((component) => `\`${component}\``).join(", ") },
+			data: { callee, components: componentList(components) },
 			loc,
 			messageId: "methodCallInComponents"
 		});

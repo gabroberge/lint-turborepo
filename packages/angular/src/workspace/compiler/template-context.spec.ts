@@ -6,6 +6,8 @@ import { fixtureClass } from "../testing/fixture-class";
 import { fixtureProgram } from "../testing/fixture-program";
 import { propertyReads } from "../testing/property-reads";
 import { typeOfName } from "../testing/type-of-name";
+import { workspaceFixture } from "../testing/workspace-fixture";
+import { angularCompiler } from "./angular-compiler";
 import type { TemplateContext } from "./template-context";
 import { templateContext } from "./template-context";
 
@@ -19,6 +21,26 @@ function compiledTemplate(file: string, component: string): TmplAstNode[] {
 /** The context of a component of the fixture over its compiled template. */
 function contextOf(file: string, component: string): TemplateContext {
 	return templateContext(fixtureProgram(), fixtureClass(file, component), compiledTemplate(file, component));
+}
+
+/** The file that declares what the context resolves its first read of the property `name` to. */
+function declaringFile(context: TemplateContext, name: string): string | undefined {
+	const symbol = resolved(context, name);
+	if (symbol === null) {
+		return undefined;
+	}
+
+	return context.tsSymbolOf(symbol)?.valueDeclaration?.getSourceFile().fileName;
+}
+
+/** What the context resolves its first read of the property `name` to. Throws when its nodes do not read `name`. */
+function resolved(context: TemplateContext, name: string): ReturnType<TemplateContext["symbolOf"]> {
+	const read = propertyReads(context.nodes).find((candidate) => candidate.name === name);
+	if (read === undefined) {
+		throw new Error(`${name} is not read in the template of ${context.component}`);
+	}
+
+	return context.symbolOf(read);
 }
 
 describe(templateContext, { timeout: 60_000 }, () => {
@@ -71,6 +93,51 @@ describe(templateContext, { timeout: 60_000 }, () => {
 			const [read] = propertyReads(parseTemplate("{{ title }}", "card.html").nodes);
 
 			expect(read === undefined || contextOf("card.ts", "Card").typeOf(read)).toBeNull();
+		});
+	});
+
+	describe("symbolOf", () => {
+		it("gives what Angular resolved an expression to", () => {
+			expect.assertions(1);
+
+			expect(resolved(contextOf("card.ts", "Card"), "title")).toMatchObject({
+				kind: angularCompiler().ngc.SymbolKind.Expression
+			});
+		});
+
+		it("gives nothing for a node Angular did not compile for the component", () => {
+			expect.assertions(1);
+
+			const [read] = propertyReads(parseTemplate("{{ title }}", "card.html").nodes);
+
+			expect(read === undefined || contextOf("card.ts", "Card").symbolOf(read)).toBeNull();
+		});
+	});
+
+	describe("tsSymbolOf", () => {
+		it.each([
+			["a member of the component", "title", "card.ts"],
+			["a member of an imported type", "name", "model.ts"]
+		])("gives the declaration of %s", (_name, name, file) => {
+			expect.assertions(1);
+
+			expect(declaringFile(contextOf("card.ts", "Card"), name)).toBe(`${workspaceFixture}/app/${file}`);
+		});
+
+		it("gives each component its own member for the same expression of a shared template", () => {
+			expect.assertions(1);
+
+			const kinds = ["First", "Second"].map((component) => {
+				const context = contextOf("shared.ts", component);
+				const symbol = resolved(context, "title");
+
+				return symbol !== null && context.tsSymbolOf(symbol)?.valueDeclaration?.kind;
+			});
+
+			expect(kinds).toStrictEqual([
+				angularCompiler().ts.SyntaxKind.PropertyDeclaration,
+				angularCompiler().ts.SyntaxKind.MethodDeclaration
+			]);
 		});
 	});
 });
