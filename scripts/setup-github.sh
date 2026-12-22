@@ -145,6 +145,7 @@ EOF
 echo "→ Enabling secret scanning + push protection…"
 gh api --method PATCH "repos/${REPO}" --input - <<'EOF'
 {
+  "default_branch": "dev",
   "security_and_analysis": {
     "secret_scanning": { "status": "enabled" },
     "secret_scanning_push_protection": { "status": "enabled" }
