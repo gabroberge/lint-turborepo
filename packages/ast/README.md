@@ -26,34 +26,35 @@ propertyName(ts, flag.name);
 
 ## Exports
 
-| Export                | Role                                                             |
-| --------------------- | ---------------------------------------------------------------- |
-| `TypeScript`          | The type of a TypeScript instance, `typeof import("typescript")` |
-| `sourceFrom`          | Parse a TypeScript snippet into a source file                    |
-| `classDeclarationOf`  | The first class declaration in a source file, or `null`          |
-| `classDeclarations`   | Every class declaration of a source file, nested ones included   |
-| `classFrom`           | The class in a snippet, or throw                                 |
-| `hasModifier`         | Whether a node has a given modifier                              |
-| `isExported`          | Whether a node is exported                                       |
-| `isStatic`            | Whether a member is `static`                                     |
-| `propertyName`        | A static property name, `"computed"`, or `null`                  |
-| `unwrapExpression`    | Strip grouping and other transparent wrappers                    |
-| `unionConstituents`   | The constituents of a union type, or the type itself             |
-| `unitTypesOf`         | The unit types a type is the finite union of, or `null`          |
-| `truthinessOf`        | The kinds of falsy and truthy values a type holds                |
-| `computedKeySymbols`  | The symbols that key a property written with a computed name     |
-| `deprecationOf`       | The `@deprecated` tag of what a symbol declares, or `null`       |
-| `isAny`               | Whether a type is `any`, not the type of an unresolved name      |
-| `isAnyOrUnknown`      | Whether any value can be given to a type                         |
-| `isCallable`          | Whether a value of a type can be called                          |
-| `isNullable`          | Whether a value of a type may be `null` or `undefined`           |
-| `hasStrictNullChecks` | Whether compiler options enable `strictNullChecks`               |
-| `isSubscribable`      | Whether a value of a type has a callable `subscribe` member      |
-| `isThenable`          | Whether a value of a type has a callable `then` member           |
-| `parameterTypeAt`     | The type of the parameter that receives the argument at an index |
-| `isReadonlyMapped`    | Whether a type is a mapped type that makes properties `readonly` |
-| `isMutableProperty`   | Whether a symbol is a property or variable assignable again      |
-| `declaringTypeAlias`  | The type alias that writes a call signature, or `undefined`      |
-| `isDeclaredInPackage` | Whether a node is written in a file of an installed package      |
+| Export                | Role                                                               |
+| --------------------- | ------------------------------------------------------------------ |
+| `TypeScript`          | The type of a TypeScript instance, `typeof import("typescript")`   |
+| `sourceFrom`          | Parse a TypeScript snippet into a source file                      |
+| `classDeclarationOf`  | The first class declaration in a source file, or `null`            |
+| `classDeclarations`   | Every class declaration of a source file, nested ones included     |
+| `classFrom`           | The class in a snippet, or throw                                   |
+| `hasModifier`         | Whether a node has a given modifier                                |
+| `isExported`          | Whether a node is exported                                         |
+| `isStatic`            | Whether a member is `static`                                       |
+| `propertyName`        | A static property name, `"computed"`, or `null`                    |
+| `unwrapExpression`    | Strip grouping and other transparent wrappers                      |
+| `unionConstituents`   | The constituents of a union type, or the type itself               |
+| `unitTypesOf`         | The unit types a type is the finite union of, or `null`            |
+| `truthinessOf`        | The kinds of falsy and truthy values a type holds                  |
+| `stringificationOf`   | The kinds of values of a type that do not stringify to useful text |
+| `computedKeySymbols`  | The symbols that key a property written with a computed name       |
+| `deprecationOf`       | The `@deprecated` tag of what a symbol declares, or `null`         |
+| `isAny`               | Whether a type is `any`, not the type of an unresolved name        |
+| `isAnyOrUnknown`      | Whether any value can be given to a type                           |
+| `isCallable`          | Whether a value of a type can be called                            |
+| `isNullable`          | Whether a value of a type may be `null` or `undefined`             |
+| `hasStrictNullChecks` | Whether compiler options enable `strictNullChecks`                 |
+| `isSubscribable`      | Whether a value of a type has a callable `subscribe` member        |
+| `isThenable`          | Whether a value of a type has a callable `then` member             |
+| `parameterTypeAt`     | The type of the parameter that receives the argument at an index   |
+| `isReadonlyMapped`    | Whether a type is a mapped type that makes properties `readonly`   |
+| `isMutableProperty`   | Whether a symbol is a property or variable assignable again        |
+| `declaringTypeAlias`  | The type alias that writes a call signature, or `undefined`        |
+| `isDeclaredInPackage` | Whether a node is written in a file of an installed package        |
 
 `unionConstituents`, `hasStrictNullChecks`, `isAny`, `isCallable`, `isDeclaredInPackage`, `isSubscribable` and `isThenable` only read what they are given and take no TypeScript instance.

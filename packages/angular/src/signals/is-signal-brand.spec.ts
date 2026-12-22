@@ -1,11 +1,28 @@
+import { lines, typedSource } from "@gabroberge/oxlint-testing";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-import { stateSource } from "../testing/state-source";
 import { isSignalBrand } from "./is-signal-brand";
 
-const { checker, typeOf } = stateSource;
+const { checker, typeOf } = typedSource(
+	lines(
+		'import type { Signal } from "@angular/core";',
+		'import { computed } from "@angular/core";',
+		'import { SIGNAL as ANGULAR_SIGNAL } from "@angular/core/primitives/signals";',
+		"",
+		"declare const SIGNAL: unique symbol;",
+		"type StoreSignal = Signal<{ count: number }> & { count: Signal<number> };",
+		"",
+		"export const total = computed(() => 0);",
+		"export declare const storeSignal: StoreSignal;",
+		"export declare const brandedSignal: (() => string) & { [ANGULAR_SIGNAL]: unknown };",
+		"export declare const fakeSignal: (() => string) & { [SIGNAL]: unknown };",
+		'export declare const namedLikeBrand: (() => string) & { "__@SIGNAL@99": unknown };'
+	),
+	fileURLToPath(new URL("signal-source.ts", import.meta.url))
+);
 
-/** Whether each property of a declaration of the state source is a signal brand, by property name. */
+/** Whether each property of a declaration of the source is a signal brand, by property name. */
 function brands(declaration: string): boolean[] {
 	return checker.getPropertiesOfType(typeOf(declaration)).map((property) => isSignalBrand(property, checker));
 }

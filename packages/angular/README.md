@@ -74,6 +74,7 @@ export default [angular.configs.recommended];
 | `angular/prefer-exhaustive-template-switch`      | no          | no  | error   | A template `@switch` over a finite set of values that misses one and has no `@default`          |
 | `angular/prefer-immutable-resource`              | yes         | yes | error   | A `resource` / `rxResource` field, or a `ResourceRef` annotation, that is not `readonly`        |
 | `angular/prefer-protected-outputs`               | yes         | yes | error   | An `output()` field, or an `OutputEmitterRef` annotation, that is not `protected`               |
+| `angular/restrict-template-interpolation`        | no          | no  | error   | A template interpolation or template literal that converts an object or a function to text      |
 | `angular/sort-metadata-arrays`                   | yes         | yes | error   | A metadata array of `@NgModule`, `@Component` or `@Directive` that is not sorted                |
 | `angular/strict-boolean-template-expressions`    | no          | no  | error   | A template condition whose type is ambiguous, always truthy or always falsy                     |
 
@@ -532,6 +533,39 @@ Not reported:
 - A name Angular could not resolve, which the compiler already reports, and `$any(x)`, which is how a template opts out.
 
 `no-unsafe-template-member-access` reports `payload.total` as a read and this rule reports where it is given: both fire on one expression, as typescript-eslint's do. Where `no-template-method-calls` is on, what this rule adds is pipes and event handlers.
+
+### `restrict-template-interpolation`
+
+Reports a value that a component template converts to a string whose text is not useful, in a text or attribute interpolation (`{{ x }}`, `title="{{ x }}"`) and in a substitution of a template literal written in an expression. It is the template counterpart of typescript-eslint's [`restrict-template-expressions`](https://typescript-eslint.io/rules/restrict-template-expressions/) and [`no-base-to-string`](https://typescript-eslint.io/rules/no-base-to-string/), which do not see templates. The template compiles whatever the type, and the mistake shows in the browser.
+
+The type of each expression comes from Angular's type-checking of the template, so a pipe gives the type of its value and a type is narrowed as the template narrows it. A value is reported when its type may be:
+
+| Its type                                                          | It renders            |
+| ----------------------------------------------------------------- | --------------------- |
+| an object without a `toString` of its own, or an array of objects | `[object Object]`     |
+| a function, such as a method that is not called                   | its source code       |
+| `null` or `undefined`, in a template literal only                 | `null` or `undefined` |
+
+```html
+<!-- address: Signal<Address> -->
+<p>{{ address() }}</p>
+<!-- This interpolation converts a value of type `Address` to `[object Object]`: read a property or format the value. -->
+
+<p>{{ `Due ${dueDate()}` }}</p>
+<!-- This template literal converts a value of type `string | undefined` to `null` or `undefined`: give it a default with `??`. -->
+```
+
+Each member of a union is judged. An object that declares or inherits a `toString` other than that of `Object`, as a `Date` or a class with `toString()` does, is accepted, and so is an array whose elements stringify well. Angular renders nothing for `null` and `undefined` in an interpolation, so they are only reported in a template literal. The rule has no option.
+
+The rule is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates and host bindings in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and a value is poor for only some of them, the message names those components.
+
+Not reported:
+
+- A value that Angular types as `any` or `unknown`, or as a type parameter without a constraint: `$any(x)`, or a name the component does not declare.
+- A signal that is not called, written alone in an interpolation, as `{{ count }}`: Angular's own NG8109 reports it. A signal that is not called in a template literal, or next to other values in an interpolation, is a function and is reported here.
+- Other bindings that convert to a string, such as `[attr.aria-label]` or `[textContent]`.
+
+An observable or a promise is an object, so `{{ orders$ }}` is reported here like any other object. Another rule may report it too, with a more specific message.
 
 ### `no-non-reactive-template-reads`
 

@@ -25,6 +25,7 @@ import { orderedSignalsRule } from "./rules/ordered-signals/ordered-signals";
 import { preferExhaustiveTemplateSwitchRule } from "./rules/prefer-exhaustive-template-switch/prefer-exhaustive-template-switch";
 import { preferImmutableResourceRule } from "./rules/prefer-immutable-resource/prefer-immutable-resource";
 import { preferProtectedOutputsRule } from "./rules/prefer-protected-outputs/prefer-protected-outputs";
+import { restrictTemplateInterpolationRule } from "./rules/restrict-template-interpolation/restrict-template-interpolation";
 import { sortMetadataArraysRule } from "./rules/sort-metadata-arrays/sort-metadata-arrays";
 import { strictBooleanTemplateExpressionsRule } from "./rules/strict-boolean-template-expressions/strict-boolean-template-expressions";
 
@@ -60,6 +61,7 @@ const configuredPlugin = defineConfiguredPlugin("angular", [
 	preferExhaustiveTemplateSwitchRule,
 	preferImmutableResourceRule,
 	preferProtectedOutputsRule,
+	restrictTemplateInterpolationRule,
 	sortMetadataArraysRule,
 	strictBooleanTemplateExpressionsRule
 ]);
@@ -83,6 +85,7 @@ const plugin: AngularPlugin = Object.assign(configuredPlugin, {
 			noUnsafeTemplateAssignmentRule,
 			noUnsafeTemplateCallRule,
 			noUnsafeTemplateMemberAccessRule,
+			restrictTemplateInterpolationRule,
 			strictBooleanTemplateExpressionsRule
 		])
 	}

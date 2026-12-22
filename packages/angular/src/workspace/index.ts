@@ -17,3 +17,4 @@ export { typescript } from "./typescript";
 export { unwrapTemplateExpression } from "./unwrap-template-expression";
 export { visitTemplate } from "./visit-template";
 export { withoutSource } from "./without-source";
+export { unparenthesized } from "./unparenthesized";

@@ -23,6 +23,7 @@ describe("angular plugin", () => {
 				"angular/no-unstable-track-expression": "error",
 				"angular/no-unwrapped-template-async-values": "error",
 				"angular/prefer-exhaustive-template-switch": "error",
+				"angular/restrict-template-interpolation": "error",
 				"angular/strict-boolean-template-expressions": "error"
 			});
 		});

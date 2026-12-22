@@ -1,8 +1,8 @@
 import { unionConstituents } from "@gabroberge/typescript-ast";
 import type ts from "typescript";
 
+import { isSignal } from "../../../signals";
 import { isFieldTree } from "./is-field-tree";
-import { isSignal } from "./is-signal";
 
 /**
  * Whether calling a value of this type reads reactive state instead of

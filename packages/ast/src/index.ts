@@ -21,6 +21,8 @@ export { isReadonlyMapped } from "./type/is-readonly-mapped";
 export { isSubscribable } from "./type/is-subscribable";
 export { isThenable } from "./type/is-thenable";
 export { parameterTypeAt } from "./type/parameter-type-at";
+export type { PoorStringKind, Stringification } from "./type/stringification-of";
+export { stringificationOf } from "./type/stringification-of";
 export type { Truthiness, ValueKind } from "./type/truthiness-of";
 export { truthinessOf } from "./type/truthiness-of";
 export { unionConstituents } from "./type/union-constituents";

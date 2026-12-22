@@ -1,7 +1,7 @@
 import { computedKeySymbols, isDeclaredInPackage } from "@gabroberge/typescript-ast";
 import type ts from "typescript";
 
-import { typescript } from "../../../workspace";
+import { typescript } from "../workspace";
 
 /**
  * Whether the property is keyed by the `SIGNAL` symbol that `@angular/core`

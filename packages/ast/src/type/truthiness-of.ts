@@ -1,6 +1,8 @@
 import type { Type, TypeChecker, TypeFlags } from "typescript";
 
 import type { TypeScript } from "../typescript";
+import { hasFlags } from "./has-flags";
+import { intersected } from "./intersected";
 import { unionConstituents } from "./union-constituents";
 
 export interface Truthiness {
@@ -47,17 +49,17 @@ function count(type: Type, tally: Tally): void {
 function countConstituent(type: Type, tally: Tally): void {
 	const { flags } = tally;
 
-	if (has(type, flags.Any | flags.Unknown)) {
+	if (hasFlags(type, flags.Any | flags.Unknown)) {
 		tally.unknown = true;
 
 		return;
 	}
 
-	if (has(type, flags.Never)) {
+	if (hasFlags(type, flags.Never)) {
 		return;
 	}
 
-	if (has(type, flags.Null | flags.Undefined | flags.Void)) {
+	if (hasFlags(type, flags.Null | flags.Undefined | flags.Void)) {
 		tally.falsy.add("nullish");
 
 		return;
@@ -70,7 +72,7 @@ function countConstituent(type: Type, tally: Tally): void {
 		return;
 	}
 
-	if (has(type, flags.Instantiable)) {
+	if (hasFlags(type, flags.Instantiable)) {
 		countConstraint(type, tally);
 
 		return;
@@ -101,7 +103,7 @@ function countConstraint(type: Type, tally: Tally): void {
 
 /** Count a primitive type: a literal is falsy or truthy, and any other may be both. */
 function countPrimitive(type: Type, kind: ValueKind, tally: Tally): void {
-	if (!has(type, tally.flags.Literal)) {
+	if (!hasFlags(type, tally.flags.Literal)) {
 		tally.falsy.add(kind);
 		tally.truthy.add(kind);
 
@@ -115,19 +117,6 @@ function countPrimitive(type: Type, kind: ValueKind, tally: Tally): void {
 	}
 
 	tally.truthy.add(kind);
-}
-
-function has(type: Type, flags: TypeFlags): boolean {
-	return (type.flags & flags) !== 0;
-}
-
-/** The types an intersection is made of, or none for another type. */
-function intersected(type: Type): readonly Type[] {
-	if (type.isIntersection()) {
-		return type.types;
-	}
-
-	return [];
 }
 
 /** Whether a literal type is that of a falsy value: `false`, `""`, `0` or `0n`. A type that is no literal is not. */
@@ -145,15 +134,15 @@ function isFalsyLiteral(checker: TypeChecker, type: Type): boolean {
 
 /** The kind of the primitive type, or `null` for a type that is no boolean, string, number or bigint. */
 function primitiveKind(type: Type, flags: typeof TypeFlags): ValueKind | null {
-	if (has(type, flags.BooleanLike)) {
+	if (hasFlags(type, flags.BooleanLike)) {
 		return "boolean";
 	}
 
-	if (has(type, flags.StringLike)) {
+	if (hasFlags(type, flags.StringLike)) {
 		return "string";
 	}
 
-	if (has(type, flags.NumberLike | flags.BigIntLike)) {
+	if (hasFlags(type, flags.NumberLike | flags.BigIntLike)) {
 		return "number";
 	}
 
