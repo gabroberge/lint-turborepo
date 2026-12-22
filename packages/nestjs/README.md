@@ -52,6 +52,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/no-duplicate-provider-token`       | yes         |            | error   | A provider whose token an earlier provider of the same array already registers    |
 | `nestjs/no-mismatched-factory-inject`      | yes         |            | error   | A factory provider whose parameters and `inject` tokens do not match by position  |
 | `nestjs/no-app-token-lookup`               | yes         |            | error   | `APP_GUARD` and the other global enhancer tokens injected or looked up            |
+| `nestjs/no-forward-ref`                    |             |            | warn    | A call of `forwardRef()`, which is meant for circular dependencies                |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -463,3 +464,32 @@ Limitations:
 - The rule does not use type information. A lookup is missed when the file does not show what the receiver is: a variable assigned from a helper, a `let` without an annotation, an annotation that is a union such as `ModuleRef | undefined`, a container reached through another object.
 - `@Inject(forwardRef(() => APP_GUARD))` is not reported.
 - The `inject` of a provider object with a spread or a computed key is not read.
+
+### `nestjs/no-forward-ref`
+
+`forwardRef()` makes a circular dependency between two providers or two modules resolvable. The NestJS documentation lists what it costs: the order of instantiation becomes indeterminate, and with request-scoped providers a dependency can be `undefined`. This rule is for teams that would rather remove the cycle. It reports every call of `forwardRef` bound to its import from `@nestjs/common`, an alias or a namespace import included.
+
+```ts
+constructor(@Inject(forwardRef(() => OrdersService)) private readonly orders: OrdersService) {}
+```
+
+```
+Avoid `forwardRef()`: it is meant for circular dependencies, which are better removed, for example by moving the shared logic to a third provider. If `OrdersService` is not part of a cycle, inject it directly.
+```
+
+```ts
+@Module({ imports: [forwardRef(() => OrdersModule)] })
+export class UsersModule {}
+```
+
+```
+Avoid `forwardRef()`: it is meant for circular imports between modules, which are better removed. If `OrdersModule` is not part of a cycle, import it directly.
+```
+
+The rule does not look for a cycle and its messages do not claim one: a `forwardRef()` can be left over after the cycle it served was removed. A cycle that must stay is silenced with a disable comment that says why.
+
+The message depends on where the call is written. An element of an `imports` array gets the message for modules. The argument of `@Inject()`, bound to `@nestjs/common`, and an element of an `inject` array get the message for dependencies. Both name the target when the callback only returns a plain name. Anywhere else, such as `exports` or a variable, the call gets the message for dependencies without its last sentence.
+
+A function named `forwardRef` that the file declares, or imports from another package, is not reported.
+
+The rule is a warning outside `recommended`, has no option and no fix.

@@ -5,6 +5,7 @@ import { noAppTokenLookupRule } from "./rules/no-app-token-lookup/no-app-token-l
 import { noDuplicateDecoratorsRule } from "./rules/no-duplicate-decorators/no-duplicate-decorators";
 import { noDuplicateProviderTokenRule } from "./rules/no-duplicate-provider-token/no-duplicate-provider-token";
 import { noDuplicateRoutesRule } from "./rules/no-duplicate-routes/no-duplicate-routes";
+import { noForwardRefRule } from "./rules/no-forward-ref/no-forward-ref";
 import { noManualFieldInstantiationRule } from "./rules/no-manual-field-instantiation/no-manual-field-instantiation";
 import { noMismatchedFactoryInjectRule } from "./rules/no-mismatched-factory-inject/no-mismatched-factory-inject";
 import { noRedundantInjectRule } from "./rules/no-redundant-inject/no-redundant-inject";
@@ -19,6 +20,7 @@ const plugin: ConfiguredPlugin = defineConfiguredPlugin("nestjs", [
 	noDuplicateDecoratorsRule,
 	noDuplicateProviderTokenRule,
 	noDuplicateRoutesRule,
+	noForwardRefRule,
 	noManualFieldInstantiationRule,
 	noMismatchedFactoryInjectRule,
 	noRedundantInjectRule,

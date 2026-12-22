@@ -32,6 +32,7 @@ export { isTypeOnlyImport } from "./import/is-type-only-import";
 export type { ImportedValue } from "./import/named-import-value";
 export { namedSpecifiers } from "./import/named-specifiers";
 export { referencedImport } from "./import/referenced-import";
+export { arrayPropertyKey } from "./list/array-property-key";
 export { asArray } from "./list/as-array";
 export { listItemRemovalRange } from "./list/list-item-removal-range";
 export type { ReorderRewrite } from "./list/reorder-rewrite";

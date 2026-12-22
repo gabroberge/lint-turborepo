@@ -79,6 +79,7 @@ traverse(program, (child) => {
 | `isTypeOnlyImport`                | Whether an import binding comes from `import type` or an inline `type` specifier          |
 | `importSpecifierRemovalRange`     | The range that removes a named specifier, or its declaration when it imports nothing else |
 | `asArray`                         | The value itself when it is an array, otherwise an array that holds it                    |
+| `arrayPropertyKey`                | The static key of the property whose array literal lists a node, or `null`                |
 | `listItemRemovalRange`            | The range that removes one item and one comma from a comma-separated list                 |
 | `reorderRewrite`                  | One replacement that writes consecutive nodes as ordered groups split by blank lines      |
 

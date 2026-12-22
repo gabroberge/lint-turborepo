@@ -1,8 +1,7 @@
-import { importedValue, isInlineFunction, unwrapExpression } from "@gabroberge/oxlint-estree";
-import type { FunctionNode } from "@gabroberge/oxlint-estree";
+import { unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree, SourceCode } from "@oxlint/plugins";
 
-import { NEST_COMMON } from "../../nest-decorator";
+import { forwardedExpression, isForwardRefCall } from "../../forward-ref";
 
 /**
  * The `X` of `forwardRef(() => X)`, where `forwardRef` is bound to the import
@@ -11,37 +10,9 @@ import { NEST_COMMON } from "../../nest-decorator";
  */
 export function forwardReference(sourceCode: SourceCode, expression: ESTree.Expression): ESTree.Expression | null {
 	const node = unwrapExpression(expression);
-	if (node.type !== "CallExpression") {
+	if (node.type !== "CallExpression" || !isForwardRefCall(sourceCode, node)) {
 		return null;
 	}
 
-	const callee = importedValue(sourceCode, unwrapExpression(node.callee));
-	if (callee?.source !== NEST_COMMON || callee.name !== "forwardRef") {
-		return null;
-	}
-
-	const [callback] = node.arguments;
-	if (node.arguments.length !== 1 || !isInlineFunction(callback)) {
-		return null;
-	}
-
-	return returnedExpression(callback);
-}
-
-function returnedExpression(callback: FunctionNode): ESTree.Expression | null {
-	const body = callback.body;
-	if (body === null) {
-		return null;
-	}
-
-	if (body.type !== "BlockStatement") {
-		return body;
-	}
-
-	const [statement] = body.body;
-	if (body.body.length !== 1 || statement?.type !== "ReturnStatement") {
-		return null;
-	}
-
-	return statement.argument;
+	return forwardedExpression(node);
 }
