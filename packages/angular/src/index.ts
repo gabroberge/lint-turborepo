@@ -8,6 +8,7 @@ import { noNonReactiveTemplateReadsRule } from "./rules/no-non-reactive-template
 import { noShadowedTemplateMembersRule } from "./rules/no-shadowed-template-members/no-shadowed-template-members";
 import { noSignalWritesInRenderingContextRule } from "./rules/no-signal-writes-in-rendering-context/no-signal-writes-in-rendering-context";
 import { noTemplateMethodCallsRule } from "./rules/no-template-method-calls/no-template-method-calls";
+import { noUnnecessaryTemplateConditionRule } from "./rules/no-unnecessary-template-condition/no-unnecessary-template-condition";
 import { noUnnecessaryTemplateTypeAssertionRule } from "./rules/no-unnecessary-template-type-assertion/no-unnecessary-template-type-assertion";
 import { noUnsafeTemplateArgumentRule } from "./rules/no-unsafe-template-argument/no-unsafe-template-argument";
 import { noUnsafeTemplateAssignmentRule } from "./rules/no-unsafe-template-assignment/no-unsafe-template-assignment";
@@ -52,6 +53,7 @@ const configuredPlugin = defineConfiguredPlugin("angular", [
 	noUnsafeTemplateAssignmentRule,
 	noUnsafeTemplateCallRule,
 	noUnsafeTemplateMemberAccessRule,
+	noUnnecessaryTemplateConditionRule,
 	orderedComputedsRule,
 	orderedInjectionsRule,
 	orderedInputsRule,
@@ -89,6 +91,7 @@ const plugin: AngularPlugin = Object.assign(configuredPlugin, {
 			noUnsafeTemplateMemberAccessRule,
 			restrictTemplateInterpolationRule,
 			restrictTemplatePlusOperandsRule,
+			noUnnecessaryTemplateConditionRule,
 			strictBooleanTemplateExpressionsRule
 		])
 	}

@@ -1,14 +1,12 @@
 import type { AST } from "@angular/compiler";
 import { truthinessOf } from "@gabroberge/typescript-ast";
 
+import { conditionOperands, ngIfCondition, templateConditions } from "../../../template-conditions";
 import type { TemplateContext } from "../../../workspace";
 import { typescript } from "../../../workspace";
-import { conditionOperands } from "../template/condition-operands";
-import { templateConditions } from "../template/template-conditions";
 import { conditionVerdict } from "./condition-verdict";
 import { falsyValues } from "./falsy-values";
 import type { LooseCondition } from "./loose-condition";
-import { ngIfCondition } from "./ng-if-condition";
 
 /**
  * The expressions that the nodes of a template context use as a condition

@@ -15,6 +15,7 @@ describe("angular plugin", () => {
 				"angular/no-shadowed-template-members": "error",
 				"angular/no-signal-writes-in-rendering-context": "error",
 				"angular/no-template-method-calls": "error",
+				"angular/no-unnecessary-template-condition": "error",
 				"angular/no-unnecessary-template-type-assertion": "error",
 				"angular/no-unsafe-template-argument": "error",
 				"angular/no-unsafe-template-assignment": "error",

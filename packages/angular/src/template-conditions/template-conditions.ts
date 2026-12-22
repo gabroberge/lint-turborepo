@@ -1,6 +1,6 @@
 import type { TmplAstNode } from "@angular/compiler";
 
-import { visitTemplate } from "../../../workspace";
+import { visitTemplate } from "../workspace";
 import { ConditionCollector } from "./condition-collector";
 
 /** The conditions and the property bindings of the template nodes, the `track` expression of a `@for` included. */

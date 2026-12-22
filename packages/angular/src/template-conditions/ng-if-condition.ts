@@ -1,8 +1,8 @@
 import type { AST, TmplAstBoundAttribute } from "@angular/compiler";
 import { isDeclaredInPackage } from "@gabroberge/typescript-ast";
 
-import type { TemplateContext } from "../../../workspace";
-import { compilerCli } from "../../../workspace";
+import type { TemplateContext } from "../workspace";
+import { compilerCli } from "../workspace";
 
 /**
  * The condition a property binding gives the `NgIf` directive of

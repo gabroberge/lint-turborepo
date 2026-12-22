@@ -57,6 +57,7 @@ export default [angular.configs.recommended];
 | `angular/no-shadowed-template-members`           | no          | no  | error   | A template declaration that hides a member of the component or a variable of an enclosing scope |
 | `angular/no-signal-writes-in-rendering-context`  | no          | no  | error   | A signal write that happens while a template renders                                            |
 | `angular/no-template-method-calls`               | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed             |
+| `angular/no-unnecessary-template-condition`      | no          | no  | error   | A template condition, `?.`, `??` or comparison whose outcome the types decide                   |
 | `angular/no-unnecessary-template-type-assertion` | no          | yes | error   | A `!` in a template on a value that is never `null` or `undefined` there                        |
 | `angular/no-unsafe-template-argument`            | no          | no  | error   | A template value typed `any` given to a typed parameter of a call or a pipe                     |
 | `angular/no-unsafe-template-assignment`          | no          | no  | error   | A template value typed `any` bound to a typed input                                             |
@@ -604,6 +605,53 @@ Not reported:
 The rule is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates and host bindings in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and an operand is ambiguous for only some of them, the message names those components.
 
 It reports the same conversion as [`restrict-template-interpolation`](#restrict-template-interpolation), through `+` instead of an interpolation, and `@angular-eslint/template/prefer-template-literal` moves these cases to template literals, which that rule reports. An uncalled signal in a `+` is not covered by Angular's NG8109, which only reads interpolations.
+A condition always truthy because it is an object, or always `null` or `undefined`, is also reported by [`no-unnecessary-template-condition`](#no-unnecessary-template-condition), as typescript-eslint's `strict-boolean-expressions` and `no-unnecessary-condition` both report it.
+
+### `no-unnecessary-template-condition`
+
+Reports a condition, an operator or a comparison of a component template whose outcome its types decide. It is the template counterpart of typescript-eslint's [`no-unnecessary-condition`](https://typescript-eslint.io/rules/no-unnecessary-condition/), which does not see templates, and like it covers comparisons too: there is no separate rule for them. Angular's compiler checks none of these: with `@angular/compiler-cli` 22, `strictTemplates` and every extended diagnostic as an error, `{{ settings?.title }}` and `{{ settings ?? fallback }}` on a non-nullable `settings` compile clean, though NG8107 and NG8102 are documented for them.
+
+| Reported                                                                                               | For example                                                          |
+| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| A condition whose type is always truthy or always falsy                                                | `@if (settings)` on an object, `@if (legacyMode)` on `false`, `null` |
+| A `?.` whose receiver is never `null` or `undefined`                                                   | `{{ settings?.title }}` on a `Settings`                              |
+| A `??` whose left operand is never `null` or `undefined`, or always is                                 | `{{ settings.title ?? 'Untitled' }}` on a `string`                   |
+| An `===`, `!==`, `==` or `!=` with `null` or `undefined` of a value never, or always, that value       | `user() !== null` on a `Signal<User>`, `count != null` on a `number` |
+| An `===`, `!==`, `==` or `!=` of two values of the same single literal type, as after narrowing        | `mode !== 'edit'` inside `@if (mode === 'edit')`                     |
+| An `===`, `!==`, `==` or `!=` of a read with itself, such as `label === label`, unless it may be `NaN` | `label === label` on a `string`                                      |
+
+Conditions are those of [`strict-boolean-template-expressions`](#strict-boolean-template-expressions). Types come from Angular's type-checking of the template, so they are narrowed as the template narrows them, the variable of `@if (draft; as current)` included:
+
+```html
+<!-- draft: Draft | null -->
+@if (draft) {
+<p>{{ draft && draft.text }}</p>
+<!-- The condition on `Draft` is always true. Remove it, or fix the type if it does not say the truth, as for a required input read before it is set or an array element without `noUncheckedIndexedAccess`. -->
+}
+
+<!-- user: Signal<User | null> -->
+@if (user()) { @if (user()) { … }
+<!-- accepted: a call is not narrowed -->
+}
+```
+
+The message prints the types and says to remove the condition or the operator. A type may not say the truth, as for a required input read before Angular sets it or an array element read without `noUncheckedIndexedAccess`: the message then says to fix the type, and a defensive condition is reported until it does.
+
+A `readonly` flag such as `protected readonly showBeta = false` has the type `false`, so a condition on it is reported. Widen its type, as with `showBeta: boolean = false`, when the condition is meant to stay.
+
+The rule errors by default and has no option and no fix. It is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates and host bindings in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and an outcome is decided for only some of them, the message names those components.
+
+Not reported:
+
+- The condition of an `@if`, an `@else if` or `NgIf` that declares an alias, such as `@if (form(); as form)`, as always true: it is written for its alias. The left operand of an `&&` or an `||` within it is still a condition of its own.
+- A value that Angular types as `any` or `unknown`, or as a type parameter.
+- Anything in a project without `strictNullChecks`: its types do not say what may be `null` or `undefined`.
+- A comparison of types that do not overlap, such as `status() === 'nope'` on `'idle' | 'busy'`, `count === label`, a comparison an outer `@if` made false, or an `@case` the `@switch` value never takes: TypeScript rejects them, with TS2367 and TS2678.
+- Relational operators, a comparison of a `boolean` with `true` or `false`, `typeof`, `in`, and tautologies across operands such as `a === 'x' || a !== 'x'`.
+- A `?.` after another `?.` of the same chain, such as the second one of `draft?.name?.length` with a `string` name: the type of `draft?.name` includes the `undefined` of the first.
+- Truthiness outside conditions, such as `[class.active]="settings"`.
+
+A condition always truthy because it is an object, or always `null` or `undefined`, is also reported by `strict-boolean-template-expressions`, as typescript-eslint's `strict-boolean-expressions` and `no-unnecessary-condition` both report it. `no-unnecessary-template-type-assertion` covers the same question for `!`.
 
 ### `no-non-reactive-template-reads`
 

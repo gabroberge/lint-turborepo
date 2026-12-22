@@ -17,6 +17,7 @@ export { isAny } from "./type/is-any";
 export { isAnyOrUnknown } from "./type/is-any-or-unknown";
 export { isCallable } from "./type/is-callable";
 export { isNullable } from "./type/is-nullable";
+export { isOpaque } from "./type/is-opaque";
 export { isReadonlyMapped } from "./type/is-readonly-mapped";
 export { isSubscribable } from "./type/is-subscribable";
 export { isThenable } from "./type/is-thenable";

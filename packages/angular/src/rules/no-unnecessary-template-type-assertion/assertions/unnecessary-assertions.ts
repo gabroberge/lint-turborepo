@@ -1,7 +1,5 @@
 import type { NonNullAssert } from "@angular/compiler";
-import type { TypeScript } from "@gabroberge/typescript-ast";
-import { hasStrictNullChecks, isNullable, unionConstituents } from "@gabroberge/typescript-ast";
-import type { Type } from "typescript";
+import { hasStrictNullChecks, isNullable, isOpaque } from "@gabroberge/typescript-ast";
 
 import type { TemplateContext } from "../../../workspace";
 import { typescript } from "../../../workspace";
@@ -21,19 +19,6 @@ export function unnecessaryAssertions(context: TemplateContext): UnnecessaryAsse
 	}
 
 	return templateAssertions(context.nodes).flatMap((assertion) => judged(context, assertion));
-}
-
-/**
- * Whether a type tells too little to judge an assertion on it: `any`,
- * `unknown`, a type parameter or its like, whose instantiation may be
- * nullish, and `never`, which holds no value.
- */
-function isOpaque(ts: TypeScript, type: Type): boolean {
-	const { Any, Instantiable, Never, Unknown } = ts.TypeFlags;
-
-	return unionConstituents(type).some(
-		(constituent) => (constituent.flags & (Any | Instantiable | Never | Unknown)) !== 0
-	);
 }
 
 /** The judgement of an assertion, or none when its operand may be nullish, is not judged or holds no value. */

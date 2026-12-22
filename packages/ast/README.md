@@ -48,6 +48,7 @@ propertyName(ts, flag.name);
 | `isAnyOrUnknown`      | Whether any value can be given to a type                           |
 | `isCallable`          | Whether a value of a type can be called                            |
 | `isNullable`          | Whether a value of a type may be `null` or `undefined`             |
+| `isOpaque`            | Whether a type tells too little to judge the values it holds       |
 | `hasStrictNullChecks` | Whether compiler options enable `strictNullChecks`                 |
 | `isSubscribable`      | Whether a value of a type has a callable `subscribe` member        |
 | `isThenable`          | Whether a value of a type has a callable `then` member             |
