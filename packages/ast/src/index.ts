@@ -1,11 +1,13 @@
 export { classDeclarationOf } from "./class/class-declaration-of";
 export { classDeclarations } from "./class/class-declarations";
 export { classFrom } from "./class/class-from";
+export { inheritsMember } from "./class/inherits-member";
 export { declaringTypeAlias } from "./declaration/declaring-type-alias";
 export { isDeclaredInPackage } from "./declaration/is-declared-in-package";
 export { hasModifier } from "./modifier/has-modifier";
 export { isExported } from "./modifier/is-exported";
 export { isStatic } from "./modifier/is-static";
+export { propertyAccessNames } from "./name/property-access-names";
 export { propertyName } from "./name/property-name";
 export { hasStrictNullChecks } from "./options/has-strict-null-checks";
 export { sourceFrom } from "./source/source-from";

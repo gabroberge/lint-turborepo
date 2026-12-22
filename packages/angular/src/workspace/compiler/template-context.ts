@@ -21,8 +21,11 @@ import { componentScope } from "./component-scope";
 import type { ImportableDirective } from "./importable-directives";
 import { importableDirectives } from "./importable-directives";
 import { inputAcceptedType } from "./input-accepted-type";
+import { isInputOutputOrQuery } from "./is-input-output-or-query";
+import { ownSourceFiles } from "./own-source-files";
 import { pipePurity } from "./pipe-purity";
 import { pipeResultType } from "./pipe-result-type";
+import { templateMembers } from "./template-members";
 import { variableUseType } from "./variable-use-type";
 
 /** What a component makes of a template: the same template file has one context per component that uses it. */
@@ -47,10 +50,18 @@ export interface TemplateContext {
 	compilerOptions: ts.CompilerOptions;
 	/** The name of the component class. */
 	component: string;
+	/** The declaration of the component class, in the program `checker` checks. */
+	declaration: ts.ClassDeclaration;
 	/** Every directive and component of the program that a component can import. */
 	importableDirectives: () => readonly ImportableDirective[];
 	/** Whether the member of the component class is one of its inputs, which Angular sets and checks the template for. */
 	isInput: (member: string) => boolean;
+	/**
+	 * Whether the member of the component class is one of its inputs,
+	 * outputs or queries, which Angular binds or sets from outside its
+	 * template.
+	 */
+	isInputOutputOrQuery: (member: string) => boolean;
 	/**
 	 * Whether `name` is a member of the component class that the type checker
 	 * lists on its instance type: an instance property, method or accessor,
@@ -73,11 +84,24 @@ export interface TemplateContext {
 	/** The compilation scope of the component, or `null` when Angular could not resolve it in full. */
 	scope: () => ComponentScope | null;
 	/**
+	 * The TypeScript files the project writes, in the program `checker`
+	 * checks: neither declaration files nor the files Angular adds to
+	 * type-check templates.
+	 */
+	sourceFiles: () => readonly ts.SourceFile[];
+	/**
 	 * What Angular resolved a node or an expression of `nodes` to: a member,
 	 * a template variable, a pipe, the directives of an element or those an
 	 * input or an output binds to. `null` when it resolved nothing.
 	 */
 	symbolOf: (node: AST | TmplAstNode) => AngularSymbol | null;
+	/**
+	 * The declarations of the members of the component class that its
+	 * template and the bindings and listeners of its `host` reference. Unlike
+	 * `nodes`, the whole template, inline or in a template file. A write is a
+	 * reference too.
+	 */
+	templateMembers: () => ReadonlySet<ts.Declaration>;
 	/** The TypeScript symbol that a symbol of `symbolOf` stands for, or `null` when it stands for none. */
 	tsSymbolOf: (symbol: AngularSymbol | BindingSymbol | ClassSymbol) => ts.Symbol | null;
 	/**
@@ -153,6 +177,7 @@ export function templateContext(
 		checker,
 		compilerOptions: program.getTsProgram().getCompilerOptions(),
 		component: component.name?.text ?? "",
+		declaration: component,
 		importableDirectives: () => importableDirectives(program),
 		isInput(member) {
 			const metadata = typeChecker.getDirectiveMetadata(component);
@@ -162,6 +187,7 @@ export function templateContext(
 
 			return metadata.inputs.getByClassPropertyName(member) !== null;
 		},
+		isInputOutputOrQuery: (member) => isInputOutputOrQuery(program, component, member),
 		isMember(name) {
 			memberNames ??= new Set(
 				checker.getPropertiesOfType(checker.getTypeAtLocation(component)).map((member) => member.name)
@@ -172,7 +198,9 @@ export function templateContext(
 		isPurePipe: (pipe) => pipePurity(program, component, pipe),
 		nodes,
 		scope: () => componentScope(program, component),
+		sourceFiles: () => ownSourceFiles(program),
 		symbolOf: (node) => typeChecker.getSymbolOfNode(node, component),
+		templateMembers: () => templateMembers(program, component),
 		tsSymbolOf: (symbol) => typeChecker.getTsSymbolOfSymbol(symbol),
 		typeAtUse,
 		typeOf

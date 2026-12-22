@@ -27,6 +27,7 @@ import { orderedSignalsRule } from "./rules/ordered-signals/ordered-signals";
 import { preferExhaustiveTemplateSwitchRule } from "./rules/prefer-exhaustive-template-switch/prefer-exhaustive-template-switch";
 import { preferImmutableResourceRule } from "./rules/prefer-immutable-resource/prefer-immutable-resource";
 import { preferProtectedOutputsRule } from "./rules/prefer-protected-outputs/prefer-protected-outputs";
+import { preferProtectedTemplateMembersRule } from "./rules/prefer-protected-template-members/prefer-protected-template-members";
 import { restrictTemplateInterpolationRule } from "./rules/restrict-template-interpolation/restrict-template-interpolation";
 import { restrictTemplatePlusOperandsRule } from "./rules/restrict-template-plus-operands/restrict-template-plus-operands";
 import { sortMetadataArraysRule } from "./rules/sort-metadata-arrays/sort-metadata-arrays";
@@ -66,6 +67,7 @@ const configuredPlugin = defineConfiguredPlugin("angular", [
 	preferExhaustiveTemplateSwitchRule,
 	preferImmutableResourceRule,
 	preferProtectedOutputsRule,
+	preferProtectedTemplateMembersRule,
 	restrictTemplateInterpolationRule,
 	restrictTemplatePlusOperandsRule,
 	sortMetadataArraysRule,

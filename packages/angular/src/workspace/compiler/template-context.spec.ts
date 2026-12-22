@@ -236,6 +236,57 @@ describe(templateContext, { timeout: 60_000 }, () => {
 		});
 	});
 
+	describe("declaration", () => {
+		it("gives the declaration of the component class", () => {
+			expect.assertions(1);
+
+			expect(contextOf("card.ts", "Card").declaration).toBe(fixtureClass("card.ts", "Card"));
+		});
+	});
+
+	describe("isInputOutputOrQuery", () => {
+		it.each([
+			["an input", "name"],
+			["an output", "saved"],
+			["a query", "field"]
+		])("tells %s of the component", (_name, member) => {
+			expect.assertions(1);
+
+			expect(contextOf("uses.ts", "Uses").isInputOutputOrQuery(member)).toBe(true);
+		});
+
+		it("does not tell a plain field", () => {
+			expect.assertions(1);
+
+			expect(contextOf("uses.ts", "Uses").isInputOutputOrQuery("label")).toBe(false);
+		});
+	});
+
+	describe("sourceFiles", () => {
+		it("gives the files the project writes", () => {
+			expect.assertions(1);
+
+			const names = contextOf("card.ts", "Card")
+				.sourceFiles()
+				.map((sourceFile) => sourceFile.fileName);
+
+			expect(names).toContain(`${workspaceFixture}/app/model.ts`);
+		});
+	});
+
+	describe("templateMembers", () => {
+		it("gives the members its whole template and its host reference, whatever nodes it was given", () => {
+			expect.assertions(1);
+
+			const context = templateContext(fixtureProgram(), fixtureClass("uses.ts", "Uses"), []);
+			const names = [...context.templateMembers()].map((member) =>
+				angularCompiler().ts.getNameOfDeclaration(member)?.getText()
+			);
+
+			expect(names).toContain("count");
+		});
+	});
+
 	describe("isMember", () => {
 		it.each([
 			["a property", "name"],

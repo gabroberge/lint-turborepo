@@ -1,0 +1,4 @@
+@let doubled = count() * 2; @for (item of items; track key(item)) {
+<p #label>{{ item }} {{ doubled }} {{ label.id }}</p>
+}
+<button (click)="flag = !flag; total = 1">{{ this.name() }} {{ opened() }}</button>

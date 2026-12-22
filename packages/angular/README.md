@@ -76,6 +76,7 @@ export default [angular.configs.recommended];
 | `angular/prefer-exhaustive-template-switch`      | no          | no  | error   | A template `@switch` over a finite set of values that misses one and has no `@default`          |
 | `angular/prefer-immutable-resource`              | yes         | yes | error   | A `resource` / `rxResource` field, or a `ResourceRef` annotation, that is not `readonly`        |
 | `angular/prefer-protected-outputs`               | yes         | yes | error   | An `output()` field, or an `OutputEmitterRef` annotation, that is not `protected`               |
+| `angular/prefer-protected-template-members`      | no          | no  | error   | A public component member that only the component's template uses outside the class             |
 | `angular/restrict-template-interpolation`        | no          | no  | error   | A template interpolation or template literal that converts an object or a function to text      |
 | `angular/restrict-template-plus-operands`        | no          | no  | error   | A template `+` whose operands make an ambiguous addition or concatenation                       |
 | `angular/sort-metadata-arrays`                   | yes         | yes | error   | A metadata array of `@NgModule`, `@Component` or `@Directive` that is not sorted                |
@@ -936,3 +937,41 @@ Not reported:
 - A package is known only once a file of the program imports from it. The directives of a package that no file imports from are not candidates.
 - Angular's private API, a class or an NgModule whose name starts with `ɵ`, is not a candidate, and a directive of an NgModule that does not export it is not either.
 - An event binding alone, such as `(appLongPress)="…"`, is not judged.
+
+### `prefer-protected-template-members`
+
+Reports a public member of a component, written with `public` or with no modifier, that the component's template or host bindings use and that nothing outside the class uses. The [Angular style guide](https://angular.dev/style-guide) asks for `protected` on members that only the template uses: they are not part of what parents, queries and tests reach. The compiler accepts any visibility.
+
+```ts
+@Component({
+	selector: "app-cart",
+	template: `
+		<p>{{ total() }}</p>
+		<button (click)="checkout()">Pay</button>
+	`
+})
+export class Cart {
+	readonly items = input.required<Item[]>();
+
+	readonly total = computed(() => sum(this.items()));
+
+	checkout(): void {}
+}
+// `total` and `checkout`: "Outside its class, only the component's template uses `total`: declare it `protected`,
+// as the Angular style guide recommends for template members."
+```
+
+The template is the whole template of the component, inline or in its template file, with its `host` bindings and listeners, `track` expressions, `@let` declarations, event listeners and two-way bindings. A name the template declares itself, such as a `@let` or a `#ref`, is not the member of the same name. The rule lints the component's TypeScript file and reports on the member's name; it is not in `configs.templates`. It errors by default, has no option and no fix: a visibility change can break a file the program does not hold.
+
+Not reported:
+
+- Inputs, outputs, models and queries, declared with `input()`, `model()`, `output()`, `outputFromObservable()`, `viewChild()` and the other query functions, with their decorators, or listed in the `inputs`, `outputs` and `queries` of the decorator. `prefer-protected-outputs` decides the visibility of outputs.
+- A decorated member, such as `@HostBinding` or `@HostListener`, a `static` member and an ES `#private` member.
+- A member marked `override`, or whose name a class or an interface the component extends or implements declares, such as `ngOnInit` of `OnInit`.
+- A member that a property access outside the class resolves to, in any file of the program: `cart().checkout()` after `viewChild(Cart)`, `inject(Cart).checkout()`, or `fixture.componentInstance.total` in a spec that the program holds. The files are read once per program.
+
+#### Limitations
+
+- Only components are judged, not directives.
+- A use from another component's template, through a `#ref` or an `exportAs`, is not seen, and neither is a use from a file outside the program, such as a spec that another `tsconfig` compiles, or a destructuring of the component.
+- A component that a library exports is used by consumers the program does not hold: turn the rule off for the public components of a library.

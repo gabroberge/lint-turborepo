@@ -57,5 +57,7 @@ propertyName(ts, flag.name);
 | `isMutableProperty`   | Whether a symbol is a property or variable assignable again        |
 | `declaringTypeAlias`  | The type alias that writes a call signature, or `undefined`        |
 | `isDeclaredInPackage` | Whether a node is written in a file of an installed package        |
+| `inheritsMember`      | Whether a class extends or implements a type with a member name    |
+| `propertyAccessNames` | The names that the property accesses under a node read or write    |
 
 `unionConstituents`, `hasStrictNullChecks`, `isAny`, `isCallable`, `isDeclaredInPackage`, `isSubscribable` and `isThenable` only read what they are given and take no TypeScript instance.
