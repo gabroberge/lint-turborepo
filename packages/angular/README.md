@@ -58,6 +58,7 @@ export default [angular.configs.recommended];
 | `angular/no-signal-writes-in-rendering-context`  | no          | no  | error   | A signal write that happens while a template renders                                            |
 | `angular/no-template-method-calls`               | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed             |
 | `angular/no-unnecessary-template-type-assertion` | no          | yes | error   | A `!` in a template on a value that is never `null` or `undefined` there                        |
+| `angular/no-unsafe-template-call`                | no          | no  | error   | A call of a template value typed `any`                                                          |
 | `angular/no-unsafe-template-member-access`       | no          | no  | error   | A member read from a template value typed `any`                                                 |
 | `angular/no-unstable-track-expression`           | no          | no  | error   | A `@for` key that is a new object each time, or a function that is not called                   |
 | `angular/no-unwrapped-template-async-values`     | no          | no  | error   | An observable or a promise that a template uses as a value without unwrapping it                |
@@ -452,6 +453,30 @@ Not reported:
 - `$any(x)`, which is how a template opts out of type-checking: what is read from it, or from a member of it, is not reported.
 
 The rule overlaps with `no-unsafe-template-call`, `no-unsafe-template-assignment` and `no-unsafe-template-argument`, which report what is done with a value typed `any`. On `payload.format()`, this rule reports `format` and `no-unsafe-template-call` reports the call, as their typescript-eslint counterparts do. Angular has no diagnostic for these reads, and `no-template-method-calls` leaves a callee typed `any` alone.
+
+### `no-unsafe-template-call`
+
+Reports a call that a component template makes of a value Angular types `any`: a call, a safe call (`?.()`) and a tagged template literal. It is the template counterpart of typescript-eslint's [`no-unsafe-call`](https://typescript-eslint.io/rules/no-unsafe-call/), which does not see templates. Such a call is unchecked: the callee may not be a function, its arguments are not verified and its result is `any` again.
+
+```html
+<!-- legacy: any -->
+<span>{{ legacy.format(total()) }}</span>
+<button (click)="legacy.save($event)">Save</button>
+<ng-template let-action><button (click)="action()">Run</button></ng-template>
+<!-- A value typed `any` is called, so neither the call nor its arguments are checked. Give the callee a type. -->
+```
+
+The type of the callee comes from Angular's type-checking of the template, so it is narrowed as the template narrows it. Rendering expressions, event handlers, the `track` of a `@for` and `host` bindings are all read, and the call is reported on its callee. A pipe is not a call: what it is given belongs to `no-unsafe-template-argument`.
+
+The rule is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates and host bindings in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and the callee is `any` for only some of them, the message names those components. The rule has no option and no fix.
+
+Not reported:
+
+- A callee typed `Function` or `unknown`.
+- A name Angular could not resolve: the compiler already reports it.
+- `$any(x)`, which is how a template opts out of type-checking: a call of it, or of a member of it, is not reported.
+
+`no-template-method-calls` leaves a callee typed `any` alone and does not read event handlers: this rule closes the first gap and adds the second. On `legacy.format()`, `no-unsafe-template-member-access` reports `format` and this rule reports the call, as their typescript-eslint counterparts do. Angular has no diagnostic for these calls.
 
 ### `no-non-reactive-template-reads`
 
