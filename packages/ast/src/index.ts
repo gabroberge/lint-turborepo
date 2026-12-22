@@ -13,6 +13,7 @@ export { computedKeySymbols } from "./symbol/computed-key-symbols";
 export type { Deprecation } from "./symbol/deprecation-of";
 export { deprecationOf } from "./symbol/deprecation-of";
 export { isMutableProperty } from "./symbol/is-mutable-property";
+export { isAny } from "./type/is-any";
 export { isCallable } from "./type/is-callable";
 export { isNullable } from "./type/is-nullable";
 export { isReadonlyMapped } from "./type/is-readonly-mapped";

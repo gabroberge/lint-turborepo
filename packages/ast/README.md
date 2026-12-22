@@ -43,6 +43,7 @@ propertyName(ts, flag.name);
 | `truthinessOf`        | The kinds of falsy and truthy values a type holds                |
 | `computedKeySymbols`  | The symbols that key a property written with a computed name     |
 | `deprecationOf`       | The `@deprecated` tag of what a symbol declares, or `null`       |
+| `isAny`               | Whether a type is `any`, not the type of an unresolved name      |
 | `isCallable`          | Whether a value of a type can be called                          |
 | `isNullable`          | Whether a value of a type may be `null` or `undefined`           |
 | `hasStrictNullChecks` | Whether compiler options enable `strictNullChecks`               |
@@ -53,4 +54,4 @@ propertyName(ts, flag.name);
 | `declaringTypeAlias`  | The type alias that writes a call signature, or `undefined`      |
 | `isDeclaredInPackage` | Whether a node is written in a file of an installed package      |
 
-`unionConstituents`, `hasStrictNullChecks`, `isCallable`, `isDeclaredInPackage`, `isSubscribable` and `isThenable` only read what they are given and take no TypeScript instance.
+`unionConstituents`, `hasStrictNullChecks`, `isAny`, `isCallable`, `isDeclaredInPackage`, `isSubscribable` and `isThenable` only read what they are given and take no TypeScript instance.

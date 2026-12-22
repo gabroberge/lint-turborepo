@@ -11,7 +11,7 @@ const canAccessTests: RuleMatcherFn = ({ fromFilePath, to }) => {
 
 export const config: SheriffConfig = {
 	depRules: {
-		noTag: ["noTag", "type:rule", "type:shared"],
+		noTag: ["noTag", "type:rule", "type:shared", canAccessTests],
 		root: ["noTag", "type:rule", "type:shared"],
 		"type:rule": ["noTag", "type:shared", canAccessTests],
 		"type:shared": [canAccessTests],

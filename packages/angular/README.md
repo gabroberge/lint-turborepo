@@ -58,6 +58,7 @@ export default [angular.configs.recommended];
 | `angular/no-signal-writes-in-rendering-context`  | no          | no  | error   | A signal write that happens while a template renders                                            |
 | `angular/no-template-method-calls`               | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed             |
 | `angular/no-unnecessary-template-type-assertion` | no          | yes | error   | A `!` in a template on a value that is never `null` or `undefined` there                        |
+| `angular/no-unsafe-template-member-access`       | no          | no  | error   | A member read from a template value typed `any`                                                 |
 | `angular/no-unstable-track-expression`           | no          | no  | error   | A `@for` key that is a new object each time, or a function that is not called                   |
 | `angular/no-unwrapped-template-async-values`     | no          | no  | error   | An observable or a promise that a template uses as a value without unwrapping it                |
 | `angular/ordered-computeds`                      | yes         | yes | error   | A group of `computed()` fields that is not sorted by name                                       |
@@ -422,6 +423,35 @@ Not reported:
 `@default never;` is Angular's own check: the compiler rejects a switch that misses a member. It relies on narrowing, so it does not work on a call or a signal read, as `@switch (status()) { … @default never; }`, which fails on a switch that has every case. This rule covers a switch with no `@default`, and leaves one with `@default never;` to the compiler. A `@case` that can never match is already a compiler error. [`require-switch-default`](https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin-template/docs/rules/require-switch-default.md) of `@angular-eslint/template` requires a `@default`, which hides a new member from this rule: a project that uses both gets no check of the members of a switch.
 
 The rule is typed and configured like [`strict-boolean-template-expressions`](#strict-boolean-template-expressions): it lints inline templates and template files through `configs.templates`, with the same projects and limitations. When components share a template file and the type differs, the message names the components that miss a value.
+
+### `no-unsafe-template-member-access`
+
+Reports a member that a component template reads from a value Angular types `any`: a property read, a safe read (`?.`) and a keyed read (`[key]`). It is the template counterpart of typescript-eslint's [`no-unsafe-member-access`](https://typescript-eslint.io/rules/no-unsafe-member-access/), which does not see templates. A value typed `any` turns the type-checking of everything read from it off, and neither `strictTemplates` nor Angular's extended diagnostics report it.
+
+```html
+<!-- payload: any; rows: Signal<any[]> -->
+<h2>{{ payload.user.name }}</h2>
+<!-- `user` is read from a value typed `any`, so the read is unchecked. Give the receiver a type. -->
+
+<p>{{ rows()[0].label }}</p>
+<!-- `label` is read from a value typed `any`, so the read is unchecked. Give the receiver a type. -->
+
+<ng-template let-row>{{ row.total }}</ng-template>
+<!-- `total`, as `row` has no typed context -->
+```
+
+The type of the receiver comes from Angular's type-checking of the template, so it is narrowed as the template narrows it. Rendering expressions, event handlers, the `track` of a `@for` and `host` bindings are all read. A property read is reported on the member name, and a keyed read on its brackets. Of a chain of reads from `any`, such as `payload.user.name`, only the first is reported, as typescript-eslint does: the others read from what it gave.
+
+The rule is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates and host bindings in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and the receiver is `any` for only some of them, the message names those components. The rule has no option and no fix.
+
+Not reported:
+
+- A member read from `unknown`, which the compiler rejects, or from a type that is `any` only nested, such as `any[]`: `rows()[0]` is read from a typed list.
+- A typed receiver read with a key typed `any`, such as `labels[payload.key]`: the key is where `any` is read, and that read is reported.
+- A name Angular could not resolve: the compiler already reports it.
+- `$any(x)`, which is how a template opts out of type-checking: what is read from it, or from a member of it, is not reported.
+
+The rule overlaps with `no-unsafe-template-call`, `no-unsafe-template-assignment` and `no-unsafe-template-argument`, which report what is done with a value typed `any`. On `payload.format()`, this rule reports `format` and `no-unsafe-template-call` reports the call, as their typescript-eslint counterparts do. Angular has no diagnostic for these reads, and `no-template-method-calls` leaves a callee typed `any` alone.
 
 ### `no-non-reactive-template-reads`
 
