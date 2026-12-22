@@ -1,4 +1,4 @@
-import type { ResponseInjection } from "./response-injection";
+import type { ResponseInjection } from "../../../response-injection";
 
 /**
  * The injection that leaves a handler to send its response itself: its first

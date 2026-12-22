@@ -1,9 +1,9 @@
 import type { Context, ESTree } from "@oxlint/plugins";
 
+import type { ResponseInjection } from "../../response-injection";
+import { responseInjections } from "../../response-injection";
 import { enablePassthrough } from "./fix/enable-passthrough";
 import { manualInjection } from "./injection/manual-injection";
-import type { ResponseInjection } from "./injection/response-injection";
-import { responseInjections } from "./injection/response-injections";
 import { ignoredValues } from "./return/ignored-values";
 
 export function checkHandler(context: Context, method: ESTree.MethodDefinition): void {

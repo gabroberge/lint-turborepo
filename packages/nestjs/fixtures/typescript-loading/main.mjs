@@ -14,10 +14,12 @@ const linter = new Linter({ configType: "flat", cwd: packageRoot });
 const loadedModules = createRequire(import.meta.url).cache;
 
 // Files of TypeScript projects in which no typed rule has anything to ask a program:
-// a class without a module, and a class whose parameters all name their token.
+// a class without a module, a class whose parameters all name their token, and a controller
+// whose handlers are decided by their decorators, their parameters or their written return type.
 const idleFiles = [
 	"no-unregistered-provider-exports/src/users/users.service.ts",
-	"no-uninjectable-parameter/enabled/src/tokens.facade.ts"
+	"no-uninjectable-parameter/enabled/src/tokens.facade.ts",
+	"prefer-no-content-response/project/src/decided.controller.ts"
 ];
 
 function typescriptIsLoaded() {

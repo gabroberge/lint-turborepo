@@ -17,6 +17,7 @@ import { noUnknownRouteParamRule } from "./rules/no-unknown-route-param/no-unkno
 import { noUnregisteredProviderExportsRule } from "./rules/no-unregistered-provider-exports/no-unregistered-provider-exports";
 import { noUnwrappedForwardRefTypeRule } from "./rules/no-unwrapped-forward-ref-type/no-unwrapped-forward-ref-type";
 import { orderedRoutesRule } from "./rules/ordered-routes/ordered-routes";
+import { preferNoContentResponseRule } from "./rules/prefer-no-content-response/prefer-no-content-response";
 import { requireRouteGuardRule } from "./rules/require-route-guard/require-route-guard";
 import { requireTestingModuleCloseRule } from "./rules/require-testing-module-close/require-testing-module-close";
 import { requireUploadedFileValidationRule } from "./rules/require-uploaded-file-validation/require-uploaded-file-validation";
@@ -38,6 +39,7 @@ const plugin: ConfiguredPlugin = defineConfiguredPlugin("nestjs", [
 	noUnregisteredProviderExportsRule,
 	noUnwrappedForwardRefTypeRule,
 	orderedRoutesRule,
+	preferNoContentResponseRule,
 	requireRouteGuardRule,
 	requireTestingModuleCloseRule,
 	requireUploadedFileValidationRule

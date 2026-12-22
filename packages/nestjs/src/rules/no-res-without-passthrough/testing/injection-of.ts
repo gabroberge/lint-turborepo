@@ -1,13 +1,12 @@
 import { callExpression, identifier } from "@gabroberge/oxlint-testing";
 
-import type { ResponseInjection } from "../injection/response-injection";
-import type { Passthrough } from "../passthrough/passthrough-of";
+import type { ResponseInjection } from "../../../response-injection";
 
 /** An injection by `decorator` into the parameter `parameter`. */
 export function injectionOf(
 	decorator: ResponseInjection["decorator"],
 	parameter: string,
-	passthrough: Passthrough = "off"
+	passthrough: ResponseInjection["passthrough"] = "off"
 ): ResponseInjection {
 	return { call: callExpression(identifier(decorator)), decorator, parameter, passthrough };
 }

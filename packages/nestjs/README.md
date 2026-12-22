@@ -59,6 +59,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/require-route-guard`               |             |            | warn    | An HTTP handler without a guard or a public marker, on it or on its controller    |
 | `nestjs/no-unregistered-provider-exports`  | yes         |            | error   | An entry of `exports` that the module neither provides nor imports                |
 | `nestjs/no-uninjectable-parameter`         | yes         |            | error   | A constructor parameter or `@Inject()` property whose type emits no class         |
+| `nestjs/prefer-no-content-response`        |             |            | warn    | An HTTP handler that returns nothing and declares no status                       |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -947,3 +948,66 @@ Limitations:
 - A rest parameter is not checked.
 - A managed class that the application builds itself with `new`, such as a filter, never goes through injection and is reported all the same.
 - `Module` classes, and classes registered as providers without a decorator, are not checked.
+
+### `nestjs/prefer-no-content-response`
+
+A handler that returns nothing still answers with the default status of its method. NestJS 12 on Express answers `200` for such a `GET` or `DELETE` handler and `201` for a `POST` one, with an empty body. `204 No Content` says the same thing accurately.
+
+```ts
+@Controller("users")
+export class UsersController {
+	@Delete(":id")
+	async remove(@Param("id") id: string): Promise<void> {
+		await this.users.remove(id);
+	}
+
+	@Post(":id/activate")
+	activate(@Param("id") id: string) {
+		this.users.activate(id);
+	}
+}
+```
+
+```
+`remove` returns no content but answers `200`. Declare the status: `@HttpCode(HttpStatus.NO_CONTENT)`.
+`activate` returns no content but answers `201`. Declare the status: `@HttpCode(HttpStatus.NO_CONTENT)`.
+```
+
+The rule checks the HTTP handlers of a `@Controller` class and reports, on its name, each handler whose return type, declared or inferred, is `void`, `undefined`, a promise of them or an alias of these, when the handler declares no status. `@HttpCode()` of `@nestjs/common` declares one whatever its value: a `202 Accepted` or a kept `200` is a choice.
+
+Nothing is reported for:
+
+- a handler that injects `@Res()`, `@Response()` or `@Next()`, with or without `passthrough`, since the status may be set on the response;
+- a handler under `@Redirect()`, `@Render()` or `@Sse()`;
+- a return type that can hold a value, such as `User | undefined`, `Promise<User | void>`, `null`, `any`, `unknown` or `Observable<void>`, whose emitted value decides;
+- `never` and `Promise<never>`, and a type that cannot be resolved.
+
+A handler with several HTTP method decorators is reported once, with the default status of the first, the one Nest routes. Under `@All()` the status is `200` whatever the method of the request.
+
+`@HttpCode()` applied through a composite decorator built with `applyDecorators` cannot be seen. The `statusDecorators` option lists the decorators that declare a status, by the name they are written with (`@NoContent`, `@NoContent()`, `@responses.NoContent()`):
+
+```js
+{
+	rules: {
+		"nestjs/prefer-no-content-response": [
+			"warn",
+			{
+				statusDecorators: ["NoContent"]
+			}
+		]
+	}
+}
+```
+
+An interceptor may turn the empty result into a body, and `204` would then be wrong. The rule cannot see global interceptors, which is the main reason it is a warning outside `recommended`: an application with such an envelope interceptor leaves it off.
+
+The return type is read from the `tsconfig.json` project that holds the file, the nearest one above it or a project it references. `typescript` is loaded and the program built the first time a handler is left that its decorators, its parameters and its written return type do not decide: a handler written with `string`, `User[]` or `Promise<string>` costs nothing. The linted text is the one read, unsaved edits included. The rule works the same under ESLint and Oxlint, without typed-linting configuration.
+
+Limitations:
+
+- Nothing is reported for a file that no `tsconfig.json` project holds.
+- A handler without a declared return type whose body always throws is inferred as `void` by TypeScript, and reported. Declare it `never`.
+- `null` is not reported, although Express sends an empty body for it as well.
+- `@ApiResponse()` and `@ApiNoContentResponse()` of `@nestjs/swagger` document a status and declare none: they are not read.
+- Resolvers, gateways and message handlers are not checked.
+- The statuses are asserted against NestJS 12 on Express in `src/rules/prefer-no-content-response/integration/`. Fastify was not checked.

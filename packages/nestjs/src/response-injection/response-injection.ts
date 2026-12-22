@@ -1,6 +1,6 @@
 import type { ESTree } from "@oxlint/plugins";
 
-import type { Passthrough } from "../passthrough/passthrough-of";
+import type { Passthrough } from "./passthrough-of";
 
 /** A handler parameter decorated with `@Res()`, `@Response()` or `@Next()`. */
 export interface ResponseInjection {
