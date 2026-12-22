@@ -8,7 +8,7 @@ import { literalProvider } from "./literal-provider";
 import type { ReadProviderEntry } from "./sourced-entry";
 
 const source = typedCode(
-	'import { Scope } from "@nestjs/common";',
+	'import { forwardRef, Scope } from "@nestjs/common";',
 	"class Mailer {}",
 	"class SmtpMailer {}",
 	"const rest = { useClass: SmtpMailer };",
@@ -17,6 +17,8 @@ const source = typedCode(
 	'export const useClass = { provide: "mailer", useClass: SmtpMailer };',
 	'export const useExisting = { provide: "mailer", useExisting: SmtpMailer };',
 	'export const useValue = { provide: "mailer", useValue: 1 };',
+	'export const forwardedExisting = { provide: "mailer", useExisting: forwardRef(() => Mailer) };',
+	'export const computedExisting = { provide: "mailer", useExisting: getToken(Mailer) };',
 	"export const classToken = { provide: Mailer, useClass: SmtpMailer, scope: Scope.TRANSIENT };",
 	"export const computedToken = { provide: getToken(Mailer), useClass: SmtpMailer };",
 	"declare function mailerClass(): typeof SmtpMailer;",
@@ -45,16 +47,41 @@ function provider(name: string): ReadProviderEntry | UnknownEntry {
 
 describe(literalProvider, () => {
 	describe("when the object substitutes its token", () => {
-		it.each(["useExisting", "useValue"] as const)("reads the token and %s", (use) => {
+		it("reads the token and useValue", () => {
 			expect.assertions(1);
 
-			expect(provider(use)).toStrictEqual({
+			expect(provider("useValue")).toStrictEqual({
+				alias: null,
 				implementation: null,
 				kind: "provider",
 				scope: null,
 				token: MAILER,
-				use
+				use: "useValue"
 			});
+		});
+
+		it("reads the token, useExisting and the token it names", () => {
+			expect.assertions(1);
+
+			expect(provider("useExisting")).toMatchObject({
+				alias: { kind: "declaration", name: "SmtpMailer" },
+				implementation: null,
+				kind: "provider",
+				token: MAILER,
+				use: "useExisting"
+			});
+		});
+
+		it("reads the token useExisting names behind forwardRef", () => {
+			expect.assertions(1);
+
+			expect(provider("forwardedExisting")).toMatchObject({ alias: { kind: "declaration", name: "Mailer" } });
+		});
+
+		it("leaves unknown the token of a useExisting that has no identity", () => {
+			expect.assertions(1);
+
+			expect(provider("computedExisting")).toMatchObject({ alias: { kind: "unknown" }, use: "useExisting" });
 		});
 
 		it("reads the token, useClass and the class it names", () => {

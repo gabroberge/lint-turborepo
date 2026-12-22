@@ -257,4 +257,23 @@ describe(buildModuleIndex, () => {
 			expect(index.registrations(USERS_SERVICE)).toStrictEqual([]);
 		});
 	});
+
+	describe("the provider objects that name a token with useExisting", () => {
+		it("gives the provider that is another name of a class, with the module that registers it", () => {
+			expect.assertions(1);
+
+			const clock = classToken("apps/api/src/standalone/standalone.module.ts", "Clock");
+			const standalone = classToken("apps/api/src/standalone/standalone.module.ts", "StandaloneModule");
+
+			expect(index.aliases(clock)).toMatchObject([
+				{ module: standalone, provider: { token: { name: "CLOCK" }, use: "useExisting" } }
+			]);
+		});
+
+		it("gives nothing for a class that useClass names", () => {
+			expect.assertions(1);
+
+			expect(index.aliases(classToken("apps/api/src/users/users.cache.ts", "UsersCache"))).toStrictEqual([]);
+		});
+	});
 });

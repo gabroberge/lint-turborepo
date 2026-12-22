@@ -16,6 +16,16 @@ export interface EntrySource {
 }
 
 /**
+ * What `useExisting` names, the token the provider object is another name
+ * of, written as the token or as `forwardRef(() => token)`: unknown when it
+ * has no known identity, `null` for a provider that supplies its token
+ * another way.
+ */
+export interface ProviderAlias {
+	alias: TokenIdentity | null;
+}
+
+/**
  * What `useClass` names, the class Nest instantiates for the token of the
  * provider object: unknown when it is not a name with a known identity,
  * `null` for a provider that supplies its token another way.
@@ -36,8 +46,9 @@ export interface ProviderScope {
  */
 export type ReadEntry = DynamicModuleEntry | ForwardReferenceEntry | ReadProviderEntry | ReferenceEntry | UnknownEntry;
 
-/** A provider object, with the scope it sets and the class it has Nest instantiate. */
-export type ReadProviderEntry = ProviderImplementation &
+/** A provider object, with the scope it sets, the class it has Nest instantiate and the token it is another name of. */
+export type ReadProviderEntry = ProviderAlias &
+	ProviderImplementation &
 	ProviderScope &
 	(FactoryProviderEntry | SubstitutionProviderEntry);
 

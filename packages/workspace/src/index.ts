@@ -1,6 +1,7 @@
 export { readText } from "./files/read-text";
 export type { WorkspaceFiles } from "./files/workspace-files";
 export { workspaceFiles } from "./files/workspace-files";
+export { packageEntrySources } from "./package/package-entry-sources";
 export type { ProjectWorkspace } from "./project-workspace";
 export { projectWorkspace } from "./project-workspace";
 export type { DependencySourceFiles } from "./project/dependency-source-files";

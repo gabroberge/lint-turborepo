@@ -33,7 +33,7 @@ function substitution(
 	use: "useClass" | "useExisting" | "useValue",
 	implementation: TokenIdentity | null
 ): SourcedEntry {
-	return { ...PLACE, implementation, kind: "provider", scope: null, token: USERS, use };
+	return { ...PLACE, alias: null, implementation, kind: "provider", scope: null, token: USERS, use };
 }
 
 describe(instantiatedTokens, () => {
@@ -88,6 +88,7 @@ describe(instantiatedTokens, () => {
 						substitution("useValue", null),
 						{
 							...PLACE,
+							alias: null,
 							implementation: null,
 							inject: EMPTY,
 							kind: "provider",

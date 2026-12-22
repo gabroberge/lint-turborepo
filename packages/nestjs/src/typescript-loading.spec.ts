@@ -22,6 +22,7 @@ describe("loading of typescript by the plugin", { timeout: 60_000 }, () => {
 		it.each([
 			["nestjs/no-unregistered-provider-exports", "no-unregistered-provider-exports/src/users/users.module.ts"],
 			["nestjs/no-uninjectable-parameter", "no-uninjectable-parameter/enabled/src/reported.facade.ts"],
+			["nestjs/no-unprovided-injectable", "no-unprovided-injectable/project/src/reported.ts"],
 			["nestjs/prefer-no-content-response", "prefer-no-content-response/project/src/reported.controller.ts"],
 			["nestjs/require-injectable-decorator", "require-injectable-decorator/project/src/reported.ts"]
 		])("loads typescript only once %s checks a file", (rule, checkedFile) => {

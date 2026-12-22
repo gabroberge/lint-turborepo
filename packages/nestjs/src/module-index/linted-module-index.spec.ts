@@ -57,6 +57,14 @@ describe(lintedModuleIndex, { timeout: 60_000 }, () => {
 			]);
 		});
 
+		it("gives the program the index is built from, which holds the linted file", () => {
+			expect.assertions(1);
+
+			const [found] = linted(WORKER_MODULE, SAVED);
+
+			expect(found?.reader.program.getSourceFile(WORKER_MODULE)?.text).toBe(SAVED);
+		});
+
 		it("gives the same index while nothing changes", () => {
 			expect.assertions(1);
 

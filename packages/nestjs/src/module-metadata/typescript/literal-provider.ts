@@ -10,6 +10,7 @@ import { providerShape } from "../policy/provider-shape";
 import { elementList } from "./element-list";
 import { expressionToken } from "./expression-token";
 import { injectElement } from "./inject-element";
+import { injectionToken } from "./injection-token";
 import type { ProgramReader } from "./program-reader";
 import type { ReadProviderEntry } from "./sourced-entry";
 
@@ -17,9 +18,9 @@ import type { ReadProviderEntry } from "./sourced-entry";
  * A provider object of a TypeScript program, the counterpart of
  * `providerEntry`: its `provide` token, the one of `useClass`,
  * `useExisting`, `useFactory` or `useValue` it has, the class `useClass`
- * names, the `inject` of a factory, and the scope it sets. Unknown when it
- * has a spread, a computed key, a method or an accessor, no `provide`, or not
- * exactly one of the four.
+ * names, the token `useExisting` names, the `inject` of a factory, and the
+ * scope it sets. Unknown when it has a spread, a computed key, a method or
+ * an accessor, no `provide`, or not exactly one of the four.
  */
 export function literalProvider(
 	reader: ProgramReader,
@@ -35,12 +36,20 @@ export function literalProvider(
 	const scope = providerScope(reader, properties);
 	const token = expressionToken(reader, shape.provide.value);
 	if (use !== "useFactory") {
-		return { implementation: providerImplementation(reader, properties), kind: "provider", scope, token, use };
+		return {
+			alias: providerAlias(reader, properties),
+			implementation: providerImplementation(reader, properties),
+			kind: "provider",
+			scope,
+			token,
+			use
+		};
 	}
 
 	const inject = properties.find((property) => property.key === "inject");
 
 	return {
+		alias: null,
 		implementation: null,
 		inject: elementList(reader, inject?.value, (element) => injectElement(reader, element)),
 		kind: "provider",
@@ -48,6 +57,15 @@ export function literalProvider(
 		token,
 		use
 	};
+}
+
+function providerAlias(reader: ProgramReader, properties: readonly StaticProperty[]): TokenIdentity | null {
+	const useExisting = properties.find((property) => property.key === "useExisting");
+	if (useExisting === undefined) {
+		return null;
+	}
+
+	return injectionToken(reader, useExisting.value);
 }
 
 function providerImplementation(reader: ProgramReader, properties: readonly StaticProperty[]): TokenIdentity | null {

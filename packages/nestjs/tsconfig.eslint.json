@@ -5,6 +5,8 @@
 		"incremental": false,
 		"noEmit": true,
 		"paths": {
+			"@acme/audit": ["./fixtures/no-unprovided-injectable/monorepo/packages/audit/src/index.ts"],
+			"@acme/billing": ["./fixtures/no-unprovided-injectable/monorepo/packages/billing/src/index.ts"],
 			"@app/shared": ["./fixtures/module-index/libs/shared/src"]
 		},
 		"rootDir": "../.."
