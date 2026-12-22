@@ -66,6 +66,23 @@ describe(templateContext, { timeout: 60_000 }, () => {
 		expect(contextOf("card.ts", "Card").checker).toBe(current.getTypeChecker());
 	});
 
+	describe("isInput", () => {
+		it("tells a member that Angular sets as an input of the component", () => {
+			expect.assertions(1);
+
+			expect(contextOf("card.ts", "Card").isInput("label")).toBe(true);
+		});
+
+		it.each([
+			["a member that is no input", "model"],
+			["a name the component does not declare", "missing"]
+		])("does not tell %s", (_name, member) => {
+			expect.assertions(1);
+
+			expect(contextOf("card.ts", "Card").isInput(member)).toBe(false);
+		});
+	});
+
 	describe("typeOf", () => {
 		it.each([
 			["a member of the component", "title", "WritableSignal<string>"],

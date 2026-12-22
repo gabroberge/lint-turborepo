@@ -11,6 +11,8 @@ export interface TemplateContext {
 	checker: ts.TypeChecker;
 	/** The name of the component class. */
 	component: string;
+	/** Whether the member of the component class is one of its inputs, which Angular sets and checks the template for. */
+	isInput: (member: string) => boolean;
 	/**
 	 * Whether the pipe a pipe expression of `nodes` applies is pure, from the
 	 * Angular metadata of the pipe. `null` when Angular resolved the name to
@@ -49,6 +51,14 @@ export function templateContext(
 	return {
 		checker: program.compiler.getCurrentProgram().getTypeChecker(),
 		component: component.name?.text ?? "",
+		isInput(member) {
+			const metadata = typeChecker.getDirectiveMetadata(component);
+			if (metadata === null) {
+				return false;
+			}
+
+			return metadata.inputs.getByClassPropertyName(member) !== null;
+		},
 		isPurePipe: (pipe) => pipePurity(program, component, pipe),
 		nodes,
 		symbolOf: (node) => typeChecker.getSymbolOfNode(node, component),

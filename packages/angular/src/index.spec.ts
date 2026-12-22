@@ -11,6 +11,7 @@ describe("angular plugin", () => {
 				"angular/no-async-pipe": "warn",
 				"angular/no-deprecated-template-api": "error",
 				"angular/no-impure-pipes": "error",
+				"angular/no-non-reactive-template-reads": "warn",
 				"angular/no-template-method-calls": "error",
 				"angular/strict-boolean-template-expressions": "error"
 			});

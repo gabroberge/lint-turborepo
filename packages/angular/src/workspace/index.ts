@@ -5,6 +5,7 @@ export { componentFindings } from "./component-findings";
 export { componentList } from "./component-list";
 export { isAsyncPipe } from "./is-async-pipe";
 export { parseSpan } from "./parse-span";
+export { PropertyReadCollector } from "./property-read-collector";
 export { sharedWorkspace } from "./shared-workspace";
 export { spanLocation } from "./span-location";
 export { templatePipes } from "./template-pipes";

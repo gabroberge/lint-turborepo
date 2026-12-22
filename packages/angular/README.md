@@ -53,6 +53,7 @@ export default [angular.configs.recommended];
 | `angular/no-async-pipe`                       | no          | no  | warn    | The `async` pipe of `@angular/common` in a component template, where a signal would do   |
 | `angular/no-deprecated-template-api`          | no          | no  | error   | A deprecated member, component, directive, pipe, input or output used in a template      |
 | `angular/no-impure-pipes`                     | no          | no  | error   | An impure pipe in a component template, such as `json` or a pipe with `pure: false`      |
+| `angular/no-non-reactive-template-reads`      | no          | no  | warn    | A template read of a mutable property that is not a signal                               |
 | `angular/no-template-method-calls`            | no          | no  | error   | A method call in a component template's bound expressions; signal reads are allowed      |
 | `angular/ordered-computeds`                   | yes         | yes | error   | A group of `computed()` fields that is not sorted by name                                |
 | `angular/ordered-injections`                  | yes         | yes | error   | A group of properties initialized with `inject()` that is not sorted by name             |
@@ -375,3 +376,40 @@ Not reported:
 - A class, style or attribute binding, such as `[class.active]="count()"`. Angular reads its truthiness, but it is no condition of the template.
 - The right operand of an `&&` or an `||` that is not itself a condition, such as `{{ name || fallback }}`, and the operands of `??`.
 - A project without `strictNullChecks`: its types do not say what may be `null` or `undefined`.
+
+### `no-non-reactive-template-reads`
+
+Reports a read of mutable state that a component template makes without a signal. Assigning such a property does not notify Angular by itself: the view shows the new value only when something else triggers change detection, such as an event listener of the template, a signal the template reads, or zone.js. A signal notifies Angular when it is set, so a template that reads it is refreshed for that reason alone.
+
+The rule is opinionated: it is for components whose state lives in signals. It warns by default. Turn it off where a plain property is intended.
+
+```ts
+export class Orders {
+	protected count = 0; // {{ count }} is reported
+	protected readonly state = { loading: false }; // {{ state.loading }} is reported on `loading`
+	protected readonly total = signal(0); // {{ total() }} is accepted
+	protected readonly limit = 10; // {{ limit }} is accepted
+}
+```
+
+The rule follows each chain of member reads from the component, such as `store.user.name`, and reports the first member that is a property which can be assigned again and holds plain data. The message names the path, as in `store.user`. What a name is comes from Angular's compiler and from its TypeScript declaration, in the project or in a dependency, not from how the expression is written.
+
+Not reported:
+
+- A signal, a Signal Forms field or a function: it is called to be read. A property that holds one is accepted whether or not it is `readonly`.
+- Data derived from a signal: `user().name`, and anything else a call, a pipe or a keyed read gives.
+- A constant: a `readonly` property, an enum member, a property of an object written `as const` or typed `Readonly<…>`, the `length` of a `readonly` array.
+- A name the template declares: a `@let`, an `@if` alias, a `@for` item and its variables, a `#reference`. The expression that gives it its value is checked.
+- An input of the component, such as an `@Input()` property: Angular sets it and checks the template.
+- The handler of an event binding, which does not render the template.
+
+A `readonly` property is a constant reference, so its content is checked through the properties read from it: `items.length` is reported for a `readonly items: Item[]`, and accepted for a `readonly items: readonly Item[]`.
+
+The rule is typed and configured like [`no-template-method-calls`](#no-template-method-calls): it lints inline templates and host bindings in the component's `.ts` file and template files through `configs.templates`, with the same projects and limitations. When components share a template file and a read is not reactive for only some of them, the message names those components.
+
+#### Limitations
+
+- A method and an accessor are not judged, whatever they read: `{{ total }}` is accepted for a `get total()` that returns a mutable field.
+- Iterating a mutable array held by a `readonly` property, as `@for (item of items; …)` does, is not reported, and neither are the properties of its items.
+- A keyed read, such as `items[0]` or `byId[id]`, is not judged, and neither is what is read from it.
+- A mutable property that holds an observable is reported, though `async` subscribes to it: make it `readonly`.

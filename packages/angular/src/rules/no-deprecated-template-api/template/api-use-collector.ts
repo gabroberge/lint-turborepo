@@ -1,14 +1,13 @@
 import type {
 	BindingPipe,
-	PropertyRead,
-	SafePropertyRead,
 	TmplAstBoundAttribute,
 	TmplAstBoundEvent,
 	TmplAstElement,
 	TmplAstTemplate,
 	TmplAstTextAttribute
 } from "@angular/compiler";
-import { CombinedRecursiveAstVisitor } from "@angular/compiler";
+
+import { PropertyReadCollector } from "../../../workspace";
 
 /**
  * Collects what may use an API in the template nodes and expressions it
@@ -16,14 +15,12 @@ import { CombinedRecursiveAstVisitor } from "@angular/compiler";
  * bindings, the elements and templates that directives match, the pipe
  * expressions and the property reads.
  */
-export class ApiUseCollector extends CombinedRecursiveAstVisitor {
+export class ApiUseCollector extends PropertyReadCollector {
 	public readonly bindings: (TmplAstBoundAttribute | TmplAstBoundEvent | TmplAstTextAttribute)[] = [];
 
 	public readonly hosts: (TmplAstElement | TmplAstTemplate)[] = [];
 
 	public readonly pipes: BindingPipe[] = [];
-
-	public readonly reads: (PropertyRead | SafePropertyRead)[] = [];
 
 	public override visitBoundAttribute(attribute: TmplAstBoundAttribute): void {
 		this.bindings.push(attribute);
@@ -43,16 +40,6 @@ export class ApiUseCollector extends CombinedRecursiveAstVisitor {
 	public override visitPipe(ast: BindingPipe, context: unknown): void {
 		this.pipes.push(ast);
 		super.visitPipe(ast, context);
-	}
-
-	public override visitPropertyRead(ast: PropertyRead, context: unknown): void {
-		this.reads.push(ast);
-		super.visitPropertyRead(ast, context);
-	}
-
-	public override visitSafePropertyRead(ast: SafePropertyRead, context: unknown): void {
-		this.reads.push(ast);
-		super.visitSafePropertyRead(ast, context);
 	}
 
 	public override visitTemplate(template: TmplAstTemplate): void {

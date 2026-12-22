@@ -1,8 +1,11 @@
 import { lines } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
+import type { ComponentContext } from "../../../testing/component-context";
+import { componentContext } from "../../../testing/component-context";
 import { templateConditions } from "../template/template-conditions";
-import { inlineContext } from "../testing/inline-context";
+import { componentSource } from "../testing/component-source";
+import { fixtureDir } from "../testing/fixture-dir";
 import { templateContexts } from "../testing/template-contexts";
 import { ngIfCondition } from "./ng-if-condition";
 
@@ -18,6 +21,11 @@ function bound(template: string): (string | null)[] {
 
 		return code.slice(condition.sourceSpan.start, condition.sourceSpan.end);
 	});
+}
+
+/** The template context of the component of the fixture project, written with `template` inline. */
+function inlineContext(template: string): ComponentContext {
+	return componentContext(componentSource(`template: \`${template}\``), `${fixtureDir}/component.ts`);
 }
 
 /** A component that does not import `NgIf`, with a directive of its own that takes an `ngIf` input. */

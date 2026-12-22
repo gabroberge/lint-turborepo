@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { inlineContext } from "../testing/inline-context";
+import type { ComponentContext } from "../../../testing/component-context";
+import { componentContext } from "../../../testing/component-context";
+import { componentSource } from "../testing/component-source";
+import { fixtureDir } from "../testing/fixture-dir";
 import { looseConditions } from "./loose-conditions";
+
+/** The template context of the component of the fixture project, written with `template` inline. */
+function inlineContext(template: string): ComponentContext {
+	return componentContext(componentSource(`template: \`${template}\``), `${fixtureDir}/component.ts`);
+}
 
 /** The loose conditions of `template`, each as the text the component file writes, its verdict and its type. */
 function loose(template: string): string[][] {
