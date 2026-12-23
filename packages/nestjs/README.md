@@ -57,6 +57,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/require-testing-module-close`      |             |            | warn    | A compiled testing module that the file never closes                              |
 | `nestjs/require-uploaded-file-validation`  |             |            | warn    | An uploaded file without a declared size limit or, on request, type validation    |
 | `nestjs/require-route-guard`               |             |            | warn    | An HTTP handler without a guard or a public marker, on it or on its controller    |
+| `nestjs/no-unregistered-provider-exports`  | yes         |            | error   | An entry of `exports` that the module neither provides nor imports                |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -734,3 +735,134 @@ Limitations:
 - Guards registered globally are not seen.
 - Handlers inherited from a base class are not checked, and neither are the handlers of a controller that extends a class.
 - Resolvers, gateways and message handlers are not checked.
+
+### `nestjs/no-unregistered-provider-exports`
+
+A module can only export what it provides or imports. With NestJS 12, `@Module({ providers: [A], exports: [B] })` fails at startup with `UnknownExportException`. The rule reports the entry in the editor, before the application is started.
+
+```ts
+import { UsersRepository } from "./users.repository";
+import { UsersService } from "./users.service";
+
+@Module({
+	providers: [UsersService],
+	exports: [UsersService, UsersRepository]
+})
+export class UsersModule {}
+```
+
+```
+`UsersRepository` is exported but is neither provided nor imported by `UsersModule`. Add it to `providers`, or remove the export.
+```
+
+An export is reported when its token is certain, no entry registers it, and every entry that could register it is certain: all of `providers`, and all of `imports` unless the token is a string, which cannot be a module class. An export is accepted when an entry of `providers` registers its token, or when it is a module class that `imports` holds. The spelling of a name is never used to guess what it is.
+
+Nest extends the metadata of `@Module` with the object a static method returns for the class, so the two are read together. An export of a returned object is looked up in the `providers` and `imports` of that object and of the decorator. An export of the decorator is looked up in those of the decorator and of every object the static methods return:
+
+```ts
+@Module({ providers: [ConnectionRegistry] })
+export class DatabaseModule {
+	static forRoot(options: DatabaseOptions): DynamicModule {
+		return {
+			module: DatabaseModule,
+			providers: [{ provide: DATABASE_OPTIONS, useValue: options }],
+			exports: [ConnectionRegistry, DATABASE_OPTIONS]
+		};
+	}
+}
+```
+
+#### In a TypeScript project
+
+When a `tsconfig.json` project holds the file, the rule reads the module with the program of that project, so a name is what it is bound to in whichever file declares it:
+
+- an imported class is that class, and two classes of the same name in two files are two tokens;
+- a class imported through a barrel or a re-export is the same token as the class imported directly;
+- a `const` holding a provider object is that provider, registered under its `provide`;
+- a `const` holding an array, written as the value of `providers` or spread into it, gives its elements;
+- a class or a token imported straight from an installed package is identified by that package.
+
+So the example above is reported, and these are accepted or reported for what the other files declare:
+
+```ts
+// cache.providers.ts
+export const CACHE: unique symbol = Symbol("cache");
+export const cacheProvider: Provider = { provide: CACHE, useClass: MemoryCache };
+
+// cache.module.ts
+@Module({ providers: [cacheProvider], exports: [CACHE] })
+export class CacheModule {}
+
+// orders.module.ts
+@Module({ imports: [DatabaseModule], exports: [DatabaseModule] })
+export class OrdersModule {}
+
+// invoices.module.ts: `Connection` is a provider of `DatabaseModule`, which is not re-exported
+@Module({ imports: [DatabaseModule], exports: [Connection] })
+export class InvoicesModule {}
+```
+
+The program is the one of the nearest `tsconfig.json` above the file, or of a project it references, with the text being linted, unsaved edits included. `typescript` is loaded and the program built the first time the rule meets a `@Module` class that writes an export; a file without one costs nothing. The rule works the same under ESLint and Oxlint, without typed-linting configuration.
+
+#### Without a project
+
+For a file that no `tsconfig.json` project holds, the rule reads the file alone and reports only what it establishes. The token of an entry is then certain for:
+
+- the `provide` of a provider object, whatever it is bound to: `{ provide: CACHE, useClass: MemoryCache }`;
+- a class or a `Symbol(…)` constant declared in the file, written by name;
+- a string, written as a literal or through a `const`;
+- `forwardRef(() => X)` where `X` is a class declared in the file.
+
+A name imported from another file and written alone, such as `UsersService` in `providers: [UsersService]`, is not certain: it may be bound to a class, but just as well to a provider object or to a dynamic module. A module that lists imported classes in `providers` is therefore not checked, and the first example is not reported.
+
+#### What is skipped
+
+Each of these was run against NestJS 12, in `src/rules/no-unregistered-provider-exports/integration/`.
+
+A call in `imports`, such as `ConfigModule.forRoot()` or a `const` holding one. The module it returns may be of any class, so beside one, only an export that is a string is checked:
+
+```ts
+@Module({
+	imports: [ConfigModule.forRoot()],
+	providers: [{ provide: "cache", useClass: MemoryCache }],
+	exports: ["cache", "cache options", UsersRepository]
+})
+export class CacheModule {}
+```
+
+`"cache options"` is reported, `UsersRepository` is not.
+
+A class that extends another. Nest reads from the base class each array the `@Module` of the subclass does not set, so this starts, and a class with a base class is not checked at all:
+
+```ts
+@Module({ providers: [{ provide: "cache", useClass: MemoryCache }] })
+export class BaseCacheModule {}
+
+@Module({ exports: ["cache"] })
+export class CacheModule extends BaseCacheModule {}
+```
+
+An object a static method returns for another class. Nest extends the metadata of that class with the object, so this starts when the `@Module` of `DatabaseModule` provides `"registry"`, and such an object is not checked:
+
+```ts
+@Module({})
+export class DatabaseFeatureModule {
+	static forFeature(): DynamicModule {
+		return { module: DatabaseModule, exports: ["registry"] };
+	}
+}
+```
+
+With `module: DatabaseFeatureModule`, the export of `"registry"` is reported.
+
+Nothing is reported either for:
+
+- `providers` or `imports` that cannot be read as a whole, when they could register the export: a call, a spread of a call, a variable that is not a `const` array, a provider object whose `provide` is not certain;
+- an export of the decorator when a static method may return metadata that cannot be read, such as one annotated `DynamicModule` that returns `buildModule(options)`;
+- an export whose token is not certain: a member of an object, a call, a `const` holding another name;
+- an export that the module does not write in its own `exports` array, such as an element of a `const` array.
+
+Limitations:
+
+- In a project, a value of an installed package that the file reaches through a barrel of the project is unknown, as is a token held by a `const` that is neither a string nor a `Symbol(…)`.
+- The first module file linted in a process pays for the TypeScript program of its project and for its type checker, once per project.
