@@ -1,3 +1,5 @@
+import { compareEnglish } from "@gabroberge/oxlint-estree";
+
 import type { ClassifiedChild } from "../child/classify-child";
 
 const GROUP_RANK = { property: 2, setup: 0, when: 1 } as const;
@@ -9,7 +11,7 @@ export function compareChildren(left: ClassifiedChild, right: ClassifiedChild): 
 	}
 
 	if (left.kind === "property" && right.kind === "property") {
-		return left.title.localeCompare(right.title);
+		return compareEnglish(left.title, right.title);
 	}
 
 	return 0;
