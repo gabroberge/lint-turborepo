@@ -1,6 +1,6 @@
 import type { SourceCode } from "@oxlint/plugins";
 
-import type { ResponseInjection } from "../injection/response-injection";
+import type { ResponseInjection } from "../response-injection";
 
 export interface InjectionSummary {
 	call: string;

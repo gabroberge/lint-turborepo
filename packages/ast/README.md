@@ -68,5 +68,7 @@ propertyName(ts, flag.name);
 | `staticProperties`        | The `key: value` properties of an object literal with a static key |
 | `returnedExpressions`     | What a function returns, nested functions left out                 |
 | `innermostAt`             | What a picker gives for the innermost node that covers a position  |
+| `awaitedReturnType`       | The return type of a function, inferred or not, promises unwrapped |
+| `isVoidOrUndefined`       | Whether the only value of a type is `undefined`                    |
 
-`unionConstituents`, `hasStrictNullChecks`, `innermostAt`, `isAny`, `isCallable`, `isDeclaredInPackage`, `isSubscribable` and `isThenable` only read what they are given and take no TypeScript instance.
+`unionConstituents`, `hasStrictNullChecks`, `awaitedReturnType`, `innermostAt`, `isAny`, `isCallable`, `isDeclaredInPackage`, `isSubscribable` and `isThenable` only read what they are given and take no TypeScript instance.

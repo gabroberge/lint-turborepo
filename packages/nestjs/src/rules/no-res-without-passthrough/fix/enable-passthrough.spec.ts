@@ -2,7 +2,7 @@ import { lintAndFix, singleRuleConfig } from "@gabroberge/oxlint-testing";
 import type { Rule } from "@oxlint/plugins";
 import { describe, expect, it } from "vitest";
 
-import { passthroughOf } from "../passthrough/passthrough-of";
+import { passthroughOf } from "../../../response-injection";
 import { enablePassthrough } from "./enable-passthrough";
 
 const probe: Rule = {

@@ -1,9 +1,9 @@
 import { lines, visitCode } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
-import type { InjectionSummary } from "../testing/injection-summary";
-import { injectionSummary } from "../testing/injection-summary";
 import { responseInjections } from "./response-injections";
+import type { InjectionSummary } from "./testing/injection-summary";
+import { injectionSummary } from "./testing/injection-summary";
 
 const COMMON_IMPORT = 'import { Body, Next, Res, Response } from "@nestjs/common";';
 

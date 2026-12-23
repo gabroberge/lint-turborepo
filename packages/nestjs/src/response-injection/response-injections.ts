@@ -1,9 +1,9 @@
 import { unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree, SourceCode } from "@oxlint/plugins";
 
-import { NEST_COMMON, nestDecorator } from "../../../nest-decorator";
-import type { Passthrough } from "../passthrough/passthrough-of";
-import { passthroughOf } from "../passthrough/passthrough-of";
+import { NEST_COMMON, nestDecorator } from "../nest-decorator";
+import type { Passthrough } from "./passthrough-of";
+import { passthroughOf } from "./passthrough-of";
 import type { ResponseInjection } from "./response-injection";
 
 /**
