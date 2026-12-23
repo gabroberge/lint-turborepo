@@ -4,6 +4,9 @@
 		"composite": false,
 		"incremental": false,
 		"noEmit": true,
+		"paths": {
+			"@app/shared": ["./fixtures/module-index/libs/shared/src"]
+		},
 		"rootDir": "../.."
 	},
 	"include": ["src/**/*.ts", "tsdown.config.ts", "vitest.config.ts"]

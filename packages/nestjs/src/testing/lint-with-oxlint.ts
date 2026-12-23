@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { oxlintBin } from "./oxlint-bin";
+import { oxlintConfig } from "./oxlint-config";
 import { packageRoot } from "./package-root";
 
 interface OxlintResult {
@@ -25,21 +26,7 @@ export function lintWithOxlint(rule: string, code: string, options?: readonly un
 	writeFileSync(file, code);
 	writeFileSync(
 		config,
-		JSON.stringify({
-			categories: {
-				correctness: "off",
-				nursery: "off",
-				pedantic: "off",
-				perf: "off",
-				restriction: "off",
-				style: "off",
-				suspicious: "off"
-			},
-			jsPlugins: [join(packageRoot, "dist/index.mjs")],
-			rules: {
-				[`nestjs/${rule}`]: ruleEntry(options)
-			}
-		})
+		oxlintConfig(join(packageRoot, "dist/index.mjs"), { [`nestjs/${rule}`]: ruleEntry(options) })
 	);
 
 	try {

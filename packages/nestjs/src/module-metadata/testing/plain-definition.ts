@@ -1,9 +1,8 @@
-import type { LocatedEntry } from "../estree/located-entry";
 import type { ModuleDefinition } from "../model/module-definition";
 import { plainMetadata } from "./plain-metadata";
 
-/** A located module definition reduced to the model, without its nodes. */
-export function plainDefinition(definition: ModuleDefinition<LocatedEntry>): ModuleDefinition {
+/** A module definition of any reader reduced to the model, without what the reader adds to its entries. */
+export function plainDefinition(definition: ModuleDefinition): ModuleDefinition {
 	return {
 		decorator: plainMetadata(definition.decorator),
 		dynamic: definition.dynamic.map((metadata) => plainMetadata(metadata)),

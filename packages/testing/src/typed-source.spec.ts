@@ -38,6 +38,37 @@ describe(typedSource, () => {
 		});
 	});
 
+	describe("the nodes of the source", () => {
+		const { declarationOf, initializerOf, program } = typedSource(
+			lines("export class Box { size = 2; }", "export const count = 1 + 1;"),
+			fileName
+		);
+
+		it("gives a top-level declaration by name", () => {
+			expect.assertions(1);
+
+			expect(declarationOf("Box").getText()).toBe("export class Box { size = 2; }");
+		});
+
+		it("gives the initializer of a top-level variable", () => {
+			expect.assertions(1);
+
+			expect(initializerOf("count").getText()).toBe("1 + 1");
+		});
+
+		it("throws for the initializer of a declaration that is not a variable", () => {
+			expect.assertions(1);
+
+			expect(() => initializerOf("Box")).toThrow("Box is not a variable with an initializer");
+		});
+
+		it("gives the program that holds the source", () => {
+			expect.assertions(1);
+
+			expect(program.getSourceFile(fileName)).toBe(declarationOf("Box").getSourceFile());
+		});
+	});
+
 	describe("compiler options", () => {
 		it("includes the DOM library by default", () => {
 			expect.assertions(1);

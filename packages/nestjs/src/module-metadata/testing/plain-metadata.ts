@@ -1,11 +1,10 @@
-import type { LocatedEntry } from "../estree/located-entry";
 import type { MetadataList } from "../model/metadata-list";
 import type { ModuleEntry } from "../model/module-entry";
 import type { ModuleMetadata } from "../model/module-metadata";
 import { plainEntry } from "./plain-entry";
 
-/** Located metadata reduced to the model, without its nodes. */
-export function plainMetadata(metadata: ModuleMetadata<LocatedEntry>): ModuleMetadata {
+/** Metadata of any reader reduced to the model, without what the reader adds to its entries. */
+export function plainMetadata(metadata: ModuleMetadata): ModuleMetadata {
 	return {
 		controllers: plainList(metadata.controllers),
 		exports: plainList(metadata.exports),
@@ -14,6 +13,6 @@ export function plainMetadata(metadata: ModuleMetadata<LocatedEntry>): ModuleMet
 	};
 }
 
-function plainList(list: MetadataList<LocatedEntry>): MetadataList<ModuleEntry> {
+function plainList(list: MetadataList<ModuleEntry>): MetadataList<ModuleEntry> {
 	return { entries: list.entries.map((entry) => plainEntry(entry)), resolved: list.resolved };
 }

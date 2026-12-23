@@ -2,14 +2,11 @@ import { isInlineFunction, staticProperties, unwrapExpression } from "@gabroberg
 import type { FunctionNode } from "@gabroberge/oxlint-estree";
 import type { ESTree, SourceCode } from "@oxlint/plugins";
 
+import { providerShape } from "../policy/provider-shape";
 import { injectedToken } from "./injected-token";
 import type { LocatedProviderEntry, LocatedUnknownEntry } from "./located-entry";
 import { readList } from "./read-list";
 import { tokenIdentityOf } from "./token-identity-of";
-
-const SUBSTITUTION_KEYS = ["useClass", "useExisting", "useValue"] as const;
-
-const USE_KEYS = new Set<string>([...SUBSTITUTION_KEYS, "useFactory"]);
 
 /**
  * A provider object: its `provide` token and the one of `useClass`,
@@ -24,37 +21,36 @@ export function providerEntry(
 	object: ESTree.ObjectExpression
 ): LocatedProviderEntry | LocatedUnknownEntry {
 	const properties = staticProperties(object);
-	const provide = properties.find((property) => property.key === "provide");
-	const [use, ...otherUses] = properties.filter((property) => USE_KEYS.has(property.key));
-	if (
-		provide === undefined ||
-		use === undefined ||
-		otherUses.length > 0 ||
-		properties.length !== object.properties.length
-	) {
+	const shape = providerShape(properties, object.properties.length);
+	if (shape === null) {
 		return { kind: "unknown", node: object };
 	}
 
+	const { provide, use } = shape;
 	const token = tokenIdentityOf(sourceCode, provide.value);
-	const substitution = SUBSTITUTION_KEYS.find((key) => key === use.key);
-	if (substitution !== undefined) {
-		return { kind: "provider", node: object, provide: provide.value, token, use: substitution };
+	if (use !== "useFactory") {
+		return { kind: "provider", node: object, provide: provide.value, token, use };
 	}
 
+	const factory = properties.find((property) => property.key === use);
 	const inject = properties.find((property) => property.key === "inject");
 
 	return {
-		factory: inlineFunction(use.value),
+		factory: inlineFunction(factory?.value),
 		inject: readList(inject?.value, (element) => injectedToken(sourceCode, element)),
 		kind: "provider",
 		node: object,
 		provide: provide.value,
 		token,
-		use: "useFactory"
+		use
 	};
 }
 
-function inlineFunction(value: ESTree.Expression): FunctionNode | null {
+function inlineFunction(value: ESTree.Expression | undefined): FunctionNode | null {
+	if (value === undefined) {
+		return null;
+	}
+
 	const node = unwrapExpression(value);
 	if (!isInlineFunction(node)) {
 		return null;

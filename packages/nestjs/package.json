@@ -45,6 +45,8 @@
 	"dependencies": {
 		"@gabroberge/oxlint-estree": "workspace:*",
 		"@gabroberge/oxlint-plugin": "workspace:*",
+		"@gabroberge/typescript-ast": "workspace:*",
+		"@gabroberge/typescript-workspace": "workspace:*",
 		"@oxlint/plugins": "^1.86.0"
 	},
 	"devDependencies": {
@@ -55,6 +57,10 @@
 		"@nestjs/testing": "^12.0.0",
 		"@swc/core": "^1.16.31",
 		"oxlint": "^1.86.0",
-		"reflect-metadata": "^0.2.2"
+		"reflect-metadata": "^0.2.2",
+		"typescript": "6.0.3"
+	},
+	"peerDependencies": {
+		"typescript": ">=5.0"
 	}
 }
