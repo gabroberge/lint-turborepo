@@ -84,6 +84,8 @@ traverse(program, (child) => {
 | `asArray`                         | The value itself when it is an array, otherwise an array that holds it                    |
 | `arrayPropertyKey`                | The static key of the property whose array literal lists a node, or `null`                |
 | `listItemRemovalRange`            | The range that removes one item and one comma from a comma-separated list                 |
+| `arrayElementRemovalRange`        | The range that removes an element of an array literal with one comma, read from tokens    |
+| `arrayPropertyInsertion`          | The position and text that append an element to the array a property of an object holds   |
 | `reorderRewrite`                  | One replacement that writes consecutive nodes as ordered groups split by blank lines      |
 
 ### Comments
@@ -121,6 +123,7 @@ traverse(program, (child) => {
 | `isGlobalUndefined`           | Whether a scope sees the global `undefined`                                          |
 | `isGlobalReference`           | Whether an identifier reads a global, with no declaration of the file binding it     |
 | `constantInitializer`         | The initializer of the `const` a name refers to, declared before it in the file      |
+| `declaredClass`               | The class of the file that alone binds a name where it is written, or `null`         |
 | `isParameterOf`               | Whether an identifier refers to a parameter of a function, with nothing shadowing it |
 | `declaredAnnotation`          | The type annotation on the declaration of a variable, a parameter or a `this` field  |
 
