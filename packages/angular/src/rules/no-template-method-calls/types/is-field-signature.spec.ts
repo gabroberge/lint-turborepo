@@ -3,11 +3,10 @@ import { describe, expect, it } from "vitest";
 import { stateSource } from "../testing/state-source";
 import { isFieldSignature } from "./is-field-signature";
 
-const { typeOf } = stateSource;
-
 /** Whether each call signature of a declaration of the state source is a field signature. */
 function fieldSignatures(declaration: string): boolean[] {
-	return typeOf(declaration)
+	return stateSource()
+		.typeOf(declaration)
 		.getCallSignatures()
 		.map((signature) => isFieldSignature(signature));
 }

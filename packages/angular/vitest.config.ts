@@ -5,7 +5,12 @@ import rootConfig from "../../vitest.config.ts";
 
 const config: ViteUserConfig = mergeConfig(
 	rootConfig,
-	defineConfig({ test: { globalSetup: ["./src/testing/ensure-plugin-build.ts"] } })
+	defineConfig({
+		test: {
+			globalSetup: ["./src/testing/ensure-plugin-build.ts"],
+			setupFiles: ["./src/testing/release-suite-scoped.ts"]
+		}
+	})
 );
 
 export default config;
