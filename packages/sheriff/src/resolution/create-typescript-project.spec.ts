@@ -1,5 +1,6 @@
 import type { FileTree } from "@gabroberge/oxlint-testing";
 import { createFileTree } from "@gabroberge/oxlint-testing";
+import ts from "typescript";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { createTypeScriptProject } from "./create-typescript-project";
@@ -21,7 +22,7 @@ describe(createTypeScriptProject, () => {
 				"tsconfig.json": JSON.stringify({ compilerOptions: { baseUrl: "src" } })
 			});
 
-			const project = createTypeScriptProject(tree.path("tsconfig.json"));
+			const project = createTypeScriptProject(ts, tree.path("tsconfig.json"));
 
 			expect(
 				project.resolveModule("shared/value", tree.path("src/main.ts")).resolvedModule?.resolvedFileName
@@ -40,7 +41,7 @@ describe(createTypeScriptProject, () => {
 				"tsconfig.json": JSON.stringify({ compilerOptions: { paths: { "@value": ["src/value.ts"] } } })
 			});
 
-			const project = createTypeScriptProject(tree.path("tsconfig.json"));
+			const project = createTypeScriptProject(ts, tree.path("tsconfig.json"));
 
 			expect(project.resolveModule("@value", tree.path("src/main.ts")).resolvedModule).toBeUndefined();
 		});

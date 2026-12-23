@@ -1,5 +1,6 @@
 import type { FileTree } from "@gabroberge/oxlint-testing";
 import { createFileTree, lines } from "@gabroberge/oxlint-testing";
+import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { evaluateConfigFile } from "./evaluate-config-file";
@@ -25,7 +26,7 @@ describe(evaluateConfigFile, () => {
 		it("returns the config export, types and functions included", () => {
 			expect.assertions(1);
 
-			expect(evaluateConfigFile(tree.path("sheriff.config.ts"))).toStrictEqual({
+			expect(evaluateConfigFile(ts, tree.path("sheriff.config.ts"))).toStrictEqual({
 				depRules: { "*": expect.any(Function) as unknown }
 			});
 		});
@@ -42,7 +43,7 @@ describe(evaluateConfigFile, () => {
 		it("resolves the import from the config's directory", () => {
 			expect.assertions(1);
 
-			expect(evaluateConfigFile(tree.path("sheriff.config.ts"))).toStrictEqual({ depRules: { root: "*" } });
+			expect(evaluateConfigFile(ts, tree.path("sheriff.config.ts"))).toStrictEqual({ depRules: { root: "*" } });
 		});
 	});
 
@@ -54,7 +55,7 @@ describe(evaluateConfigFile, () => {
 		it("returns undefined", () => {
 			expect.assertions(1);
 
-			expect(evaluateConfigFile(tree.path("sheriff.config.ts"))).toBeUndefined();
+			expect(evaluateConfigFile(ts, tree.path("sheriff.config.ts"))).toBeUndefined();
 		});
 	});
 });

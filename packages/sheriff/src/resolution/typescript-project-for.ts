@@ -1,4 +1,5 @@
 import { turnCache } from "../cache";
+import type { TypeScript } from "../typescript";
 import { createTypeScriptProject } from "./create-typescript-project";
 import type { TypeScriptProject } from "./typescript-project";
 
@@ -7,14 +8,14 @@ import type { TypeScriptProject } from "./typescript-project";
 const projects = turnCache<string, TypeScriptProject>();
 
 /** The project configured by `tsConfigPath`, built once per config file and event-loop turn. */
-export function typeScriptProjectFor(tsConfigPath: string): TypeScriptProject {
+export function typeScriptProjectFor(ts: TypeScript, tsConfigPath: string): TypeScriptProject {
 	const cached = projects.get(tsConfigPath);
 
 	if (cached !== undefined) {
 		return cached;
 	}
 
-	const project = createTypeScriptProject(tsConfigPath);
+	const project = createTypeScriptProject(ts, tsConfigPath);
 
 	projects.set(tsConfigPath, project);
 

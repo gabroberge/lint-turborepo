@@ -1,5 +1,6 @@
 import { dirname, join } from "node:path";
 
+import type { TypeScript } from "../typescript";
 import { aliasTarget } from "./alias-target";
 import { extendedConfigPath } from "./extended-config-path";
 import { readTsConfig } from "./read-ts-config";
@@ -18,14 +19,14 @@ export interface TsConfigContext {
  *
  * As in Sheriff, a config further up the chain overrides the aliases of the configs that extend it.
  */
-export function tsConfigContext(tsConfigPath: string): TsConfigContext {
+export function tsConfigContext(ts: TypeScript, tsConfigPath: string): TsConfigContext {
 	const paths: Record<string, string> = {};
 	let baseUrl: string | undefined = undefined;
 	let currentPath = tsConfigPath;
 
 	for (;;) {
 		const directory = dirname(currentPath);
-		const config = readTsConfig(currentPath);
+		const config = readTsConfig(ts, currentPath);
 		const compilerOptions = config.compilerOptions ?? {};
 
 		if (baseUrl === undefined && compilerOptions.baseUrl !== undefined && compilerOptions.baseUrl !== "") {
@@ -40,6 +41,6 @@ export function tsConfigContext(tsConfigPath: string): TsConfigContext {
 			return { baseUrl, paths, rootDirectory: directory };
 		}
 
-		currentPath = extendedConfigPath(tsConfigPath, currentPath, config.extends, paths);
+		currentPath = extendedConfigPath(ts, tsConfigPath, currentPath, config.extends, paths);
 	}
 }

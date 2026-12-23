@@ -1,5 +1,6 @@
 import type { FileTree } from "@gabroberge/oxlint-testing";
 import { createFileTree, lines } from "@gabroberge/oxlint-testing";
+import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createTypeScriptProject } from "../resolution";
@@ -26,9 +27,9 @@ describe(fileImports, () => {
 			'import "./logo.svg";',
 			'import "node:fs";'
 		);
-		const project = createTypeScriptProject(tree.path("tsconfig.json"));
+		const project = createTypeScriptProject(ts, tree.path("tsconfig.json"));
 
-		expect(fileImports(tree.path("src/main.ts"), content, project, ["svg"])).toStrictEqual({
+		expect(fileImports(ts, tree.path("src/main.ts"), content, project, ["svg"])).toStrictEqual({
 			importedPaths: [tree.path("src/value.ts"), tree.path("src/value.ts")],
 			rawImportByPath: new Map([[tree.path("src/value.ts"), "./value.ts"]]),
 			unresolvableImports: new Set(["./missing", "node:fs"])

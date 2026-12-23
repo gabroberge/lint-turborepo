@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname } from "node:path";
 import { compileFunction } from "node:vm";
-import ts from "typescript";
 
+import type { TypeScript } from "../typescript";
 import type { UserConfig } from "./user-config";
 
 interface CommonJsModule {
@@ -19,7 +19,7 @@ type CommonJsWrapper = (
 ) => void;
 
 /** The `config` export of `configFile`, transpiled to CommonJS and run like Sheriff does. */
-export function evaluateConfigFile(configFile: string): UserConfig | undefined {
+export function evaluateConfigFile(ts: TypeScript, configFile: string): UserConfig | undefined {
 	const { outputText } = ts.transpileModule(readFileSync(configFile, "utf8"), {
 		compilerOptions: { module: ts.ModuleKind.CommonJS }
 	});

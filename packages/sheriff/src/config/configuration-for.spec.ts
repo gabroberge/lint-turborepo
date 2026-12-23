@@ -1,6 +1,7 @@
 import type { FileTree } from "@gabroberge/oxlint-testing";
 import { createFileTree, nextTurn } from "@gabroberge/oxlint-testing";
 import { writeFileSync } from "node:fs";
+import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import type { Configuration } from "./configuration";
@@ -21,7 +22,7 @@ describe(configurationFor, () => {
 		let first: Configuration;
 
 		beforeEach(() => {
-			first = configurationFor(tree.root);
+			first = configurationFor(ts, tree.root);
 			writeFileSync(tree.path("sheriff.config.ts"), "export const config = { excludeRoot: false };");
 		});
 
@@ -29,7 +30,7 @@ describe(configurationFor, () => {
 			expect.assertions(2);
 
 			expect(first.excludeRoot).toBe(true);
-			expect(configurationFor(tree.root)).toBe(first);
+			expect(configurationFor(ts, tree.root)).toBe(first);
 		});
 
 		it("reads the changed config in the next turn", async () => {
@@ -37,7 +38,7 @@ describe(configurationFor, () => {
 
 			await nextTurn();
 
-			expect(configurationFor(tree.root).excludeRoot).toBe(false);
+			expect(configurationFor(ts, tree.root).excludeRoot).toBe(false);
 		});
 	});
 });

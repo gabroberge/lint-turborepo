@@ -1,5 +1,6 @@
 import type { FileTree } from "@gabroberge/oxlint-testing";
 import { createFileTree } from "@gabroberge/oxlint-testing";
+import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import type { TypeScriptProject } from "../resolution";
@@ -19,7 +20,7 @@ describe(resolveImport, () => {
 			"node_modules/library/package.json": JSON.stringify({ name: "library", types: "index.d.ts" }),
 			"outside.ts": ""
 		});
-		project = createTypeScriptProject(tree.path("app/tsconfig.json"));
+		project = createTypeScriptProject(ts, tree.path("app/tsconfig.json"));
 	});
 
 	afterEach(() => {
