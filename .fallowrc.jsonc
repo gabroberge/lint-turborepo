@@ -11,13 +11,17 @@
 	"ignorePatterns": ["packages/*/fixtures/**"],
 	// The Angular plugin's tests compile their component sources against these packages,
 	// which only the linted fixture code imports.
-	// The same holds for `@nestjs/testing`, which only a fixture the NestJS plugin's tests run imports.
+	// The same holds for `@nestjs/testing`, `@nestjs/passport` and `@nestjs/schedule`, which only fixtures
+	// the NestJS plugin's tests run import, and for `passport`, which `@nestjs/passport` loads.
 	"ignoreDependencies": [
 		"@angular/common",
 		"@angular/core",
 		"@angular/forms",
 		"@angular/router",
+		"@nestjs/passport",
+		"@nestjs/schedule",
 		"@nestjs/testing",
+		"passport",
 		"rxjs"
 	],
 	"duplicates": {

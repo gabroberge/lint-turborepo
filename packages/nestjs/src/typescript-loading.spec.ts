@@ -25,6 +25,7 @@ describe("loading of typescript by the plugin", { timeout: 60_000 }, () => {
 				"nestjs/no-multiple-provider-registrations",
 				"no-multiple-provider-registrations/project/src/reported.module.ts"
 			],
+			["nestjs/no-request-scope-in-singleton-host", "no-request-scope-in-singleton-host/project/src/reported.ts"],
 			["nestjs/no-unregistered-provider-exports", "no-unregistered-provider-exports/src/users/users.module.ts"],
 			["nestjs/no-uninjectable-parameter", "no-uninjectable-parameter/enabled/src/reported.facade.ts"],
 			["nestjs/no-unprovided-injectable", "no-unprovided-injectable/project/src/reported.ts"],
