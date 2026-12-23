@@ -1,6 +1,5 @@
-import ts from "typescript";
-
 import type { TypeScriptProject } from "../resolution";
+import type { TypeScript } from "../typescript";
 import { hasIgnoredExtension } from "./has-ignored-extension";
 import { resolveImport } from "./resolve-import";
 
@@ -19,6 +18,7 @@ export interface FileImports {
 
 /** Resolve every import of `content`, written in `file`, except those with an ignored extension. */
 export function fileImports(
+	ts: TypeScript,
 	file: string,
 	content: string,
 	project: TypeScriptProject,

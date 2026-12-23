@@ -6,6 +6,7 @@ import { configurationFor } from "../config";
 import type { TypeScriptProject } from "../resolution";
 import { typeScriptProjectFor } from "../resolution";
 import { nearestTsConfig } from "../tsconfig";
+import type { TypeScript } from "../typescript";
 
 export interface ProjectContext {
 	configuration: Configuration;
@@ -13,7 +14,7 @@ export interface ProjectContext {
 }
 
 /** The TypeScript project and Sheriff configuration `file` belongs to. Like Sheriff, `file` must exist on disk. */
-export function projectContext(file: string): ProjectContext {
+export function projectContext(ts: TypeScript, file: string): ProjectContext {
 	if (!isAbsolute(file)) {
 		throw new Error(`FsPath: ${file} is not absolute`);
 	}
@@ -22,7 +23,7 @@ export function projectContext(file: string): ProjectContext {
 		throw new Error(`FsPath: ${file} does not exist`);
 	}
 
-	const project = typeScriptProjectFor(nearestTsConfig(file));
+	const project = typeScriptProjectFor(ts, nearestTsConfig(file));
 
-	return { configuration: configurationFor(project.rootDirectory), project };
+	return { configuration: configurationFor(ts, project.rootDirectory), project };
 }

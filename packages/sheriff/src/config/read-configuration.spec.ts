@@ -1,5 +1,6 @@
 import type { FileTree } from "@gabroberge/oxlint-testing";
 import { createFileTree } from "@gabroberge/oxlint-testing";
+import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { defaultConfiguration } from "./default-configuration";
@@ -20,7 +21,10 @@ describe(readConfiguration, () => {
 		it("returns the defaults, marked as missing", () => {
 			expect.assertions(1);
 
-			expect(readConfiguration(tree.root)).toStrictEqual({ ...defaultConfiguration, isConfigFileMissing: true });
+			expect(readConfiguration(ts, tree.root)).toStrictEqual({
+				...defaultConfiguration,
+				isConfigFileMissing: true
+			});
 		});
 	});
 
@@ -32,7 +36,7 @@ describe(readConfiguration, () => {
 		it("returns the parsed config", () => {
 			expect.assertions(1);
 
-			expect(readConfiguration(tree.root).excludeRoot).toBe(true);
+			expect(readConfiguration(ts, tree.root).excludeRoot).toBe(true);
 		});
 	});
 
@@ -44,7 +48,7 @@ describe(readConfiguration, () => {
 		it("reports that the file does not export config", () => {
 			expect.assertions(1);
 
-			expect(() => readConfiguration(tree.root)).toThrow(/sheriff\.config\.ts does not export config$/u);
+			expect(() => readConfiguration(ts, tree.root)).toThrow(/sheriff\.config\.ts does not export config$/u);
 		});
 	});
 });

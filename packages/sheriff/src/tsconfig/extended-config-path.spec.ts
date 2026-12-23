@@ -1,5 +1,6 @@
 import type { FileTree } from "@gabroberge/oxlint-testing";
 import { createFileTree } from "@gabroberge/oxlint-testing";
+import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import type { UserError } from "../error";
@@ -26,6 +27,7 @@ describe(extendedConfigPath, () => {
 
 		expect(
 			extendedConfigPath(
+				ts,
 				tree.path("app/tsconfig.json"),
 				tree.path("app/tsconfig.json"),
 				"../tsconfig.base.json",
@@ -38,7 +40,7 @@ describe(extendedConfigPath, () => {
 		expect.assertions(1);
 
 		expect(
-			extendedConfigPath(tree.path("app/tsconfig.json"), tree.path("app/tsconfig.json"), "@base", {
+			extendedConfigPath(ts, tree.path("app/tsconfig.json"), tree.path("app/tsconfig.json"), "@base", {
 				"@base": tree.path("tsconfig.base.json")
 			})
 		).toBe(tree.path("tsconfig.base.json"));
@@ -48,7 +50,7 @@ describe(extendedConfigPath, () => {
 		expect.assertions(1);
 
 		expect(() =>
-			extendedConfigPath(tree.path("app/tsconfig.json"), tree.path("app/tsconfig.json"), "./missing.json", {})
+			extendedConfigPath(ts, tree.path("app/tsconfig.json"), tree.path("app/tsconfig.json"), "./missing.json", {})
 		).toThrow(expect.objectContaining({ code: "SH-010" }) as UserError);
 	});
 });

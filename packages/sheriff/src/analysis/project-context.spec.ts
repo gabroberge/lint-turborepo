@@ -1,5 +1,6 @@
 import type { FileTree } from "@gabroberge/oxlint-testing";
 import { createFileTree } from "@gabroberge/oxlint-testing";
+import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { projectContext } from "./project-context";
@@ -22,7 +23,7 @@ describe(projectContext, () => {
 	it("returns the project of the nearest tsconfig.json and its configuration", () => {
 		expect.assertions(2);
 
-		const { configuration, project } = projectContext(tree.path("src/main.ts"));
+		const { configuration, project } = projectContext(ts, tree.path("src/main.ts"));
 
 		expect(project.rootDirectory).toBe(tree.root);
 		expect(configuration.excludeRoot).toBe(true);
@@ -31,7 +32,7 @@ describe(projectContext, () => {
 	it("rejects a file that does not exist", () => {
 		expect.assertions(1);
 
-		expect(() => projectContext(tree.path("src/missing.ts"))).toThrow(
+		expect(() => projectContext(ts, tree.path("src/missing.ts"))).toThrow(
 			`FsPath: ${tree.path("src/missing.ts")} does not exist`
 		);
 	});
@@ -39,6 +40,6 @@ describe(projectContext, () => {
 	it("rejects a relative path", () => {
 		expect.assertions(1);
 
-		expect(() => projectContext("src/main.ts")).toThrow("FsPath: src/main.ts is not absolute");
+		expect(() => projectContext(ts, "src/main.ts")).toThrow("FsPath: src/main.ts is not absolute");
 	});
 });

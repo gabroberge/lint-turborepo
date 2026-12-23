@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
-import ts from "typescript";
 
 import { tsExtendsResolution } from "../error";
+import type { TypeScript } from "../typescript";
 import { resolvePotentialTsPath } from "./resolve-potential-ts-path";
 
 /**
@@ -12,6 +12,7 @@ import { resolvePotentialTsPath } from "./resolve-potential-ts-path";
  * directory with default compiler options. `tsConfigPath`, the start of the chain, only names the config in the error.
  */
 export function extendedConfigPath(
+	ts: TypeScript,
 	tsConfigPath: string,
 	currentPath: string,
 	extendsPath: string,

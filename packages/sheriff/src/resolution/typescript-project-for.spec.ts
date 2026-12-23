@@ -1,5 +1,6 @@
 import type { FileTree } from "@gabroberge/oxlint-testing";
 import { createFileTree, nextTurn } from "@gabroberge/oxlint-testing";
+import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import type { TypeScriptProject } from "./typescript-project";
@@ -11,7 +12,7 @@ describe(typeScriptProjectFor, () => {
 
 	beforeEach(() => {
 		tree = createFileTree({ "tsconfig.json": "{}" });
-		first = typeScriptProjectFor(tree.path("tsconfig.json"));
+		first = typeScriptProjectFor(ts, tree.path("tsconfig.json"));
 	});
 
 	afterEach(() => {
@@ -21,7 +22,7 @@ describe(typeScriptProjectFor, () => {
 	it("builds the project once per config file and turn", () => {
 		expect.assertions(1);
 
-		expect(typeScriptProjectFor(tree.path("tsconfig.json"))).toBe(first);
+		expect(typeScriptProjectFor(ts, tree.path("tsconfig.json"))).toBe(first);
 	});
 
 	it("builds the project again in the next turn", async () => {
@@ -29,6 +30,6 @@ describe(typeScriptProjectFor, () => {
 
 		await nextTurn();
 
-		expect(typeScriptProjectFor(tree.path("tsconfig.json"))).not.toBe(first);
+		expect(typeScriptProjectFor(ts, tree.path("tsconfig.json"))).not.toBe(first);
 	});
 });

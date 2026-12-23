@@ -2,6 +2,7 @@ import type { FileImports } from "../import";
 import { fileImports } from "../import";
 import type { ModuleInfo } from "../module";
 import { projectModules } from "../module";
+import { loadedTypescript } from "../typescript";
 import { lazy } from "./lazy";
 import type { ProjectContext } from "./project-context";
 import { projectContext } from "./project-context";
@@ -20,12 +21,12 @@ export interface FileAnalysis {
 }
 
 export function createFileAnalysis(file: string, content: string): FileAnalysis {
-	const context = lazy(() => projectContext(file));
+	const context = lazy(() => projectContext(loadedTypescript(), file));
 
 	const imports = lazy(() => {
 		const { configuration, project } = context();
 
-		return fileImports(file, content, project, configuration.ignoreFileExtensions);
+		return fileImports(loadedTypescript(), file, content, project, configuration.ignoreFileExtensions);
 	});
 
 	const modules = lazy(() => {

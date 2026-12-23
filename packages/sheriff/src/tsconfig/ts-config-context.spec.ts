@@ -1,5 +1,6 @@
 import type { FileTree } from "@gabroberge/oxlint-testing";
 import { createFileTree } from "@gabroberge/oxlint-testing";
+import ts from "typescript";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { tsConfigContext } from "./ts-config-context";
@@ -17,7 +18,7 @@ describe(tsConfigContext, () => {
 
 			tree = createFileTree({ "tsconfig.json": "{}" });
 
-			expect(tsConfigContext(tree.path("tsconfig.json"))).toStrictEqual({
+			expect(tsConfigContext(ts, tree.path("tsconfig.json"))).toStrictEqual({
 				baseUrl: undefined,
 				paths: {},
 				rootDirectory: tree.root
@@ -41,7 +42,7 @@ describe(tsConfigContext, () => {
 				})
 			});
 
-			expect(tsConfigContext(tree.path("app/tsconfig.json"))).toStrictEqual({
+			expect(tsConfigContext(ts, tree.path("app/tsconfig.json"))).toStrictEqual({
 				baseUrl: tree.path("app/src"),
 				paths: { "@app": tree.path("app/src/app.ts"), "@shared": tree.path("shared.ts") },
 				rootDirectory: tree.root
