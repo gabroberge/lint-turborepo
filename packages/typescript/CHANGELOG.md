@@ -1,5 +1,12 @@
 # @gabroberge/eslint-plugin-typescript
 
+## 0.2.3
+
+### Patch Changes
+
+- Updated dependencies [[`fb6d060`](https://github.com/gabroberge/lint-turborepo/commit/fb6d0603d4e14e122d01afa90122a6d83de337c9), [`d498646`](https://github.com/gabroberge/lint-turborepo/commit/d498646fa741153eb84076b8a8cbf7b6a441c368), [`428ab12`](https://github.com/gabroberge/lint-turborepo/commit/428ab120ff0a3bc61ba109d6e32f16b68200d0a1), [`882e46e`](https://github.com/gabroberge/lint-turborepo/commit/882e46e9a3371fa3eb4117139167d02ce2c930ac), [`a9172b6`](https://github.com/gabroberge/lint-turborepo/commit/a9172b60b983d8883f9c39e56a9b4ac27ba7b10c), [`b2c3e44`](https://github.com/gabroberge/lint-turborepo/commit/b2c3e44bb478813a9550088522d887ac2bfd113c), [`a26a8d7`](https://github.com/gabroberge/lint-turborepo/commit/a26a8d7bd31dbf713839a168270770fce8a12b02), [`c2daa17`](https://github.com/gabroberge/lint-turborepo/commit/c2daa1794411e4bd531eef32bbdeeb26c7e069e7), [`809aee2`](https://github.com/gabroberge/lint-turborepo/commit/809aee24b8cf6cce6188cadebc1f584f628b3cd2), [`e097c15`](https://github.com/gabroberge/lint-turborepo/commit/e097c150156ba7bc3cc24afca85cd935dafa2ac2), [`798318a`](https://github.com/gabroberge/lint-turborepo/commit/798318a464f757f5bf27539fcb5fcbcfafffa68e), [`c9f0b47`](https://github.com/gabroberge/lint-turborepo/commit/c9f0b47f2ce1f1f3bb774901a325f04cde076e9b), [`7f3ccf4`](https://github.com/gabroberge/lint-turborepo/commit/7f3ccf4350a2c8b0a02e2f3433ed6d91230136d7), [`5d4d08b`](https://github.com/gabroberge/lint-turborepo/commit/5d4d08b3bcc335b2dd7d4639e52dd5ca435d7239), [`bb38bd6`](https://github.com/gabroberge/lint-turborepo/commit/bb38bd6299137c441b237822d581832790fa8448)]:
+    - @gabroberge/oxlint-estree@0.4.0
+
 ## 0.2.2
 
 ### Patch Changes

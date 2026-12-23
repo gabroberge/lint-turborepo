@@ -1,5 +1,39 @@
 # @gabroberge/oxlint-estree
 
+## 0.4.0
+
+### Minor Changes
+
+- [#81](https://github.com/gabroberge/lint-turborepo/pull/81) [`fb6d060`](https://github.com/gabroberge/lint-turborepo/commit/fb6d0603d4e14e122d01afa90122a6d83de337c9) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `arrayElementRemovalRange`, the text to delete so an element leaves its array literal with one comma, read from the tokens around it; `arrayPropertyInsertion`, the position and text that append an element to the array a property of an object literal holds, or add that property when the object does not set it; and `declaredClass`, the class of the file that alone binds a name where it is written.
+
+- [`d498646`](https://github.com/gabroberge/lint-turborepo/commit/d498646fa741153eb84076b8a8cbf7b6a441c368) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `arrayPropertyKey`, the static key of the object property whose array literal lists a node as an element, through transparent wrappers.
+
+- [`428ab12`](https://github.com/gabroberge/lint-turborepo/commit/428ab120ff0a3bc61ba109d6e32f16b68200d0a1) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `calledName`, the name of the function or method a call is made by, and `wrappingAwaitedExpression`, the outermost expression that only wraps a node through transparent wrappers and `await`.
+
+- [#89](https://github.com/gabroberge/lint-turborepo/pull/89) [`882e46e`](https://github.com/gabroberge/lint-turborepo/commit/882e46e9a3371fa3eb4117139167d02ce2c930ac) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `compareEnglish`, which compares two strings in English collation whatever the locale of the machine.
+
+- [#88](https://github.com/gabroberge/lint-turborepo/pull/88) [`a9172b6`](https://github.com/gabroberge/lint-turborepo/commit/a9172b60b983d8883f9c39e56a9b4ac27ba7b10c) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `compareText`, which compares two strings in code unit order whatever the locale.
+
+- [`b2c3e44`](https://github.com/gabroberge/lint-turborepo/commit/b2c3e44bb478813a9550088522d887ac2bfd113c) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `constantString`, the string an expression evaluates to when it is built from string literals, template literals, `+` concatenations and `const` declarations of the same file, and `constantInitializer`, the initializer of the `const` a name refers to.
+
+- [`a26a8d7`](https://github.com/gabroberge/lint-turborepo/commit/a26a8d7bd31dbf713839a168270770fce8a12b02) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `declaredAnnotation`, the type annotation written where a name or a `this.name` is declared: a variable, a parameter, or a field of the enclosing class, a parameter property included. Add `importedType`, the module and exported name a type name reads through an import, type-only or not.
+
+- [#84](https://github.com/gabroberge/lint-turborepo/pull/84) [`c2daa17`](https://github.com/gabroberge/lint-turborepo/commit/c2daa1794411e4bd531eef32bbdeeb26c7e069e7) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `declaredFunction`, the function of the file a name refers to where it is written: a function declaration with a body, or the function a `const` is initialized with.
+
+- [`809aee2`](https://github.com/gabroberge/lint-turborepo/commit/809aee24b8cf6cce6188cadebc1f584f628b3cd2) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `decoratorName`, the name a decorator is written with: `X` for `@X`, `@X()` and `@ns.X()`.
+
+- [`e097c15`](https://github.com/gabroberge/lint-turborepo/commit/e097c150156ba7bc3cc24afca85cd935dafa2ac2) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `referencedImport`, the import an identifier refers to where it is written, `importedValue`, the module and exported name that `X` or `ns.X` reads through a value import, and `decoratorArguments`, the arguments a decorator passes.
+
+- [`798318a`](https://github.com/gabroberge/lint-turborepo/commit/798318a464f757f5bf27539fcb5fcbcfafffa68e) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `isParameterOf`, whether an identifier refers to a parameter of a function where it is written, with no closer declaration shadowing it. `rootCallee` now returns an expression when it is given one.
+
+- [#79](https://github.com/gabroberge/lint-turborepo/pull/79) [`c9f0b47`](https://github.com/gabroberge/lint-turborepo/commit/c9f0b47f2ce1f1f3bb774901a325f04cde076e9b) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `namedImportInsertion`, the position and text that make a file import a value by name from a module: the name added to the named specifiers of an existing value import of that module, or a new declaration after the last import. `null` when the file already imports it.
+
+- [`7f3ccf4`](https://github.com/gabroberge/lint-turborepo/commit/7f3ccf4350a2c8b0a02e2f3433ed6d91230136d7) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `decoratorRemovalRange`, a decorator with the whitespace after it, and `importSpecifierRemovalRange`, the text to delete so a named specifier leaves its import: the specifier with one comma, the braces beside a default import, or the whole declaration when it imports nothing else.
+
+- [`5d4d08b`](https://github.com/gabroberge/lint-turborepo/commit/5d4d08b3bcc335b2dd7d4639e52dd5ca435d7239) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `isGlobalReference`, whether an identifier reads a global where it is written, with no declaration of the file binding its name, and `returnedExpressions`, what a function returns from its own body, nested functions excluded.
+
+- [`bb38bd6`](https://github.com/gabroberge/lint-turborepo/commit/bb38bd6299137c441b237822d581832790fa8448) Thanks [@gabroberge](https://github.com/gabroberge)! - Add `isTypeOnlyImport`, whether an import binding comes from `import type` or an inline `type` specifier, `importTypeKeywordRange`, the `type` keyword of an `import type` declaration with the whitespace after it, and `typeNameRoot`, the identifier a type name starts with.
+
 ## 0.3.0
 
 ### Minor Changes
