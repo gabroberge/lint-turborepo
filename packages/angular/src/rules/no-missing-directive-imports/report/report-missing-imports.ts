@@ -13,7 +13,7 @@ import { nameList } from "./name-list";
  */
 export function reportMissingImports(context: Context, contexts: readonly TemplateContext[]): void {
 	reportComponentFindings(context, contexts, missingImports, ({ attribute, directives }) => {
-		const sorted = directives.toSorted((first, second) => first.name.localeCompare(second.name));
+		const sorted = directives.toSorted((first, second) => first.name.localeCompare(second.name, "en"));
 		const names = [...new Set(sorted.map((directive) => directive.name))];
 
 		return {
