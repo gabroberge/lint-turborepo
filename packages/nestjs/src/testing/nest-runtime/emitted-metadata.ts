@@ -1,7 +1,4 @@
-import { join } from "node:path";
 import ts from "typescript";
-
-import { fixtureDir } from "./fixture-dir";
 
 const OPTIONS: ts.CompilerOptions = {
 	emitDecoratorMetadata: true,
@@ -19,15 +16,16 @@ const METADATA = /__metadata\("design:(?:paramtypes|type)", (.+)\)\n\], (\w+)/gu
 
 /**
  * The `design:paramtypes` of the constructor, or the `design:type` of the
- * property, that `tsc` emits for each class of the fixture's `forms.ts`, as
- * written in the emitted JavaScript and keyed by class name.
+ * decorated property, that `tsc` emits for each class of `file`, as written
+ * in the emitted JavaScript and keyed by class name. A class is expected to
+ * have one or the other. `options` override the strict options of a Nest
+ * build. Type errors do not stop the emit.
  */
-export function emittedMetadata(): Record<string, string> {
-	const forms = join(fixtureDir, "forms.ts");
-	const program = ts.createProgram([forms], OPTIONS);
+export function emittedMetadata(file: string, options: ts.CompilerOptions = {}): Record<string, string> {
+	const program = ts.createProgram([file], { ...OPTIONS, ...options });
 
 	let emitted = "";
-	program.emit(program.getSourceFile(forms), (_, text) => {
+	program.emit(program.getSourceFile(file), (_, text) => {
 		emitted = text;
 	});
 

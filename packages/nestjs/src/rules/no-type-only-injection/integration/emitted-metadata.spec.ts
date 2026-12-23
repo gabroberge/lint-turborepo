@@ -1,9 +1,11 @@
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { emittedMetadata } from "../testing/emitted-metadata";
+import { emittedMetadata } from "../../../testing/nest-runtime/emitted-metadata";
+import { fixtureDir } from "../testing/fixture-dir";
 
 describe("metadata tsc emits for an injected type", () => {
-	const metadata = emittedMetadata();
+	const metadata = emittedMetadata(join(fixtureDir, "forms.ts"));
 
 	describe("when the type is imported type-only and no decorator names the token", () => {
 		it.each([

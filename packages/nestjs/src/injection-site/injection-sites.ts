@@ -13,6 +13,7 @@ function memberSites(member: ESTree.ClassElement): InjectionSite[] {
 		return [
 			{
 				decorators: member.decorators,
+				node: member,
 				target: "property",
 				type: member.typeAnnotation?.typeAnnotation ?? null
 			}

@@ -16,6 +16,7 @@ export { isExported } from "./modifier/is-exported";
 export { isStatic } from "./modifier/is-static";
 export { propertyAccessNames } from "./name/property-access-names";
 export { propertyName } from "./name/property-name";
+export { innermostAt } from "./node/innermost-at";
 export type { StaticProperty } from "./object/static-properties";
 export { staticProperties } from "./object/static-properties";
 export { hasStrictNullChecks } from "./options/has-strict-null-checks";

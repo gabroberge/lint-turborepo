@@ -1,11 +1,11 @@
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
-import { angularCompiler } from "./angular-compiler";
+import { sourceFrom } from "../source/source-from";
 import { innermostAt } from "./innermost-at";
 
-const { ts } = angularCompiler();
 const text = "const a = f(g(1));";
-const file = ts.createSourceFile("a.ts", text, ts.ScriptTarget.ES2023, true);
+const file = sourceFrom(ts, text);
 
 /** The text of the innermost call that covers the position of `needle`, or `null`. */
 function callAround(needle: string): string | null {

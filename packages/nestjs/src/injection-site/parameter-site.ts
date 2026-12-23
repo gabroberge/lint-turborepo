@@ -12,6 +12,7 @@ type Declared = ESTree.FormalParameter | ESTree.FormalParameterRest;
 export function parameterSite(parameter: ESTree.ParamPattern): InjectionSite {
 	return {
 		decorators: parameter.decorators ?? [],
+		node: parameter,
 		target: "parameter",
 		type: annotation(declaredParameter(parameter))?.typeAnnotation ?? null
 	};

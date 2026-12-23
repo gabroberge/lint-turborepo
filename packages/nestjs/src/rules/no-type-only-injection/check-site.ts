@@ -1,10 +1,8 @@
 import type { Context } from "@oxlint/plugins";
 
-import type { InjectionSite } from "../../injection-site";
+import type { InjectionSite, TokenSource } from "../../injection-site";
+import { tokenSource, typeOnlyReference } from "../../injection-site";
 import { importAsValue } from "./fix/import-as-value";
-import type { TokenSource } from "./token/token-source";
-import { tokenSource } from "./token/token-source";
-import { typeOnlyReference } from "./type/type-only-reference";
 
 const MESSAGE_IDS: Record<Exclude<TokenSource, "decorator">, string> = {
 	"inject-type": "typeOnlyInject",

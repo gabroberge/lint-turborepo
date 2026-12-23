@@ -1,4 +1,4 @@
-import type ts from "typescript";
+import type { Node } from "typescript";
 
 /**
  * What `pick` gives for the innermost node that covers `position`, among
@@ -6,11 +6,11 @@ import type ts from "typescript";
  * tried after the nodes it holds. `null` when `pick` gives nothing for any.
  */
 export function innermostAt<Picked>(
-	node: ts.Node,
+	node: Node,
 	position: number,
-	pick: (candidate: ts.Node) => Picked | null
+	pick: (candidate: Node) => Picked | null
 ): Picked | null {
-	const children: ts.Node[] = [];
+	const children: Node[] = [];
 
 	node.forEachChild((child) => {
 		children.push(child);

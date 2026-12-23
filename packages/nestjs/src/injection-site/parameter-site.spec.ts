@@ -9,6 +9,19 @@ function expected(type: string | null, ...decorators: string[]): SiteSummary {
 	return { decorators, target: "parameter", type };
 }
 
+/** The source text of the node of the site of each constructor parameter written as `parameters`. */
+function nodes(parameters: string): string[] {
+	const code = `class UsersFacade {\n\tconstructor(${parameters}) {}\n}\n`;
+
+	return visitCode<string>(code, "users.facade.ts", (context, collect) => ({
+		MethodDefinition(node) {
+			for (const parameter of node.value.params) {
+				collect(context.sourceCode.getText(parameterSite(parameter).node));
+			}
+		}
+	}));
+}
+
 /** The site of each constructor parameter written as `parameters`. */
 function sites(parameters: string): SiteSummary[] {
 	const code = `class UsersFacade {\n\tconstructor(${parameters}) {}\n}\n`;
@@ -77,6 +90,18 @@ describe(parameterSite, () => {
 			expect.assertions(1);
 
 			expect(sites("...users: UsersService[]")).toStrictEqual([expected("UsersService[]")]);
+		});
+	});
+
+	describe("the node of the site", () => {
+		it.each([
+			["a plain binding", "users: UsersService"],
+			["a parameter property with a default value", "private readonly users: UsersService = fallback"],
+			["a rest element", "...users: UsersService[]"]
+		])("is the whole parameter for %s", (_, parameter) => {
+			expect.assertions(1);
+
+			expect(nodes(parameter)).toStrictEqual([parameter]);
 		});
 	});
 });
