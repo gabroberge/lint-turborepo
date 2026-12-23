@@ -5,3 +5,4 @@ export { lintedDeclaration } from "./linted-declaration";
 export { lintedModule } from "./linted-module";
 export { locatedEntries } from "./located-entries";
 export type { ClassInstantiation } from "./module-index";
+export { providingModules } from "./providing-modules";

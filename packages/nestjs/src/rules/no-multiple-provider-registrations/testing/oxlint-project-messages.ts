@@ -1,0 +1,18 @@
+import { join } from "node:path";
+
+import { oxlintMessages } from "../../../testing/oxlint-messages";
+import { packageRoot } from "../../../testing/package-root";
+import { projectFile } from "./project-file";
+
+/**
+ * The messages the rule reports under Oxlint for the file `name` of the
+ * fixture project, linted where it is. It loads the built plugin from
+ * `dist`, so the package must be built from the current sources.
+ */
+export function oxlintProjectMessages(name: string): string[] {
+	return oxlintMessages(
+		join(packageRoot, "dist/index.mjs"),
+		"nestjs/no-multiple-provider-registrations",
+		projectFile(name)
+	);
+}
