@@ -1,0 +1,17 @@
+{
+	"compilerOptions": {
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"noEmit": true,
+		"skipLibCheck": true,
+		"strict": true,
+		"target": "ES2023",
+		"types": [],
+		"experimentalDecorators": true,
+		"emitDecoratorMetadata": true,
+		"paths": {
+			"@acme/audit": ["./packages/audit/src/index.ts"],
+			"@acme/billing": ["./packages/billing/src/index.ts"]
+		}
+	}
+}

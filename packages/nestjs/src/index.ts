@@ -14,6 +14,7 @@ import { noResWithoutPassthroughRule } from "./rules/no-res-without-passthrough/
 import { noTypeOnlyInjectionRule } from "./rules/no-type-only-injection/no-type-only-injection";
 import { noUninjectableParameterRule } from "./rules/no-uninjectable-parameter/no-uninjectable-parameter";
 import { noUnknownRouteParamRule } from "./rules/no-unknown-route-param/no-unknown-route-param";
+import { noUnprovidedInjectableRule } from "./rules/no-unprovided-injectable/no-unprovided-injectable";
 import { noUnregisteredProviderExportsRule } from "./rules/no-unregistered-provider-exports/no-unregistered-provider-exports";
 import { noUnwrappedForwardRefTypeRule } from "./rules/no-unwrapped-forward-ref-type/no-unwrapped-forward-ref-type";
 import { orderedRoutesRule } from "./rules/ordered-routes/ordered-routes";
@@ -37,6 +38,7 @@ const plugin: ConfiguredPlugin = defineConfiguredPlugin("nestjs", [
 	noTypeOnlyInjectionRule,
 	noUninjectableParameterRule,
 	noUnknownRouteParamRule,
+	noUnprovidedInjectableRule,
 	noUnregisteredProviderExportsRule,
 	noUnwrappedForwardRefTypeRule,
 	orderedRoutesRule,

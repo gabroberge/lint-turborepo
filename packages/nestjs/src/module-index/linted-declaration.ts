@@ -1,12 +1,14 @@
 import { startOf } from "@gabroberge/oxlint-estree";
 import type { Context, ESTree } from "@oxlint/plugins";
 
-import type { TokenIdentity } from "../module-metadata";
+import type { ProgramReader, TokenIdentity } from "../module-metadata";
 import { lintedModuleIndex } from "./linted-module-index";
 import type { ModuleIndex } from "./module-index";
 
 export interface LintedDeclaration {
 	index: ModuleIndex;
+	/** The program the index is built from, for what a rule reads beside the index. */
+	reader: ProgramReader;
 	/** The class as the index identifies it: by its name in the linted file. */
 	token: TokenIdentity;
 }
@@ -28,6 +30,7 @@ export function lintedDeclaration(context: Context, node: ESTree.Class): LintedD
 
 	return {
 		index: linted.index,
+		reader: linted.reader,
 		token: { file: linted.file, kind: "declaration", name: node.id.name, start: startOf(node.id) }
 	};
 }

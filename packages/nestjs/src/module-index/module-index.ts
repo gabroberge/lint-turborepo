@@ -73,6 +73,8 @@ export type InstantiationRole = "controllers" | "providers" | "useClass";
  * file, so a token of one file finds the same class or module from any other.
  */
 export interface ModuleIndex {
+	/** Every provider object that names a token with `useExisting`, in the `providers` of any module. */
+	aliases: (token: TokenIdentity) => ProviderRegistration[];
 	/** The class a token is, `null` when the token is not a class of the project. */
 	classOf: (token: TokenIdentity) => IndexedClass | null;
 	/** The module a token is, `null` when the token is not a module class of the project. */

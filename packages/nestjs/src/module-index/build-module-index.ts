@@ -15,6 +15,7 @@ import type { IndexedClass, IndexedModule, ModuleIndex, ProviderRegistration } f
  * Nest instantiate.
  */
 export function buildModuleIndex(reader: ProgramReader): ModuleIndex {
+	const aliases = new Map<string, ProviderRegistration[]>();
 	const classes = new Map<string, IndexedClass>();
 	const modules = new Map<string, IndexedModule>();
 	const registrations = new Map<string, ProviderRegistration[]>();
@@ -36,12 +37,13 @@ export function buildModuleIndex(reader: ProgramReader): ModuleIndex {
 	for (const module of modules.values()) {
 		fileListings(classes, module);
 		fileModuleInstantiations(classes, module);
-		fileRegistrations(registrations, module);
+		fileProviders(registrations, aliases, module);
 	}
 
 	fileEnhancerInstantiations(classes);
 
 	return {
+		aliases: (token) => filed(aliases, token) ?? [],
 		classOf: (token) => filed(classes, token) ?? null,
 		moduleOf: (token) => filed(modules, token) ?? null,
 		modules: [...modules.values()],
@@ -101,17 +103,32 @@ function fileModuleInstantiations(classes: ReadonlyMap<string, IndexedClass>, mo
 	}
 }
 
-function fileRegistrations(registrations: Map<string, ProviderRegistration[]>, module: IndexedModule): void {
+function fileProviders(
+	registrations: Map<string, ProviderRegistration[]>,
+	aliases: Map<string, ProviderRegistration[]>,
+	module: IndexedModule
+): void {
 	const { definition } = module;
 	const providers = [definition.decorator, ...definition.dynamic]
 		.flatMap((metadata) => metadata.providers.entries)
 		.filter((entry) => entry.kind === "provider");
 
 	for (const provider of providers) {
-		const key = tokenKey(provider.token);
-		if (key !== null) {
-			registrations.set(key, [...(registrations.get(key) ?? []), { module: module.token, provider }]);
-		}
+		const registration = { module: module.token, provider };
+
+		fileUnder(registrations, provider.token, registration);
+		fileUnder(aliases, provider.alias ?? { kind: "unknown" }, registration);
+	}
+}
+
+function fileUnder(
+	filedUnder: Map<string, ProviderRegistration[]>,
+	token: TokenIdentity,
+	registration: ProviderRegistration
+): void {
+	const key = tokenKey(token);
+	if (key !== null) {
+		filedUnder.set(key, [...(filedUnder.get(key) ?? []), registration]);
 	}
 }
 

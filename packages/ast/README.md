@@ -70,5 +70,7 @@ propertyName(ts, flag.name);
 | `innermostAt`             | What a picker gives for the innermost node that covers a position  |
 | `awaitedReturnType`       | The return type of a function, inferred or not, promises unwrapped |
 | `isVoidOrUndefined`       | Whether the only value of a type is `undefined`                    |
+| `declarationReferences`   | The identifiers of some source files that refer to a declaration   |
+| `exportsSymbol`           | Whether a module exports a symbol, re-exports followed             |
 
 `unionConstituents`, `hasStrictNullChecks`, `awaitedReturnType`, `innermostAt`, `isAny`, `isCallable`, `isDeclaredInPackage`, `isSubscribable` and `isThenable` only read what they are given and take no TypeScript instance.

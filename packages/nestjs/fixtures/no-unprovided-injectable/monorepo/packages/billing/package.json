@@ -1,0 +1,7 @@
+{
+	"name": "@acme/billing",
+	"private": true,
+	"exports": {
+		".": "./src/index.ts"
+	}
+}

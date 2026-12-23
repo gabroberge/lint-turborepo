@@ -94,24 +94,31 @@ A host made with `projectHost` outside a workspace takes the dependencies it rea
 
 The host a program reads through also serves resources, the files a compiler reads beside the source files: `readResource` gives the workspace's text for one, and `getModifiedResourceFiles` the resources that changed between the last two programs.
 
+## The entry points of a package
+
+`packageEntrySources(program, file)` gives the source files of the program that the package of `file` is entered through. It reads the nearest `package.json` above the file: `main`, `module`, `types`, `typings` and every target of `exports`, or `index.js` when it declares none. An entry point that is a TypeScript file is taken as it is. A compiled one is read as the source at the same place under `rootDir` for a file of `outDir`, and as the source beside it otherwise.
+
+The result is empty without a `package.json`, and when no entry point is a source of the program. It is `null` when the entry points cannot be told: a manifest that cannot be read, an `exports` pattern, or a file of `outDir` whose source is not found, which is always so when the project declares no `rootDir`.
+
 ## Exports
 
-| Export                  | Role                                                                       |
-| ----------------------- | -------------------------------------------------------------------------- |
-| `typescriptWorkspace`   | A workspace of plain TypeScript projects: `program(file, text)`            |
-| `projectWorkspace`      | A workspace over any `ProjectCompiler`: `inProject(file, text, read)`      |
-| `typescriptCompiler`    | The `ProjectCompiler` of plain TypeScript, over `ts.createProgram`         |
-| `configurationErrors`   | The messages of the diagnostics that make a tsconfig file unusable         |
-| `projectHost`           | The compiler host of a project over the files of a workspace               |
-| `dependencySourceFiles` | The source files of dependencies, shared by the hosts given the same one   |
-| `workspaceFiles`        | The files of a workspace: unsaved buffers, disk modification times, stamps |
-| `readText`              | The text of a file, or `undefined` when it cannot be read                  |
-| `ProjectCompiler`       | How a tsconfig file is read and a program made                             |
-| `ProjectConfiguration`  | The compiler options and root files of a project                           |
-| `ProjectCompilerHost`   | A TypeScript compiler host that also serves resources                      |
-| `ProjectHost`           | A compiler host, and what forgets the files that changed                   |
-| `DependencySourceFiles` | The type of the shared source files of dependencies                        |
-| `ProjectWorkspace`      | The type of a workspace over a compiler                                    |
-| `TypescriptWorkspace`   | The type of a workspace of plain TypeScript projects                       |
-| `WorkspaceFiles`        | The type of the files of a workspace                                       |
-| `TypeScript`            | The type of a TypeScript instance, `typeof import("typescript")`           |
+| Export                  | Role                                                                        |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `typescriptWorkspace`   | A workspace of plain TypeScript projects: `program(file, text)`             |
+| `projectWorkspace`      | A workspace over any `ProjectCompiler`: `inProject(file, text, read)`       |
+| `typescriptCompiler`    | The `ProjectCompiler` of plain TypeScript, over `ts.createProgram`          |
+| `configurationErrors`   | The messages of the diagnostics that make a tsconfig file unusable          |
+| `projectHost`           | The compiler host of a project over the files of a workspace                |
+| `dependencySourceFiles` | The source files of dependencies, shared by the hosts given the same one    |
+| `workspaceFiles`        | The files of a workspace: unsaved buffers, disk modification times, stamps  |
+| `readText`              | The text of a file, or `undefined` when it cannot be read                   |
+| `packageEntrySources`   | The source files of a program that are the entry points of a file's package |
+| `ProjectCompiler`       | How a tsconfig file is read and a program made                              |
+| `ProjectConfiguration`  | The compiler options and root files of a project                            |
+| `ProjectCompilerHost`   | A TypeScript compiler host that also serves resources                       |
+| `ProjectHost`           | A compiler host, and what forgets the files that changed                    |
+| `DependencySourceFiles` | The type of the shared source files of dependencies                         |
+| `ProjectWorkspace`      | The type of a workspace over a compiler                                     |
+| `TypescriptWorkspace`   | The type of a workspace of plain TypeScript projects                        |
+| `WorkspaceFiles`        | The type of the files of a workspace                                        |
+| `TypeScript`            | The type of a TypeScript instance, `typeof import("typescript")`            |

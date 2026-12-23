@@ -61,9 +61,18 @@ function lintedInProject(name, config) {
 	return linter.verify(readFileSync(file, "utf8"), [{ ...typescriptFiles, ...config }], { filename: file });
 }
 
+// Each file above declares a provider or a controller, which `no-unprovided-injectable` looks up
+// in the modules of its project: that rule is off for them, and has an idle file of its own.
+const withoutUnprovided = {
+	...plugin.configs.all,
+	rules: { ...plugin.configs.all.rules, "nestjs/no-unprovided-injectable": "off" }
+};
+
 for (const file of idleFiles) {
-	lintedInProject(file, plugin.configs.all);
+	lintedInProject(file, withoutUnprovided);
 }
+
+lintedInProject("no-unprovided-injectable/project/src/decided.ts", plugin.configs.all);
 
 console.log(`every rule linted project files with nothing to check, typescript loaded: ${typescriptIsLoaded()}`);
 

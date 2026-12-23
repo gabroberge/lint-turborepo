@@ -61,6 +61,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/no-uninjectable-parameter`         | yes         |            | error   | A constructor parameter or `@Inject()` property whose type emits no class         |
 | `nestjs/prefer-no-content-response`        |             |            | warn    | An HTTP handler that returns nothing and declares no status                       |
 | `nestjs/require-injectable-decorator`      | yes         | suggestion | error   | A class Nest instantiates that has constructor parameters and no decorator        |
+| `nestjs/no-unprovided-injectable`          |             |            | error   | A provider or a controller that no module of its application registers            |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -1072,3 +1073,66 @@ Limitations:
 - A class expression is not checked.
 - Whether the project emits decorator metadata is not read: with another compiler, or without `emitDecoratorMetadata`, the class is reported all the same.
 - The suggestion does not check that the name of the decorator is free in the file.
+
+### `nestjs/no-unprovided-injectable`
+
+A class under `@Injectable()` that no module provides cannot be injected: the application stops at startup with "Nest can't resolve dependencies", in the module of whatever asks for it. A controller that no module lists has no route, and each one answers 404 without an error anywhere.
+
+```ts
+// reports.service.ts
+@Injectable()
+export class ReportsService {}
+
+// reports.controller.ts
+@Controller("reports")
+export class ReportsController {}
+
+// app.module.ts: neither class is named
+@Module({ providers: [ReportsFacade] })
+export class AppModule {}
+```
+
+```
+`ReportsService` is not provided by any module, so it cannot be injected. Add it to the `providers` of a module.
+`ReportsController` is not listed in the `controllers` of any module, so its routes are not registered.
+```
+
+The rule checks a named class declaration decorated with `@Controller()`, `@Injectable()`, `@Resolver()` of `@nestjs/graphql` or `@WebSocketGateway()` of `@nestjs/websockets`. It is not in `recommended`: it reads every module of the project, and it is only as right as the project is statically readable.
+
+A class is registered when a module of the `tsconfig.json` project that holds its file:
+
+- lists it in `providers` or `controllers`, in `@Module` or in an object a static method returns, by name, through a `const` array or behind `forwardRef`;
+- has a provider object that names it as its `provide` token, with `useClass` or with `useExisting`.
+
+The class is matched by its declaration, through imports and barrels, never by its name: a class with the name of a provided class of another file is still reported.
+
+A class that is not registered is reported, on its name, when the three hold:
+
+- The project starts an application: one of its files calls a method of `NestFactory` of `@nestjs/core`. The classes of any other project are those of a library, which the applications of other projects provide.
+- The entry point of the package that holds the file does not export the class. The entry point is read from `main`, `module`, `types` and `exports` of the nearest `package.json`, and a compiled one is matched to its source with `outDir` and `rootDir`.
+- No file of the project refers to the class. Or every reference names its type only, every module of the project could be read, and the class cannot be a guard, a pipe, an interceptor, a filter, a middleware or a Passport strategy.
+
+So a guard that only `implements CanActivate` and that nothing names is reported, and so is a service that a constructor parameter asks for while no module provides it.
+
+Nothing is reported for:
+
+- an abstract class, and the default export of a file;
+- a class the code of the application hands over: an argument, an element of an array, a property value, the operand of `new`, the base of a class, an alias, an import or export that renames it. This is the class passed to `QueueModule.register({ worker: WorkerService })`, the guard under `@UseGuards(SessionGuard)`, the one a factory builds;
+- a class a type names when it may be an enhancer: it implements `CanActivate`, `PipeTransform`, `NestInterceptor`, an exception filter interface or `NestMiddleware` of `@nestjs/common`, itself or through what it extends, or it inherits from something the program cannot read to the end, as `PassportStrategy(Strategy)`;
+- a class a type names when a module of the project has a part that cannot be read, such as `providers: buildProviders()`;
+- any class when no `tsconfig.json` project holds the file.
+
+The files that import `@nestjs/testing` are test code: what they do with a class does not count, so a class that only `Test.createTestingModule()` provides is reported.
+
+In a monorepo, each file is read in the project of its nearest `tsconfig.json`. A library package with a `tsconfig.json` of its own starts no application and is not checked. A library that shares the project of the application is checked, except for what its entry point exports.
+
+`typescript` is loaded and the module index of the project built the first time the rule meets such a class; any other file costs nothing. The files of the project are searched for the name of a class only once no module registers it: one text search per file, then one symbol lookup per identifier so spelled. The linted text is the one read, unsaved edits included. The rule works the same under ESLint and Oxlint. What Nest does with an unprovided injectable and an unlisted controller is asserted against NestJS 12 on Express in `src/rules/no-unprovided-injectable/integration/`.
+
+Limitations:
+
+- A class that application code hands over without anything registering it is not reported. Neither is one that a test without `@nestjs/testing` builds with `new`.
+- A project without a call of `NestFactory` is never checked, an application started from another project included.
+- A class provided by a module of another project is reported when its own project starts an application of its own.
+- A default export is not checked, and a class read from a namespace with a string, `services["ReportsService"]`, is seen as unreferenced.
+- A package whose entry point is declared with a `*` pattern, or compiled where no source file can be matched, is not checked. A compiled entry point is matched only in a project that declares both `outDir` and `rootDir`.
+- A class expression is not checked.
