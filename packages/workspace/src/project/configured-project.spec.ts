@@ -9,11 +9,106 @@ import { workspaceFixture } from "../testing/workspace-fixture";
 import { typescriptCompiler } from "../typescript/typescript-compiler";
 import { configuredProject } from "./configured-project";
 import { dependencySourceFiles } from "./dependency-source-files";
+import type { ProjectCompiler } from "./project-compiler";
 
 const FILES = { "card.ts": "export const card = 1;", "tsconfig.json": '{ "include": ["*.ts"] }' };
+const IMPORTING_FILES = {
+	"card.ts": 'import { model } from "./model";\nexport const card = model;',
+	"model.ts": "export const model = 1;",
+	"tsconfig.json": '{ "compilerOptions": { "types": [] }, "files": ["card.ts"] }'
+};
 const compiler = typescriptCompiler(() => ts);
 
 describe(configuredProject, { timeout: 60_000 }, () => {
+	describe("lists", () => {
+		it("gives true for a file the tsconfig file includes", () => {
+			expect.assertions(1);
+
+			const project = configuredProject(
+				compiler,
+				`${workspaceFixture}/tsconfig.app.json`,
+				workspaceFiles(0),
+				dependencySourceFiles()
+			);
+
+			expect(project.lists(`${workspaceFixture}/app/card.ts`)).toBe(true);
+		});
+
+		it("gives false for a file of another project", () => {
+			expect.assertions(1);
+
+			const project = configuredProject(
+				compiler,
+				`${workspaceFixture}/tsconfig.app.json`,
+				workspaceFiles(0),
+				dependencySourceFiles()
+			);
+
+			expect(project.lists(`${workspaceFixture}/spec/harness.ts`)).toBe(false);
+		});
+
+		it("gives false for a file the project only reaches through an import", () => {
+			expect.assertions(2);
+
+			withTemporaryDirectory(tmpdir(), IMPORTING_FILES, (directory) => {
+				const project = configuredProject(
+					compiler,
+					`${directory}/tsconfig.json`,
+					workspaceFiles(0),
+					dependencySourceFiles()
+				);
+
+				expect(project.lists(`${directory}/model.ts`)).toBe(false);
+				expect(project.program()?.getSourceFile(`${directory}/model.ts`)).toBeDefined();
+			});
+		});
+
+		it("builds no program", () => {
+			expect.assertions(1);
+
+			let built = 0;
+			const counting: ProjectCompiler<ts.Program> = {
+				...compiler,
+				createProgram: (configuration, host, previous) => {
+					built += 1;
+
+					return compiler.createProgram(configuration, host, previous);
+				}
+			};
+			const project = configuredProject(
+				counting,
+				`${workspaceFixture}/tsconfig.app.json`,
+				workspaceFiles(0),
+				dependencySourceFiles()
+			);
+
+			project.lists(`${workspaceFixture}/app/card.ts`);
+
+			expect(built).toBe(0);
+		});
+
+		it("gives true for a file created since, once the roots are reloaded", () => {
+			expect.assertions(2);
+
+			withTemporaryDirectory(tmpdir(), FILES, (directory) => {
+				const project = configuredProject(
+					compiler,
+					`${directory}/tsconfig.json`,
+					workspaceFiles(0),
+					dependencySourceFiles()
+				);
+				const panel = `${directory}/panel.ts`;
+				writeFileSync(panel, "export const panel = 1;");
+
+				expect(project.lists(panel)).toBe(false);
+
+				project.reloadRoots();
+
+				expect(project.lists(panel)).toBe(true);
+			});
+		});
+	});
+
 	describe("program", () => {
 		it("compiles the files of the tsconfig file", () => {
 			expect.assertions(1);

@@ -3,6 +3,7 @@ import type ts from "typescript";
 import { workspaceFiles } from "./files/workspace-files";
 import { candidateConfigs } from "./project/candidate-configs";
 import { candidateResult } from "./project/candidate-result";
+import { listingFirst } from "./project/listing-first";
 import type { ProjectCompiler } from "./project/project-compiler";
 import { workspaceProjects } from "./project/workspace-projects";
 
@@ -15,9 +16,10 @@ export interface ProjectWorkspace<Program> {
 	/**
 	 * What `read` gives for a program that holds `file`, linted with the
 	 * content `text`. The projects tried are the one of the nearest
-	 * `tsconfig.json` above the file, then those it references, and `read`
-	 * gives `null` for a program that does not hold the file. `null` when no
-	 * project holds it.
+	 * `tsconfig.json` above the file, then those it references, starting
+	 * with the first whose tsconfig file lists the file. `read` gives `null`
+	 * for a program that does not hold the file. `null` when no project
+	 * holds it.
 	 */
 	inProject: <Result>(file: string, text: string, read: (program: Program) => Result | null) => Result | null;
 	/**
@@ -54,7 +56,7 @@ export function projectWorkspace<Program, Options extends ts.CompilerOptions>(
 		inProject(file, text, read) {
 			files.lint(file, text);
 
-			const candidates = projects.linted(candidateConfigs(compiler.typescript, file));
+			const candidates = listingFirst(projects.linted(candidateConfigs(compiler.typescript, file)), file);
 
 			// A file no project holds may have been created since the projects were read.
 			return candidateResult(candidates, false, read) ?? candidateResult(candidates, true, read);

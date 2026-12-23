@@ -45,6 +45,32 @@ const MAPPED_WORKSPACE = {
 	})
 };
 
+const MODEL_IMPORT = 'import { model } from "../shared/model";';
+
+/**
+ * Two projects the `tsconfig.json` references in the order `loose`,
+ * `strict`, told apart by their `strict` option. Both list the files of
+ * `both` and import `shared/model.ts`, which neither lists, and `loose`
+ * imports a file that `strict` lists.
+ */
+const PRECEDENCE_WORKSPACE = {
+	"both/common.ts": "export const common = 1;",
+	"loose/card.ts": `import { label } from "../strict/label";\n${MODEL_IMPORT}\nexport const card = [label, model];`,
+	"shared/model.ts": MODEL,
+	"strict/label.ts": 'export const label = "label";',
+	"strict/panel.ts": `${MODEL_IMPORT}\nexport const panel = model;`,
+	"tsconfig.json":
+		'{ "files": [], "references": [{ "path": "./tsconfig.loose.json" }, { "path": "./tsconfig.strict.json" }] }',
+	"tsconfig.loose.json": JSON.stringify({
+		compilerOptions: { ...OPTIONS, strict: false },
+		include: ["loose/*.ts", "both/*.ts"]
+	}),
+	"tsconfig.strict.json": JSON.stringify({
+		compilerOptions: { ...OPTIONS, strict: true },
+		include: ["strict/*.ts", "both/*.ts"]
+	})
+};
+
 const LIBRARY_CARD = 'import { value } from "library";\nexport const title = value;';
 const LIBRARY_PROJECT = JSON.stringify({ compilerOptions: OPTIONS, include: ["*.ts"] });
 
@@ -184,6 +210,22 @@ describe(typescriptWorkspace, { timeout: 60_000 }, () => {
 			const program = programOnDisk(workspace, `${workspaceFixture}/app/card.ts`);
 
 			expect(programOnDisk(workspace, `${workspaceFixture}/app/model.ts`)).toBe(program);
+		});
+
+		it.each([
+			["the project that lists a file, not an earlier one that imports it", "strict/label.ts", true],
+			["the first of two projects that list a file", "both/common.ts", false],
+			["the first project that imports a file none lists", "shared/model.ts", false]
+		])("compiles a file with the options of %s", (_name, name, strict) => {
+			expect.assertions(1);
+
+			const compiledStrict = withTemporaryDirectory(tmpdir(), PRECEDENCE_WORKSPACE, (directory) => {
+				const workspace = typescriptWorkspace(() => ts, 0);
+
+				return programOnDisk(workspace, `${directory}/${name}`)?.getCompilerOptions().strict;
+			});
+
+			expect(compiledStrict).toBe(strict);
 		});
 
 		it.each([

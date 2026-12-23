@@ -10,7 +10,7 @@ function cardIn(program: readonly string[]): string | null {
 
 /** A project whose program is the list of the files it holds, and whose list of files changed on disk or not. */
 function projectOf(files: readonly string[] | null, gainedFiles = false): TsconfigProject<readonly string[]> {
-	return { program: () => files, release: () => undefined, reloadRoots: () => gainedFiles };
+	return { lists: () => false, program: () => files, release: () => undefined, reloadRoots: () => gainedFiles };
 }
 
 describe(candidateResult, () => {

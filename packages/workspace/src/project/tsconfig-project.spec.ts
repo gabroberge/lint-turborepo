@@ -46,6 +46,22 @@ describe(tsconfigProject, { timeout: 60_000 }, () => {
 		expect(project.program()?.getSourceFile(`${workspaceFixture}/app/card.ts`)).toBeDefined();
 	});
 
+	it("tells whether the tsconfig file lists a file", () => {
+		expect.assertions(1);
+
+		const project = tsconfigProject(
+			compiler,
+			`${workspaceFixture}/tsconfig.app.json`,
+			workspaceFiles(0),
+			dependencySourceFiles()
+		);
+
+		expect([
+			project.lists(`${workspaceFixture}/app/card.ts`),
+			project.lists(`${workspaceFixture}/spec/harness.ts`)
+		]).toStrictEqual([true, false]);
+	});
+
 	it("gives the same program while neither its files nor its configuration change", () => {
 		expect.assertions(1);
 
@@ -138,6 +154,29 @@ describe(tsconfigProject, { timeout: 60_000 }, () => {
 				expect(before).toBeDefined();
 				expect(defaultLibrary(project.program())).toBe(before);
 			});
+		});
+
+		it("lists the files the tsconfig file has now", () => {
+			expect.assertions(1);
+
+			const files = { ...FILES, "panel.ts": "export const panel = 1;" };
+			const listed = withTemporaryDirectory(tmpdir(), files, (directory) => {
+				const project = tsconfigProject(
+					compiler,
+					`${directory}/tsconfig.json`,
+					workspaceFiles(0),
+					dependencySourceFiles()
+				);
+				const before = project.lists(`${directory}/card.ts`);
+				writeFileLater(
+					`${directory}/tsconfig.json`,
+					'{ "extends": "./tsconfig.base.json", "files": ["panel.ts"] }'
+				);
+
+				return [before, project.lists(`${directory}/card.ts`)];
+			});
+
+			expect(listed).toStrictEqual([true, false]);
 		});
 
 		it("keeps the configuration for the disk check interval", () => {

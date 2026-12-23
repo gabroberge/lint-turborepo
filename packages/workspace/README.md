@@ -31,9 +31,16 @@ Keep one workspace for the process, so that every rule shares its programs.
 
 ## How a file finds its project
 
-The candidates are the `tsconfig.json` of the nearest directory above the file that has one, then the projects it references, then theirs, in the order they are listed. The first candidate whose program holds the file wins. No glob is configured, so a monorepo needs nothing more than its tsconfig files. A file that no candidate holds has no program: `program` gives `null`.
+The candidates are the `tsconfig.json` of the nearest directory above the file that has one, then the projects it references, then theirs, in the order they are listed. No glob is configured, so a monorepo needs nothing more than its tsconfig files.
 
-A tsconfig file that cannot be read or parsed throws, with its path and TypeScript's messages. A tsconfig file without files of its own, such as one that only references projects, is skipped.
+The project of a file is, in this order of precedence:
+
+1. The first candidate whose tsconfig file lists the file, through `files` or `include`. Only its program is built: the candidates before it are read but not compiled, and those after it are not read. A project that lists a file comes before one that only reaches it through an import, wherever the two are in the order.
+2. For a file that no candidate lists, such as one that only an import brings into a project, the first candidate whose program holds it, each built in turn.
+
+A file that no candidate holds has no program: `program` gives `null`.
+
+A tsconfig file that cannot be read or parsed throws when its project is tried, with its path and TypeScript's messages. One that comes after the project of the file is not tried. One that comes before any candidate that lists the file may be the first to list it, so the file is then looked for in the program of each candidate in turn, as in 2. A tsconfig file without files of its own, such as one that only references projects, is skipped.
 
 ## How a program stays up to date
 
@@ -81,7 +88,7 @@ const workspace = projectWorkspace(
 const result = workspace.inProject(file, text, (program) => lookUp(program, file));
 ```
 
-`inProject` calls its last argument with the program of each candidate until it gives something other than `null`, so the caller decides what it means for a program to hold a file.
+`inProject` calls its last argument with the program of each candidate until it gives something other than `null`, so the caller decides what it means for a program to hold a file. The candidate whose tsconfig file lists the file comes first there too.
 
 A host made with `projectHost` outside a workspace takes the dependencies it reads from a `dependencySourceFiles()`: hosts given the same one share them. `release` on a host says it is no longer in use, and `forgetUnused()` on the dependencies then drops the shared files that no host still in use read.
 
