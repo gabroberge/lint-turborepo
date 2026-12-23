@@ -89,6 +89,7 @@ describe(valueUse, () => {
 	describe("when the value goes anywhere else", () => {
 		it.each([
 			["a let declaration", "let app = value();"],
+			["an exported const declaration", "export const app = value();"],
 			["a destructuring declaration", "const { server } = value();"],
 			["an assignment", "app = value();"],
 			["a return", "function main() { return value(); }"],

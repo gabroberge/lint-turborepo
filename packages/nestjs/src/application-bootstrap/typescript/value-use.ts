@@ -1,4 +1,5 @@
 import type { TypeScript } from "@gabroberge/typescript-ast";
+import { isExported } from "@gabroberge/typescript-ast";
 import type {
 	CallExpression,
 	Expression,
@@ -26,8 +27,8 @@ const NONE: TypedValueUse = { kind: "none" };
  * What the code does with a value where `node` evaluates to it in a
  * TypeScript tree, `await` and transparent wrappers aside: the counterpart
  * of the ESTree reader of the same name. It is stricter on one point: only a
- * `const` declaration that binds a plain name stores the value, and an
- * assignment makes it escape.
+ * `const` declaration that binds a plain name and is not exported stores the
+ * value, and an assignment makes it escape.
  */
 export function valueUse(ts: TypeScript, node: Node): TypedValueUse {
 	const value = wrappingExpression(ts, node);
@@ -93,6 +94,11 @@ function methodUse(ts: TypeScript, member: PropertyAccessExpression): TypedValue
 function storedIn(ts: TypeScript, declaration: VariableDeclaration): TypedValueUse {
 	const isConstant = (ts.getCombinedNodeFlags(declaration) & ts.NodeFlags.Const) !== 0;
 	if (!isConstant || !ts.isIdentifier(declaration.name)) {
+		return ESCAPED;
+	}
+
+	// Another file may use an exported constant, and only its own file is read.
+	if (isExported(ts, declaration.parent.parent)) {
 		return ESCAPED;
 	}
 

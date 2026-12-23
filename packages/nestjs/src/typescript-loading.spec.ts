@@ -31,6 +31,7 @@ describe("loading of typescript by the plugin", { timeout: 60_000 }, () => {
 			["nestjs/no-unprovided-injectable", "no-unprovided-injectable/project/src/reported.ts"],
 			["nestjs/prefer-no-content-response", "prefer-no-content-response/project/src/reported.controller.ts"],
 			["nestjs/require-injectable-decorator", "require-injectable-decorator/project/src/reported.ts"],
+			["nestjs/require-route-guard", "require-route-guard/project/src/users.controller.ts"],
 			["nestjs/require-shutdown-hooks", "require-shutdown-hooks/project/src/reported.main.ts"]
 		])("loads typescript only once %s checks a file", (rule, checkedFile) => {
 			expect.assertions(1);

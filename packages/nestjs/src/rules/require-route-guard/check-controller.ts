@@ -1,24 +1,48 @@
 import type { Context, ESTree } from "@oxlint/plugins";
 
-import { controllerRoutes } from "../../controller-routes";
-import { declaresGuard } from "./guard/declares-guard";
+import type { RouteHandler } from "../../controller-routes";
+import { unguardedHandlers } from "./handler/unguarded-handlers";
+import { servedVerdict } from "./served-verdict";
 
 export function checkController(context: Context, node: ESTree.Class, accepted: ReadonlySet<string>): void {
-	const { sourceCode } = context;
-
-	// A controller inherits the guards of the class it extends, which the file may not show.
-	if (node.superClass !== null || declaresGuard(sourceCode, node.decorators, accepted)) {
+	const handlers = unguardedHandlers(context.sourceCode, node, accepted);
+	if (handlers.length === 0) {
 		return;
 	}
 
-	for (const handler of controllerRoutes(sourceCode, node)?.handlers ?? []) {
-		if (declaresGuard(sourceCode, handler.node.decorators, accepted)) {
-			continue;
-		}
+	const verdict = servedVerdict(context, node);
 
+	// Without an application to judge by, the file is read alone: it may not show the guards of a base class.
+	if (verdict.kind === "unserved" && node.superClass === null) {
+		reportEach(context, handlers, "noGuard", {});
+	}
+
+	if (verdict.kind !== "uncovered") {
+		return;
+	}
+
+	const [application, ...others] = verdict.applications;
+	if (application !== undefined && others.length === 0) {
+		reportEach(context, handlers, "noGuardInApplication", { application });
+
+		return;
+	}
+
+	const applications = verdict.applications.map((name) => `\`${name}\``).join(", ");
+
+	reportEach(context, handlers, "noGuardInApplications", { applications });
+}
+
+function reportEach(
+	context: Context,
+	handlers: readonly RouteHandler[],
+	messageId: string,
+	data: Record<string, string>
+): void {
+	for (const handler of handlers) {
 		context.report({
-			data: { handler: sourceCode.getText(handler.node.key) },
-			messageId: "noGuard",
+			data: { ...data, handler: context.sourceCode.getText(handler.node.key) },
+			messageId,
 			node: handler.node.key
 		});
 	}
