@@ -2,7 +2,8 @@ import type { FunctionNode } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { testCallCallback } from "../../../test-call";
-import { type CaseCount, caseCountOf } from "../each/case-count";
+import type { CaseCount } from "../each/case-count";
+import { caseCountOf } from "../each/case-count";
 
 export interface RecognizedTest {
 	body: NonNullable<FunctionNode["body"]>;

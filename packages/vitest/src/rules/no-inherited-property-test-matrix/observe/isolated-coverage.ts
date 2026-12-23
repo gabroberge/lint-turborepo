@@ -5,7 +5,8 @@ import { annotationFromSite } from "./annotation-from-site";
 import { eachRowOf } from "./each-row-of";
 import { hasNestedInstantiation } from "./has-nested-instantiation";
 import { instantiationSites } from "./instantiation-sites";
-import { type IsolatedInstantiation, isolatedInstantiation } from "./isolated-instantiation";
+import type { IsolatedInstantiation } from "./isolated-instantiation";
+import { isolatedInstantiation } from "./isolated-instantiation";
 
 export interface IsolatedCoverage {
 	asserted: readonly string[];

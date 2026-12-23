@@ -1,4 +1,5 @@
-import { callbackCall, enclosingFunctions, type FunctionNode } from "@gabroberge/oxlint-estree";
+import type { FunctionNode } from "@gabroberge/oxlint-estree";
+import { callbackCall, enclosingFunctions } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { describeCallbackFromCall } from "./describe-callback-from-call";

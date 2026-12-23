@@ -1,7 +1,8 @@
 import { staticTextMatches, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
-import { type TestCallTitle, testCallTitle } from "../../../test-call";
+import type { TestCallTitle } from "../../../test-call";
+import { testCallTitle } from "../../../test-call";
 
 const WHEN_WORD = /\bwhen\b/iu;
 

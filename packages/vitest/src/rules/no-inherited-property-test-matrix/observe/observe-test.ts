@@ -1,7 +1,8 @@
-import { type FunctionNode } from "@gabroberge/oxlint-estree";
+import type { FunctionNode } from "@gabroberge/oxlint-estree";
 
 import type { RecognizedTest } from "../recognize/test";
-import { type IsolatedCoverage, isolatedCoverage } from "./isolated-coverage";
+import type { IsolatedCoverage } from "./isolated-coverage";
+import { isolatedCoverage } from "./isolated-coverage";
 
 /**
  * Tests whose body covers one property on its own, with a countable `it` /

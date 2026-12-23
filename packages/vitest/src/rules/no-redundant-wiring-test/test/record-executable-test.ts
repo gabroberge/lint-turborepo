@@ -1,4 +1,5 @@
-import { type FunctionNode, lastFunctionArgument } from "@gabroberge/oxlint-estree";
+import type { FunctionNode } from "@gabroberge/oxlint-estree";
+import { lastFunctionArgument } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { isMinimalWiringBody } from "../wiring/is-minimal-wiring-body";

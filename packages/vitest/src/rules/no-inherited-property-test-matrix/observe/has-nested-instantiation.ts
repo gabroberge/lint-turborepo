@@ -1,4 +1,5 @@
-import { type FunctionNode, isFunctionNode, traverse } from "@gabroberge/oxlint-estree";
+import type { FunctionNode } from "@gabroberge/oxlint-estree";
+import { isFunctionNode, traverse } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { containsInstantiation } from "./contains-instantiation";

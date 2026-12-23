@@ -1,4 +1,5 @@
-import { expressionArgument, type FunctionNode, unwrapExpression } from "@gabroberge/oxlint-estree";
+import type { FunctionNode } from "@gabroberge/oxlint-estree";
+import { expressionArgument, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { hasComment } from "../source/has-comment";
