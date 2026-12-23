@@ -62,6 +62,18 @@ Codebase analysis (dead code, dependencies, duplication, complexity) runs with F
 
 Releases are versioned with Changesets. A `patch` / `minor` / `major` file under `.changeset/` becomes a version PR on `master`, then `publish.yml` packs and publishes to npm.
 
+To release by hand, run `bun run release:packages` on a clean working tree, on any branch but `master`. It performs the whole release without asking for confirmation:
+
+1. runs `changeset version`, updates `bun.lock` and commits the result as `chore: version packages`;
+2. runs `bun run release:pack`;
+3. pushes the branch;
+4. publishes the tarballs to npm, dependencies first;
+5. creates a GitHub tag and release, with the changelog section as notes, for each package version that has none.
+
+Each step skips what is already done, so a release that failed midway is resumed by running the command again. npm can take a few minutes to list a new version: a resume started before that tries to publish it again, and npm refuses it.
+
+`release:pack` rebuilds from the commit checked out every package whose version is not on npm yet, packs each one into `.release/<commit>/`, checks the tarballs and prints the `bun publish <tarball>` commands. It publishes nothing, and can be run alone to prepare or inspect the tarballs. Only those tarballs are published: `bun publish` run in a package directory ships whatever `dist` is on disk.
+
 ## License
 
 MIT

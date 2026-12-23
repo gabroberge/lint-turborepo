@@ -16,6 +16,8 @@
 		"format:check": "oxfmt --check",
 		"lint": "turbo run lint",
 		"prepare": "husky",
+		"release:pack": "scripts/release-pack.sh",
+		"release:packages": "scripts/release-packages.sh",
 		"start:dev": "turbo run start:dev",
 		"test": "turbo run test",
 		"test:coverage": "turbo run test:coverage",
