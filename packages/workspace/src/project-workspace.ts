@@ -8,6 +8,11 @@ import { workspaceProjects } from "./project/workspace-projects";
 
 export interface ProjectWorkspace<Program> {
 	/**
+	 * Drop the source files of dependencies that no project the workspace
+	 * has now ever read. Nothing else drops them: they outlive the projects.
+	 */
+	forgetUnusedDependencies: () => void;
+	/**
 	 * What `read` gives for a program that holds `file`, linted with the
 	 * content `text`. The projects tried are the one of the nearest
 	 * `tsconfig.json` above the file, then those it references, and `read`
@@ -15,13 +20,27 @@ export interface ProjectWorkspace<Program> {
 	 * project holds it.
 	 */
 	inProject: <Result>(file: string, text: string, read: (program: Program) => Result | null) => Result | null;
+	/**
+	 * Drop the project of the tsconfig file `tsconfig`, with its program,
+	 * when the workspace has one. The source files of its dependencies stay,
+	 * and the project is compiled again if a file needs it later.
+	 */
+	releaseProject: (tsconfig: string) => void;
+	/**
+	 * Drop every project, with its program, and every unsaved buffer: the
+	 * next lint compiles its project from the files on disk. The source files
+	 * of dependencies stay.
+	 */
+	reset: () => void;
 }
 
 /**
- * A workspace of projects, each compiled by `compiler` once and kept for the
- * life of the workspace. A file read from disk is trusted for
- * `diskCheckInterval` milliseconds before its modification time is read
- * again.
+ * A workspace of projects, each compiled by `compiler` once and kept until
+ * its tsconfig file no longer exists or it is released. The unsaved buffers
+ * belong to the workspace, not to a project: only `reset` and what a lint
+ * says of a file drop them. A file read from
+ * disk is trusted for `diskCheckInterval` milliseconds before its
+ * modification time is read again.
  */
 export function projectWorkspace<Program, Options extends ts.CompilerOptions>(
 	compiler: ProjectCompiler<Program, Options>,
@@ -31,13 +50,19 @@ export function projectWorkspace<Program, Options extends ts.CompilerOptions>(
 	const projects = workspaceProjects(compiler, files);
 
 	return {
+		forgetUnusedDependencies: projects.forgetUnusedDependencies,
 		inProject(file, text, read) {
 			files.lint(file, text);
 
-			const candidates = candidateConfigs(compiler.typescript, file).map((tsconfig) => projects(tsconfig));
+			const candidates = projects.linted(candidateConfigs(compiler.typescript, file));
 
 			// A file no project holds may have been created since the projects were read.
 			return candidateResult(candidates, false, read) ?? candidateResult(candidates, true, read);
+		},
+		releaseProject: projects.release,
+		reset() {
+			projects.releaseAll();
+			files.reset();
 		}
 	};
 }

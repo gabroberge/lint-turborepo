@@ -44,6 +44,24 @@ A tsconfig file that cannot be read or parsed throws, with its path and TypeScri
 - A file created after its project was read is found when no candidate holds the linted file: the lists of files are then read again.
 - A change to a tsconfig file, or to a file it extends, starts its project over.
 
+## What a workspace keeps, and how it is let go
+
+A workspace holds three things, each with its own owner and its own way out. Nothing is dropped on a timer or for lack of use, and the package calls none of the three operations below itself: they are for a caller that knows a project or the whole workspace is done with, such as a test harness.
+
+| What                                     | Owner         | Dropped by                                                                  |
+| ---------------------------------------- | ------------- | --------------------------------------------------------------------------- |
+| A project: its program and its own files | The project   | Its tsconfig file no longer existing, `releaseProject(tsconfig)`, `reset()` |
+| Unsaved buffers                          | The workspace | The file changing on disk or being linted as saved, `reset()`               |
+| Declaration files of dependencies        | The workspace | `forgetUnusedDependencies()` only                                           |
+
+**A project** stays, with its program, until its tsconfig file no longer exists or it is released. The first is checked on every lint for the projects that are not candidates for the linted file, with the existence of the file read at most once per `diskCheckInterval`. `releaseProject(tsconfig)` drops the project of that tsconfig file and nothing else: its program, its host and the files of its own that it read. It is compiled from the start the next time a file needs it.
+
+**Unsaved buffers** are not part of any project, since several projects can read the same file. Releasing a project leaves them: the other projects, and the released one once compiled again, still see the unsaved text.
+
+**`reset()`** takes the workspace back to its starting state for the files of the projects: it releases every project, drops every unsaved buffer, and forgets the modification times it had read, so the next lint compiles its project from what is on disk at that moment, without waiting for `diskCheckInterval`. It keeps the declaration files of dependencies.
+
+**The declaration files of dependencies** outlive the projects: a project compiled again, or another one with the same parsing options, gets the same source files without parsing them. `forgetUnusedDependencies()` drops those that no project now in the workspace ever read. A project still in the workspace keeps every source file its program holds, so its program is never rebuilt because of that call. A declaration file that a project read and no longer imports stays until the project is released.
+
 ## Another compiler
 
 `projectWorkspace` takes a `ProjectCompiler`, which says how a tsconfig file is read and how a program is made from it. `typescriptWorkspace` is `projectWorkspace` over `typescriptCompiler`. A compiler built on TypeScript's, such as Angular's, supplies its own:
@@ -65,7 +83,7 @@ const result = workspace.inProject(file, text, (program) => lookUp(program, file
 
 `inProject` calls its last argument with the program of each candidate until it gives something other than `null`, so the caller decides what it means for a program to hold a file.
 
-A host made with `projectHost` outside a workspace takes the dependencies it reads from a `dependencySourceFiles()`: hosts given the same one share them.
+A host made with `projectHost` outside a workspace takes the dependencies it reads from a `dependencySourceFiles()`: hosts given the same one share them. `release` on a host says it is no longer in use, and `forgetUnused()` on the dependencies then drops the shared files that no host still in use read.
 
 The host a program reads through also serves resources, the files a compiler reads beside the source files: `readResource` gives the workspace's text for one, and `getModifiedResourceFiles` the resources that changed between the last two programs.
 

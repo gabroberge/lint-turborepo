@@ -1,5 +1,5 @@
 import { withTemporaryDirectory, writeFileLater } from "@gabroberge/oxlint-testing";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename } from "node:path";
 import ts from "typescript";
@@ -58,6 +58,19 @@ const VERSIONED_WORKSPACE = {
 	"tool/node_modules/library/index.d.ts": "export declare const value: number;",
 	"tool/node_modules/library/package.json": '{ "name": "library", "types": "index.d.ts", "version": "2.0.0" }',
 	"tool/tsconfig.json": LIBRARY_PROJECT
+};
+
+const SHARED_MODEL_CARD = 'import { model } from "../shared/model";\nexport const title = model.name;';
+
+/** Two projects, referenced by the same tsconfig file, whose files import the same file of neither. */
+const SHARED_MODEL_WORKSPACE = {
+	"app/card.ts": SHARED_MODEL_CARD,
+	"shared/model.ts": MODEL,
+	"tool/card.ts": SHARED_MODEL_CARD,
+	"tsconfig.app.json": JSON.stringify({ compilerOptions: OPTIONS, include: ["app/*.ts"] }),
+	"tsconfig.json":
+		'{ "files": [], "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.tool.json" }] }',
+	"tsconfig.tool.json": JSON.stringify({ compilerOptions: OPTIONS, include: ["tool/*.ts"] })
 };
 
 interface Rebuild {
@@ -387,6 +400,201 @@ describe(typescriptWorkspace, { timeout: 60_000 }, () => {
 				rebuiltTitle: '"round"'
 			});
 			expect(afterRebuild(change)).toStrictEqual({ ...control, rebuiltTitle: "number" });
+		});
+	});
+
+	describe("a project whose tsconfig file was removed", () => {
+		it("is compiled again, with the same types, once the tsconfig file is back", () => {
+			expect.assertions(1);
+
+			const compiled = withTemporaryDirectory(tmpdir(), VERSIONED_WORKSPACE, (directory) => {
+				const workspace = typescriptWorkspace(() => ts, 0);
+				const card = `${directory}/app/card.ts`;
+				const first = programOnDisk(workspace, card);
+
+				rmSync(`${directory}/app/tsconfig.json`);
+				titleType(workspace, `${directory}/tool`);
+				writeFileSync(`${directory}/app/tsconfig.json`, LIBRARY_PROJECT);
+
+				const second = programOnDisk(workspace, card);
+
+				return [second === first, typeOfVariable(first, card, "title"), typeOfVariable(second, card, "title")];
+			});
+
+			expect(compiled).toStrictEqual([false, "string", "string"]);
+		});
+
+		it("leaves the program, the unsaved buffers and the change detection of another project as they were", () => {
+			expect.assertions(1);
+
+			const kept = withTemporaryDirectory(tmpdir(), VERSIONED_WORKSPACE, (directory) => {
+				const workspace = typescriptWorkspace(() => ts, 0);
+				const card = `${directory}/tool/card.ts`;
+				const first = programOnDisk(workspace, card);
+
+				titleType(workspace, `${directory}/app`);
+				rmSync(`${directory}/app/tsconfig.json`);
+
+				const second = programOnDisk(workspace, card);
+				const unsaved = workspace.program(card, "export const title = true;");
+
+				writeFileLater(card, "export const title = 1;");
+
+				return [
+					second === first,
+					typeOfVariable(unsaved, card, "title"),
+					typeOfVariable(programOnDisk(workspace, card), card, "title")
+				];
+			});
+
+			expect(kept).toStrictEqual([true, "true", "1"]);
+		});
+	});
+
+	describe("a released project", () => {
+		it.each<[string, (workspace: TypescriptWorkspace) => void, boolean]>([
+			["keeps the source files of its dependencies", () => undefined, true],
+			[
+				"reads its dependencies again once the unused ones are forgotten",
+				(workspace) => {
+					workspace.forgetUnusedDependencies();
+				},
+				false
+			]
+		])("is compiled again with the same types, and %s", (_name, afterRelease, keepsLibrary) => {
+			expect.assertions(1);
+
+			const compiled = withTemporaryDirectory(tmpdir(), VERSIONED_WORKSPACE, (directory) => {
+				const workspace = typescriptWorkspace(() => ts, 0);
+				const card = `${directory}/app/card.ts`;
+				const library = `${directory}/app/node_modules/library/index.d.ts`;
+				const first = programOnDisk(workspace, card);
+
+				workspace.releaseProject(`${directory}/app/tsconfig.json`);
+				afterRelease(workspace);
+
+				const second = programOnDisk(workspace, card);
+
+				return [
+					second === first,
+					typeOfVariable(second, card, "title"),
+					second?.getSourceFile(library) === first?.getSourceFile(library)
+				];
+			});
+
+			expect(compiled).toStrictEqual([false, "string", keepsLibrary]);
+		});
+
+		it("leaves the program of another project as it was", () => {
+			expect.assertions(1);
+
+			const kept = withTemporaryDirectory(tmpdir(), VERSIONED_WORKSPACE, (directory) => {
+				const workspace = typescriptWorkspace(() => ts, 0);
+				const card = `${directory}/tool/card.ts`;
+				const first = programOnDisk(workspace, card);
+
+				titleType(workspace, `${directory}/app`);
+				workspace.releaseProject(`${directory}/app/tsconfig.json`);
+				workspace.forgetUnusedDependencies();
+
+				return programOnDisk(workspace, card) === first;
+			});
+
+			expect(kept).toBe(true);
+		});
+	});
+
+	describe("the unsaved buffer of a file two projects read", () => {
+		it("stays when one of the projects is released, for the other project and for the one compiled again", () => {
+			expect.assertions(1);
+
+			const types = withTemporaryDirectory(tmpdir(), SHARED_MODEL_WORKSPACE, (directory) => {
+				const workspace = typescriptWorkspace(() => ts, 0);
+
+				titleType(workspace, `${directory}/app`);
+				titleType(workspace, `${directory}/tool`);
+				workspace.program(`${directory}/shared/model.ts`, NUMBERED_MODEL);
+				workspace.releaseProject(`${directory}/tsconfig.app.json`);
+
+				return [titleType(workspace, `${directory}/tool`), titleType(workspace, `${directory}/app`)];
+			});
+
+			expect(types).toStrictEqual(["number", "number"]);
+		});
+	});
+
+	describe("reset", () => {
+		it("reads from disk again a file that was linted with an unsaved text", () => {
+			expect.assertions(1);
+
+			const types = withTemporaryDirectory(tmpdir(), CARD_PROJECT, (project) => {
+				const workspace = typescriptWorkspace(() => ts, 0);
+
+				workspace.program(`${project}/model.ts`, NUMBERED_MODEL);
+				const unsaved = titleType(workspace, project);
+
+				workspace.reset();
+
+				return [unsaved, titleType(workspace, project)];
+			});
+
+			expect(types).toStrictEqual(["number", "string"]);
+		});
+
+		it("reads from disk again a file saved within the disk check interval", () => {
+			expect.assertions(1);
+
+			const types = withTemporaryDirectory(tmpdir(), CARD_PROJECT, (project) => {
+				const workspace = typescriptWorkspace(() => ts, 60_000);
+				const before = titleType(workspace, project);
+
+				writeFileLater(`${project}/model.ts`, NUMBERED_MODEL);
+				workspace.reset();
+
+				return [before, titleType(workspace, project)];
+			});
+
+			expect(types).toStrictEqual(["string", "number"]);
+		});
+
+		it("compiles every project again, with the same source files for their dependencies", () => {
+			expect.assertions(1);
+
+			const compiled = withTemporaryDirectory(tmpdir(), VERSIONED_WORKSPACE, (directory) => {
+				const workspace = typescriptWorkspace(() => ts, 0);
+				const card = `${directory}/app/card.ts`;
+				const library = `${directory}/app/node_modules/library/index.d.ts`;
+				const first = programOnDisk(workspace, card);
+				const tool = programOnDisk(workspace, `${directory}/tool/card.ts`);
+
+				workspace.reset();
+
+				const second = programOnDisk(workspace, card);
+
+				return [
+					second === first,
+					programOnDisk(workspace, `${directory}/tool/card.ts`) === tool,
+					typeOfVariable(second, card, "title"),
+					first?.getSourceFile(library) !== undefined,
+					second?.getSourceFile(library) === first?.getSourceFile(library)
+				];
+			});
+
+			expect(compiled).toStrictEqual([false, false, "string", true, true]);
+		});
+
+		it("changes nothing in a workspace that has compiled no project", () => {
+			expect.assertions(1);
+
+			const type = withTemporaryDirectory(tmpdir(), CARD_PROJECT, (project) => {
+				const workspace = typescriptWorkspace(() => ts, 0);
+
+				workspace.reset();
+
+				return titleType(workspace, project);
+			});
+
+			expect(type).toBe("string");
 		});
 	});
 

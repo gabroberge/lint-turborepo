@@ -12,6 +12,32 @@ function withCard(): UnsavedBuffers {
 }
 
 describe(unsavedBuffers, () => {
+	describe("clear", () => {
+		it("drops the buffer of every file", () => {
+			expect.assertions(1);
+
+			const buffers = withCard();
+			buffers.keep("panel.html", "unsaved", 1);
+			buffers.clear();
+
+			expect([buffers.current("card.html", 1), buffers.current("panel.html", 1)]).toStrictEqual([
+				undefined,
+				undefined
+			]);
+		});
+
+		it("gives a buffer kept afterwards a revision no buffer had before", () => {
+			expect.assertions(1);
+
+			const buffers = withCard();
+			const before = buffers.current("card.html", 1)?.revision;
+			buffers.clear();
+			buffers.keep("card.html", "unsaved", 1);
+
+			expect(buffers.current("card.html", 1)?.revision).not.toBe(before);
+		});
+	});
+
 	describe("current", () => {
 		it("gives nothing for a file without a buffer", () => {
 			expect.assertions(1);

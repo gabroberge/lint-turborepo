@@ -1,14 +1,22 @@
 import { diskModifications } from "./disk-modifications";
+import { MISSING } from "./modification-time";
 import { readText } from "./read-text";
 import { unsavedBuffers } from "./unsaved-buffers";
 
 export interface WorkspaceFiles {
+	/** Whether `file` was on disk when its modification time was last read. */
+	exists: (file: string) => boolean;
 	/**
 	 * Take `text` as the content ESLint lints for `file`. When it differs
 	 * from the file on disk, it is an unsaved buffer, and it replaces the
 	 * file until the file changes on disk or is linted again.
 	 */
 	lint: (file: string, text: string) => void;
+	/**
+	 * Drop every unsaved buffer and every modification time read: each file
+	 * is then what it is on disk, read there the next time it is asked for.
+	 */
+	reset: () => void;
 	/** A value that changes whenever the text of `file` may have changed. */
 	stamp: (file: string) => string;
 	/** The text of `file`: its unsaved buffer, or else the file on disk. `undefined` when there is neither. */
@@ -25,6 +33,7 @@ export function workspaceFiles(diskCheckInterval: number): WorkspaceFiles {
 	const buffers = unsavedBuffers();
 
 	return {
+		exists: (file) => disk.last(file) !== MISSING,
 		lint(file, text) {
 			const modified = disk.check(file);
 
@@ -35,6 +44,10 @@ export function workspaceFiles(diskCheckInterval: number): WorkspaceFiles {
 			}
 
 			buffers.keep(file, text, modified);
+		},
+		reset() {
+			buffers.clear();
+			disk.clear();
 		},
 		stamp(file) {
 			const modified = disk.last(file);

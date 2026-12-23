@@ -1,4 +1,5 @@
 import { withTemporaryDirectory, writeFileLater } from "@gabroberge/oxlint-testing";
+import { rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
 
@@ -13,6 +14,103 @@ function withCard<Result>(interval: number, run: (files: WorkspaceFiles, card: s
 }
 
 describe(workspaceFiles, () => {
+	describe("exists", () => {
+		it("gives true for a file on disk", () => {
+			expect.assertions(1);
+
+			expect(withCard(0, (files, card) => files.exists(card))).toBe(true);
+		});
+
+		it("gives false for a file that does not exist", () => {
+			expect.assertions(1);
+
+			expect(workspaceFiles(0).exists("/missing/card.html")).toBe(false);
+		});
+
+		it("gives false once the file is removed", () => {
+			expect.assertions(1);
+
+			const exists = withCard(0, (files, card) => {
+				files.exists(card);
+				rmSync(card);
+
+				return files.exists(card);
+			});
+
+			expect(exists).toBe(false);
+		});
+
+		it("keeps its answer for the disk check interval", () => {
+			expect.assertions(1);
+
+			const exists = withCard(60_000, (files, card) => {
+				files.exists(card);
+				rmSync(card);
+
+				return files.exists(card);
+			});
+
+			expect(exists).toBe(true);
+		});
+	});
+
+	describe("reset", () => {
+		it("gives the file on disk for a file that had an unsaved buffer", () => {
+			expect.assertions(1);
+
+			const text = withCard(0, (files, card) => {
+				files.lint(card, "unsaved");
+				files.reset();
+
+				return files.text(card);
+			});
+
+			expect(text).toBe("saved");
+		});
+
+		it("gives a file the stamp of the file on disk", () => {
+			expect.assertions(1);
+
+			const stamps = withCard(0, (files, card) => {
+				const saved = files.stamp(card);
+				files.lint(card, "unsaved");
+				files.reset();
+
+				return [saved, files.stamp(card)];
+			});
+
+			expect(stamps[0]).toBe(stamps[1]);
+		});
+
+		it("reads the modification time of a file again within the disk check interval", () => {
+			expect.assertions(1);
+
+			const stamps = withCard(60_000, (files, card) => {
+				const before = files.stamp(card);
+				writeFileLater(card, "saved again");
+				files.reset();
+
+				return [before, files.stamp(card)];
+			});
+
+			expect(stamps[0]).not.toBe(stamps[1]);
+		});
+
+		it("takes an unsaved buffer linted afterwards", () => {
+			expect.assertions(1);
+
+			const text = withCard(0, (files, card) => {
+				files.lint(card, "unsaved");
+				files.reset();
+				files.lint(card, "unsaved");
+
+				return files.text(card);
+			});
+
+			expect(text).toBe("unsaved");
+		});
+	});
+
 	describe("text", () => {
 		it("reads a file from disk", () => {
 			expect.assertions(1);

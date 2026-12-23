@@ -141,6 +141,57 @@ describe(projectHost, () => {
 		});
 	});
 
+	describe("release", () => {
+		it("leaves the dependencies the host read to the next host", () => {
+			expect.assertions(1);
+
+			const sourceFiles = withHost(({ dependencies, directory, files, host }) => {
+				const library = `${directory}/node_modules/library/index.d.ts`;
+				const first = sourceFile(host, library);
+
+				host.release();
+
+				return [first, sourceFile(projectHost(ts, {}, files, dependencies), library)];
+			});
+
+			expect(sourceFiles[0]).toBe(sourceFiles[1]);
+		});
+
+		it("makes the dependencies only the host read unused", () => {
+			expect.assertions(1);
+
+			const sourceFiles = withHost(({ dependencies, directory, files, host }) => {
+				const library = `${directory}/node_modules/library/index.d.ts`;
+				const first = sourceFile(host, library);
+
+				host.release();
+				dependencies.forgetUnused();
+
+				return [first, sourceFile(projectHost(ts, {}, files, dependencies), library)];
+			});
+
+			expect(sourceFiles[0]).not.toBe(sourceFiles[1]);
+		});
+
+		it("leaves in use the dependencies another host read too", () => {
+			expect.assertions(1);
+
+			const sourceFiles = withHost(({ dependencies, directory, files, host }) => {
+				const library = `${directory}/node_modules/library/index.d.ts`;
+				const other = projectHost(ts, {}, files, dependencies);
+				const first = sourceFile(other, library);
+
+				sourceFile(host, library);
+				host.release();
+				dependencies.forgetUnused();
+
+				return [first, sourceFile(projectHost(ts, {}, files, dependencies), library)];
+			});
+
+			expect(sourceFiles[0]).toBe(sourceFiles[1]);
+		});
+	});
+
 	describe("resources", () => {
 		it("reads a resource with the text of the workspace", () => {
 			expect.assertions(1);

@@ -69,6 +69,22 @@ describe(diskModifications, () => {
 		});
 	});
 
+	describe("clear", () => {
+		it("reads the time of a file again before the interval has passed", () => {
+			expect.assertions(1);
+
+			const modified = withCard(60_000, (disk, card) => {
+				disk.last(card);
+				touch(card);
+				disk.clear();
+
+				return disk.last(card);
+			});
+
+			expect(modified).toBe(2000);
+		});
+	});
+
 	describe("check", () => {
 		it("reads the time whatever the interval", () => {
 			expect.assertions(1);

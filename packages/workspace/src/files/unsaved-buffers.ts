@@ -5,6 +5,8 @@ export interface UnsavedBuffer {
 }
 
 export interface UnsavedBuffers {
+	/** Drop every buffer. */
+	clear: () => void;
 	/**
 	 * The buffer of `file`, as long as the file is still as `modified` says
 	 * it was when the buffer was kept. Once the file changed on disk, the
@@ -26,6 +28,9 @@ export function unsavedBuffers(): UnsavedBuffers {
 	let revisions = 0;
 
 	return {
+		clear() {
+			buffers.clear();
+		},
 		current(file, modified) {
 			const buffer = buffers.get(file);
 			if (buffer !== undefined && buffer.modified !== modified) {
