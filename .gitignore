@@ -14,6 +14,7 @@ coverage
 
 # Build Outputs
 dist
+.release
 
 # Temporary files
 .tmp-*
