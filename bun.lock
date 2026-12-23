@@ -12,7 +12,7 @@
         "@commitlint/types": "^21.3.0",
         "@eslint/js": "^10.0.1",
         "@softarc/eslint-plugin-sheriff": "^0.20.1",
-        "@softarc/sheriff-core": "^0.19.6",
+        "@softarc/sheriff-core": "^0.20.1",
         "@types/node": "^26.6.5",
         "@vitest/coverage-v8": "^5.0.5",
         "@vitest/eslint-plugin": "^1.6.28",
@@ -498,7 +498,7 @@
 
     "@softarc/eslint-plugin-sheriff": ["@softarc/eslint-plugin-sheriff@0.20.1", "", { "peerDependencies": { "@softarc/sheriff-core": "0.20.1", "@typescript-eslint/utils": "^5.48.2 || ^6.0.0 || ^7.0.0 || ^8.0.0-alpha.20", "eslint": "^8.0.0 || ^9.0.0 || ^10.0.0" } }, "sha512-B04TUbjUPnxkdIZEAjF25gFB7KttN2I7jzFAjs2f3TklecktDtvh4k02K8rVYgfXNfF3FIkfMkb+PmGtD9IyYA=="],
 
-    "@softarc/sheriff-core": ["@softarc/sheriff-core@0.19.6", "", { "peerDependencies": { "typescript": ">=4.8" }, "bin": { "sheriff": "src/bin/main.js" } }, "sha512-KACxHG9sS7kNWgnnBODzdr14kMLMrJVlQKc+tViUP03p2fRwNhESOA49bz51Yn7dro1mbtMmmFjICLmZSJDZZA=="],
+    "@softarc/sheriff-core": ["@softarc/sheriff-core@0.20.1", "", { "peerDependencies": { "typescript": ">=4.8 <7" }, "bin": { "sheriff": "src/bin/main.js" } }, "sha512-wcAAQzalyNqn0WJXPrHKwH1iiREtrSm0QRezUt+nUg/L807QHUdyoGK5moDU5fjQhOTPDp3M72xL1VhWkdxGLQ=="],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 

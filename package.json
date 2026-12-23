@@ -29,7 +29,7 @@
 		"@commitlint/types": "^21.3.0",
 		"@eslint/js": "^10.0.1",
 		"@softarc/eslint-plugin-sheriff": "^0.20.1",
-		"@softarc/sheriff-core": "^0.19.6",
+		"@softarc/sheriff-core": "^0.20.1",
 		"@types/node": "^26.6.5",
 		"@vitest/coverage-v8": "^5.0.5",
 		"@vitest/eslint-plugin": "^1.6.28",
