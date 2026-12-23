@@ -32,7 +32,7 @@ import type { DeclarationKind, TemplateDeclaration, TemplateScope } from "./temp
 export class DeclarationCollector extends CombinedRecursiveAstVisitor {
 	public readonly declarations: TemplateDeclaration[] = [];
 
-	private scope: TemplateScope = { declared: new Map(), parent: null };
+	private scope: TemplateScope = { declared: new Map(), parent: null, repeated: false };
 
 	public override visitArrowFunction(ast: ArrowFunction, context: unknown): void {
 		this.inScope(() => {
@@ -105,7 +105,7 @@ export class DeclarationCollector extends CombinedRecursiveAstVisitor {
 			}
 
 			this.visitAllTemplateNodes(block.children);
-		});
+		}, true);
 		block.empty?.visit(this);
 	}
 
@@ -184,10 +184,10 @@ export class DeclarationCollector extends CombinedRecursiveAstVisitor {
 		this.declare(kind, variable.name, parseSpan(variable.keySpan), ownValue);
 	}
 
-	private inScope(visit: () => void): void {
+	private inScope(visit: () => void, repeated = this.scope.repeated): void {
 		const outer = this.scope;
 
-		this.scope = { declared: new Map(), parent: outer };
+		this.scope = { declared: new Map(), parent: outer, repeated };
 		visit();
 		this.scope = outer;
 	}

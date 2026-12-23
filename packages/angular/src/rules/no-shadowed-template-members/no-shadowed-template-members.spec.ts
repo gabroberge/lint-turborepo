@@ -156,6 +156,73 @@ describe("no-shadowed-template-members", { timeout: 30_000 }, () => {
 		});
 	});
 
+	describe("references named like a query of the component", () => {
+		it.each([
+			["a reference whose query only the class reads", "<dialog #dialog></dialog>"],
+			[
+				"a reference of a block, whose query the class reads",
+				"@if (title()) { <p>{{ name }}</p> } @else { <dialog #dialog></dialog> }"
+			],
+			[
+				"a reference of an `<ng-template>`, whose query the template reads outside it",
+				'<button [attr.aria-controls]="dialog()?.nativeElement?.id"></button> <ng-template><dialog #dialog></dialog></ng-template>'
+			],
+			[
+				"a reference that the template reads, whose required query the class reads",
+				'<input #menuItem /> <button (click)="menuItem.focus()"></button> {{ menuItem.value }}'
+			]
+		])("accepts %s", (_name, template) => {
+			expect.assertions(1);
+
+			expect(lintInline(template)).toStrictEqual([]);
+		});
+
+		it.each([
+			["a query that is given another name", "<p #anchor></p>", "anchor"],
+			["a query that reads another value", "<p #native></p>", "native"],
+			["a plural query", "<p #panes></p>", "panes"],
+			["a content query", "<p #slot></p>", "slot"],
+			["a decorated view query", "<p #legacy></p>", "legacy"],
+			["a decorated content query", "<p #projected></p>", "projected"],
+			["a call of another function named viewChild", "<p #lookalike></p>", "lookalike"]
+		])("reports a reference named like %s", (_name, template, name) => {
+			expect.assertions(1);
+
+			expect(lintInline(template)).toMatchObject([
+				{ message: memberMessage("template reference", name), ruleId }
+			]);
+		});
+
+		it("reports each of the references that share the name of a query", () => {
+			expect.assertions(1);
+
+			const template = "@if (title()) { <dialog #dialog></dialog> } @else { <dialog #dialog></dialog> }";
+
+			expect(lintInline(template)).toMatchObject([
+				{ message: memberMessage("template reference", "dialog") },
+				{ message: memberMessage("template reference", "dialog") }
+			]);
+		});
+
+		it("reports a reference of a `@for`, of which the query gets one", () => {
+			expect.assertions(1);
+
+			expect(lintInline("@for (o of items; track o.id) { <dialog #dialog></dialog> }")).toMatchObject([
+				{ message: memberMessage("template reference", "dialog") }
+			]);
+		});
+
+		it.each([
+			["a `@let`", "@let dialog = 1;", "`@let` declaration"],
+			["the item of a `@for`", "@for (dialog of items; track dialog.id) {}", "`@for` item"],
+			["a variable of an `<ng-template>`", "<ng-template let-dialog></ng-template>", "template variable"]
+		])("reports %s named like a query", (_name, template, kind) => {
+			expect.assertions(1);
+
+			expect(lintInline(template)).toMatchObject([{ message: memberMessage(kind, "dialog") }]);
+		});
+	});
+
 	describe("names that hide a variable of an enclosing scope", () => {
 		it.each([
 			[

@@ -48,11 +48,21 @@ describe(shadowings, { timeout: 60_000 }, () => {
 	it.each([
 		["an alias that is a call of the member", "@if (user(); as user) {}"],
 		["a `@let` that is a read of the member", "@let user = user;"],
-		["a name no member has", "<input #field />"]
+		["a name no member has", "<input #field />"],
+		["the reference that the view query named after it resolves to", "<dialog #dialog></dialog>"]
 	])("gives nothing for %s", (_name, template) => {
 		expect.assertions(1);
 
 		expect(hidden(template)).toStrictEqual([]);
+	});
+
+	it("gives a queried reference when an enclosing variable has the name", () => {
+		expect.assertions(1);
+
+		expect(hidden("@let dialog = 1; @if (title()) { <dialog #dialog></dialog> }")).toStrictEqual([
+			["dialog", null],
+			["dialog", "`@let` declaration"]
+		]);
 	});
 
 	it("gives an alias of the member's own value when an enclosing variable has the name", () => {

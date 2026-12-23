@@ -127,6 +127,31 @@ describe(DeclarationCollector, () => {
 			expect(scope.declared.get("a")).toBeDefined();
 		});
 
+		it.each([
+			["the scope of the items of a `@for`", "@for (b of c; track b) { <p #a></p> }"],
+			["a block that a `@for` encloses", "@for (b of c; track b) { @if (b) { <p #a></p> } }"],
+			[
+				"an `<ng-template>` that a `@for` encloses",
+				"@for (b of c; track b) { <ng-template><p #a></p></ng-template> }"
+			]
+		])("marks %s as repeated", (_name, template) => {
+			expect.assertions(1);
+
+			expect(declarationOf(template, "a").scope.repeated).toBe(true);
+		});
+
+		it.each([
+			["the template", "<p #a></p>"],
+			["a block", "@if (c) { <p #a></p> }"],
+			["an `<ng-template>`", "<ng-template><p #a></p></ng-template>"],
+			["the `@empty` of a `@for`", "@for (b of c; track b) {} @empty { <p #a></p> }"],
+			["what follows a `@for`", "@for (b of c; track b) {} @if (c) { <p #a></p> }"]
+		])("does not mark %s as repeated", (_name, template) => {
+			expect.assertions(1);
+
+			expect(declarationOf(template, "a").scope.repeated).toBe(false);
+		});
+
 		it("keeps the declarations of the main block of a `@defer` out of its placeholder", () => {
 			expect.assertions(1);
 
