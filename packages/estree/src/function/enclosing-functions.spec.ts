@@ -4,6 +4,7 @@ import {
 	callExpression,
 	expressionStatement,
 	identifier,
+	unsetRootParent,
 	withParents
 } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
@@ -39,5 +40,16 @@ describe(enclosingFunctions, () => {
 		withParents(outer);
 
 		expect(enclosingFunctions(inner)).toStrictEqual([outer]);
+	});
+
+	it("should stop at a root whose parent is undefined", () => {
+		expect.assertions(1);
+
+		const call = callExpression(identifier("run"));
+		const outer = arrowFunctionExpression(blockStatement([expressionStatement(call)]));
+		withParents(outer);
+		unsetRootParent(call);
+
+		expect(enclosingFunctions(call)).toStrictEqual([outer]);
 	});
 });

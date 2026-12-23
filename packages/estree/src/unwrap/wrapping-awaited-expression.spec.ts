@@ -6,6 +6,7 @@ import {
 	memberExpression,
 	parenthesizedExpression,
 	tsAsExpression,
+	unsetRootParent,
 	withParents
 } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
@@ -61,6 +62,18 @@ describe(wrappingAwaitedExpression, () => {
 			const node = withParents(identifier("app"));
 
 			expect(wrappingAwaitedExpression(node)).toBe(node);
+		});
+	});
+
+	describe("when the root has an undefined parent", () => {
+		it("returns the root that wraps the node", () => {
+			expect.assertions(1);
+
+			const node = identifier("app");
+			const awaited = withParents(awaitExpression(node));
+			unsetRootParent(node);
+
+			expect(wrappingAwaitedExpression(node)).toBe(awaited);
 		});
 	});
 });

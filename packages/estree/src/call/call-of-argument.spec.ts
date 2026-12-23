@@ -6,6 +6,7 @@ import {
 	parenthesizedExpression,
 	stringLiteral,
 	tsAsExpression,
+	unsetRootParent,
 	withParents
 } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
@@ -46,6 +47,16 @@ describe(callOfArgument, () => {
 
 		const callback = arrowFunctionExpression();
 		withParents(expressionStatement(callback));
+
+		expect(callOfArgument(callback)).toBeNull();
+	});
+
+	it("should reject a wrapped root whose parent is undefined", () => {
+		expect.assertions(1);
+
+		const callback = arrowFunctionExpression();
+		withParents(parenthesizedExpression(callback));
+		unsetRootParent(callback);
 
 		expect(callOfArgument(callback)).toBeNull();
 	});

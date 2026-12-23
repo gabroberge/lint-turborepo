@@ -1,5 +1,6 @@
 import type { ESTree } from "@oxlint/plugins";
 
+import { parentOf } from "../traverse/parent-of";
 import { unwrapExpression } from "../unwrap/unwrap-expression";
 
 /**
@@ -9,11 +10,11 @@ import { unwrapExpression } from "../unwrap/unwrap-expression";
  */
 export function callOfArgument(node: ESTree.Node): ESTree.CallExpression | null {
 	let argument: ESTree.Node = node;
-	let current = node.parent;
+	let current = parentOf(node);
 
 	while (current !== null && current.type !== "CallExpression" && unwrapExpression(current) === node) {
 		argument = current;
-		current = current.parent;
+		current = parentOf(current);
 	}
 
 	if (current?.type !== "CallExpression") {

@@ -99,6 +99,7 @@ export { compareEnglish } from "./text/compare-english";
 export { compareText } from "./text/compare-text";
 export { containsNodeType } from "./traverse/contains-node-type";
 export { isNode } from "./traverse/is-node";
+export { parentOf } from "./traverse/parent-of";
 export { traverse } from "./traverse/traverse";
 export { unwrapAwaitedExpression } from "./unwrap/unwrap-awaited-expression";
 export { unwrapExpression } from "./unwrap/unwrap-expression";

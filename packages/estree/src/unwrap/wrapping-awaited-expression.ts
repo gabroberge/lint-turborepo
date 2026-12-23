@@ -1,5 +1,6 @@
 import type { ESTree } from "@oxlint/plugins";
 
+import { parentOf } from "../traverse/parent-of";
 import { isTransparent } from "./is-transparent";
 
 /**
@@ -10,9 +11,11 @@ import { isTransparent } from "./is-transparent";
  */
 export function wrappingAwaitedExpression(node: ESTree.Node): ESTree.Node {
 	let current = node;
+	let parent = parentOf(current);
 
-	while (current.parent !== null && wraps(current.parent)) {
-		current = current.parent;
+	while (parent !== null && wraps(parent)) {
+		current = parent;
+		parent = parentOf(current);
 	}
 
 	return current;

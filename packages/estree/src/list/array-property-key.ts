@@ -1,6 +1,7 @@
 import type { ESTree } from "@oxlint/plugins";
 
 import { staticKey } from "../name/static-key";
+import { parentOf } from "../traverse/parent-of";
 import { unwrapExpression } from "../unwrap/unwrap-expression";
 
 /**
@@ -27,9 +28,11 @@ export function arrayPropertyKey(node: ESTree.Node): string | null {
 
 function outermostWrapper(node: ESTree.Node): ESTree.Node {
 	let current = node;
+	let parent = parentOf(current);
 
-	while (current.parent !== null && unwrapExpression(current.parent) === node) {
-		current = current.parent;
+	while (parent !== null && unwrapExpression(parent) === node) {
+		current = parent;
+		parent = parentOf(current);
 	}
 
 	return current;

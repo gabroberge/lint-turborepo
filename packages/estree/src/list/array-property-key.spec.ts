@@ -8,6 +8,7 @@ import {
 	spreadElement,
 	stringLiteral,
 	tsAsExpression,
+	unsetRootParent,
 	withParents
 } from "@gabroberge/oxlint-testing";
 import type { ESTree } from "@oxlint/plugins";
@@ -109,6 +110,15 @@ describe(arrayPropertyKey, () => {
 			expect.assertions(1);
 
 			expect(arrayPropertyKey(withParents(identifier("OrdersModule")))).toBeNull();
+		});
+
+		it("returns null for a wrapped root whose parent is undefined", () => {
+			expect.assertions(1);
+
+			const element = identifier("OrdersModule");
+			withParents(parenthesizedExpression(element));
+
+			expect(arrayPropertyKey(unsetRootParent(element))).toBeNull();
 		});
 	});
 });

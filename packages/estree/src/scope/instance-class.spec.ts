@@ -1,4 +1,4 @@
-import { lines, visitCode } from "@gabroberge/oxlint-testing";
+import { lines, unsetRootParent, visitCode } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { instanceClass } from "./instance-class";
@@ -60,6 +60,18 @@ describe(instanceClass, () => {
 			expect.assertions(1);
 
 			expect(classNames("function find() { return this.users; }")).toStrictEqual([null]);
+		});
+
+		it("returns null at the top of a file whose root has an undefined parent", () => {
+			expect.assertions(1);
+
+			const found = visitCode<ReturnType<typeof instanceClass>>("this.users;", "index.ts", (_, collect) => ({
+				ThisExpression(node) {
+					collect(instanceClass(unsetRootParent(node)));
+				}
+			}));
+
+			expect(found).toStrictEqual([null]);
 		});
 	});
 });

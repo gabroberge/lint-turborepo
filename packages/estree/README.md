@@ -157,4 +157,5 @@ traverse(program, (child) => {
 | `calledName`                      | The name of the function or method a call is made by, or `null`                    |
 | `lastFunctionArgument`            | The last function written inline as an argument of a call, or `null`               |
 | `containsNodeType`                | Whether a subtree contains a node type                                             |
+| `parentOf`                        | The parent of a node, or `null` for a root whose `parent` is `null` or unset       |
 | `traverse`                        | Walk a tree; return `"skip"` to ignore children, or `"stop"` to end the walk       |

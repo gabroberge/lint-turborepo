@@ -1,6 +1,7 @@
 import type { ESTree } from "@oxlint/plugins";
 
 import { rebindsThis } from "../function/rebinds-this";
+import { parentOf } from "../traverse/parent-of";
 
 type Member = ESTree.AccessorProperty | ESTree.MethodDefinition | ESTree.PropertyDefinition;
 
@@ -12,7 +13,7 @@ type Member = ESTree.AccessorProperty | ESTree.MethodDefinition | ESTree.Propert
  */
 export function instanceClass(node: ESTree.ThisExpression): ESTree.Class | null {
 	let child: ESTree.Node = node;
-	let current: ESTree.Node | null = node.parent;
+	let current = parentOf(node);
 
 	while (current !== null) {
 		if (isMember(current) && current.value === child) {
@@ -24,7 +25,7 @@ export function instanceClass(node: ESTree.ThisExpression): ESTree.Class | null 
 		}
 
 		child = current;
-		current = current.parent;
+		current = parentOf(current);
 	}
 
 	return null;
