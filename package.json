@@ -33,7 +33,7 @@
 		"@types/node": "^26.6.5",
 		"@vitest/coverage-v8": "^5.0.5",
 		"@vitest/eslint-plugin": "^1.6.28",
-		"eslint": "^10.13.0",
+		"eslint": "^10.17.0",
 		"eslint-plugin-absolute": "^0.13.0",
 		"eslint-plugin-perfectionist": "^5.13.0",
 		"fallow": "^3.54.0",
