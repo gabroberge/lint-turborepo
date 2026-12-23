@@ -29,6 +29,14 @@ export default [nestjs.configs.recommended];
 }
 ```
 
+### The TypeScript program
+
+A rule that reads a TypeScript project takes the program of the linter when it built one for the file: `parserServices.program`, as typed linting with typescript-eslint gives it. Without one, as under Oxlint, the plugin builds the program itself, the way each rule describes.
+
+### Rslint
+
+Experimental. Rslint 0.11 runs the plugin as an ESLint plugin and gives it its program. `nestjs/ordered-routes` throws there and must be left off: the `create` that `eslintCompatPlugin` of `@oxlint/plugins` derives from a `createOnce` rule does not find the file context in the one Rslint passes ([oxc-project/oxc#32149](https://github.com/oxc-project/oxc/issues/32149)).
+
 ## Configs
 
 | Config                | What it enables                                           |
