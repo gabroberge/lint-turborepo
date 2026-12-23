@@ -9,7 +9,7 @@ export function compareChildren(left: ClassifiedChild, right: ClassifiedChild): 
 	}
 
 	if (left.kind === "property" && right.kind === "property") {
-		return left.title.localeCompare(right.title);
+		return left.title.localeCompare(right.title, "en");
 	}
 
 	return 0;
