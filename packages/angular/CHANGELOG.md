@@ -1,5 +1,11 @@
 # @gabroberge/eslint-plugin-angular
 
+## 0.5.2
+
+### Patch Changes
+
+- [#92](https://github.com/gabroberge/lint-turborepo/pull/92) [`fab591c`](https://github.com/gabroberge/lint-turborepo/commit/fab591c35af127aabc8909a005de1056a58e65f4) Thanks [@gabroberge](https://github.com/gabroberge)! - `no-shadowed-template-members` no longer reports a `#ref` named like the `viewChild()` or `viewChild.required()` field that queries it by name, as `<dialog #dialog>` with `dialog = viewChild("dialog")`. The reference must be the only one of its name in the template and outside a `@for`, and the query must have no options. Plural, content and decorated queries are still reported.
+
 ## 0.5.1
 
 ### Patch Changes

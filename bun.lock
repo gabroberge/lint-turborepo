@@ -33,7 +33,7 @@
     },
     "packages/angular": {
       "name": "@gabroberge/eslint-plugin-angular",
-      "version": "0.5.1",
+      "version": "0.5.2",
       "dependencies": {
         "@gabroberge/oxlint-estree": "workspace:*",
         "@gabroberge/oxlint-plugin": "workspace:*",
