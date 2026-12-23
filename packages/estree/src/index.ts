@@ -31,6 +31,7 @@ export { importedValue } from "./import/imported-value";
 export { inlineTypeKeywordRange } from "./import/inline-type-keyword-range";
 export { inlineTypeSpecifiers } from "./import/inline-type-specifiers";
 export { isTypeOnlyImport } from "./import/is-type-only-import";
+export { namedImportInsertion } from "./import/named-import-insertion";
 export type { ImportedValue } from "./import/named-import-value";
 export { namedSpecifiers } from "./import/named-specifiers";
 export { referencedImport } from "./import/referenced-import";

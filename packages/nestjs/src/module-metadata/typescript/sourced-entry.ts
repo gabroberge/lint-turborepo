@@ -7,11 +7,21 @@ import type {
 	SubstitutionProviderEntry,
 	UnknownEntry
 } from "../model/module-entry";
+import type { TokenIdentity } from "../model/token-identity";
 
 /** Where an entry is written as an element of an array: the file, and the offset of the element without its wrappers. */
 export interface EntrySource {
 	file: string;
 	start: number;
+}
+
+/**
+ * What `useClass` names, the class Nest instantiates for the token of the
+ * provider object: unknown when it is not a name with a known identity,
+ * `null` for a provider that supplies its token another way.
+ */
+export interface ProviderImplementation {
+	implementation: TokenIdentity | null;
 }
 
 /** The scope a provider object sets with `scope`, `null` when it sets none. */
@@ -26,8 +36,10 @@ export interface ProviderScope {
  */
 export type ReadEntry = DynamicModuleEntry | ForwardReferenceEntry | ReadProviderEntry | ReferenceEntry | UnknownEntry;
 
-/** A provider object, with the scope it sets. */
-export type ReadProviderEntry = ProviderScope & (FactoryProviderEntry | SubstitutionProviderEntry);
+/** A provider object, with the scope it sets and the class it has Nest instantiate. */
+export type ReadProviderEntry = ProviderImplementation &
+	ProviderScope &
+	(FactoryProviderEntry | SubstitutionProviderEntry);
 
 /**
  * A read entry with the place of the array element it comes from. For a

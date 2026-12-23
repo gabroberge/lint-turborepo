@@ -1,7 +1,6 @@
-import { startOf } from "@gabroberge/oxlint-estree";
 import type { Context, ESTree } from "@oxlint/plugins";
 
-import { lintedModuleIndex } from "./linted-module-index";
+import { lintedDeclaration } from "./linted-declaration";
 import type { IndexedModule } from "./module-index";
 
 /**
@@ -15,19 +14,10 @@ import type { IndexedModule } from "./module-index";
  * its `start` is the start of the element's node.
  */
 export function lintedModule(context: Context, node: ESTree.Class): IndexedModule | null {
-	if (node.id === null) {
+	const declared = lintedDeclaration(context, node);
+	if (declared === null) {
 		return null;
 	}
 
-	const linted = lintedModuleIndex(context);
-	if (linted === null) {
-		return null;
-	}
-
-	return linted.index.moduleOf({
-		file: linted.file,
-		kind: "declaration",
-		name: node.id.name,
-		start: startOf(node.id)
-	});
+	return declared.index.moduleOf(declared.token);
 }

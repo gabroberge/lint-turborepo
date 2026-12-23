@@ -47,6 +47,18 @@ describe(classRecord, () => {
 
 			expect(record?.listings).toStrictEqual([]);
 		});
+
+		it("starts without instantiations", () => {
+			expect.assertions(1);
+
+			expect(record?.instantiations).toStrictEqual([]);
+		});
+
+		it("gives no enhancer for a class that applies none", () => {
+			expect.assertions(1);
+
+			expect(record?.enhancers).toStrictEqual([]);
+		});
 	});
 
 	describe("when the class declares a scope", () => {

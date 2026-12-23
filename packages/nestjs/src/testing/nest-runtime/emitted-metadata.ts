@@ -12,14 +12,17 @@ const OPTIONS: ts.CompilerOptions = {
 	types: []
 };
 
-const METADATA = /__metadata\("design:(?:paramtypes|type)", (.+)\)\n\], (\w+)/gu;
+/** The last `__metadata` call of a `__decorate` list, whose types `tsc` may write on several lines. */
+const METADATA = /__metadata\("design:(?:paramtypes|type)", ((?:(?!__metadata).)+?)\)\n\], (\w+)/gsu;
+
+const LINE_BREAK = /\s*\n\s*/gu;
 
 /**
  * The `design:paramtypes` of the constructor, or the `design:type` of the
  * decorated property, that `tsc` emits for each class of `file`, as written
- * in the emitted JavaScript and keyed by class name. A class is expected to
- * have one or the other. `options` override the strict options of a Nest
- * build. Type errors do not stop the emit.
+ * in the emitted JavaScript, on one line, and keyed by class name. A class
+ * is expected to have one or the other. `options` override the strict
+ * options of a Nest build. Type errors do not stop the emit.
  */
 export function emittedMetadata(file: string, options: ts.CompilerOptions = {}): Record<string, string> {
 	const program = ts.createProgram([file], { ...OPTIONS, ...options });
@@ -30,6 +33,9 @@ export function emittedMetadata(file: string, options: ts.CompilerOptions = {}):
 	});
 
 	return Object.fromEntries(
-		[...emitted.matchAll(METADATA)].map(([, types = "", className = ""]) => [className, types])
+		[...emitted.matchAll(METADATA)].map(([, types = "", className = ""]) => [
+			className,
+			types.replaceAll(LINE_BREAK, " ")
+		])
 	);
 }

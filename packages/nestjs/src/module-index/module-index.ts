@@ -9,11 +9,38 @@ import type {
 	TokenIdentity
 } from "../module-metadata";
 
+/** A class of the project that an enhancer decorator names, on a class or on one of its methods. */
+export interface AppliedEnhancer {
+	decorator: EnhancerDecorator;
+	/** The class written as an argument of the decorator. */
+	token: TokenIdentity;
+}
+
+/**
+ * One place of the project that has Nest instantiate a class through its
+ * constructor:
+ *
+ * - `module`: a module names the class in `controllers` or `providers`, or
+ *   as the `useClass` of a provider object of its `providers`;
+ * - `enhancer`: an enhancer decorator names the class on `host` or on one of
+ *   its methods, and a module has Nest instantiate `host`.
+ */
+export type ClassInstantiation =
+	| { decorator: EnhancerDecorator; host: TokenIdentity; kind: "enhancer" }
+	| { kind: "module"; module: TokenIdentity; role: InstantiationRole };
+
+/** A decorator of `@nestjs/common` whose arguments are enhancers: classes Nest instantiates, or instances. */
+export type EnhancerDecorator = "UseFilters" | "UseGuards" | "UseInterceptors" | "UsePipes";
+
 /** What the index knows of a class declared in a file of the project. */
 export interface IndexedClass {
 	declaration: ClassDeclaration;
 	/** The decorators of the class imported from an `@nestjs/…` package, in source order. */
 	decorators: IndexedDecorator[];
+	/** The classes of the project its enhancer decorators name, those of its methods included, in source order. */
+	enhancers: AppliedEnhancer[];
+	/** One per place that has Nest instantiate the class, modules first. */
+	instantiations: ClassInstantiation[];
 	/** One per place a module lists the class in one of its arrays, provider objects left out. */
 	listings: ModuleListing[];
 	/** The token of each parameter of the constructor the class declares itself. */
@@ -37,6 +64,8 @@ export interface IndexedModule {
 	definition: ModuleDefinition<SourcedEntry>;
 	token: TokenIdentity;
 }
+
+export type InstantiationRole = "controllers" | "providers" | "useClass";
 
 /**
  * The NestJS modules of a TypeScript program and the classes of its
