@@ -1,10 +1,11 @@
-import { createSourceFile, ScriptKind, ScriptTarget } from "typescript";
+import { sourceFrom } from "@gabroberge/typescript-ast";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { candidateNames } from "./candidate-names";
 
 function namesIn(code: string): string[] {
-	return candidateNames(createSourceFile("module.ts", code, ScriptTarget.Latest, true, ScriptKind.TS));
+	return candidateNames(ts, sourceFrom(ts, code));
 }
 
 describe(candidateNames, () => {

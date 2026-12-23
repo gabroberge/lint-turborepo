@@ -1,6 +1,6 @@
 import path from "node:path";
 import type { SourceFile } from "typescript";
-import { createSourceFile, ScriptKind, ScriptTarget } from "typescript";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { exportedClass } from "./exported-class";
@@ -8,12 +8,18 @@ import { exportedClass } from "./exported-class";
 const fixtureDir = path.join(import.meta.dirname, "../fixtures");
 
 function exportedClassName(code: string, exportName: string): string | null {
-	return exportedClass(moduleBesideFixtures(code), exportName, new Set())?.displayName ?? null;
+	return exportedClass(ts, moduleBesideFixtures(code), exportName, new Set())?.displayName ?? null;
 }
 
 /** A module placed beside the fixtures, so that its relative imports resolve to them. */
 function moduleBesideFixtures(code: string): SourceFile {
-	return createSourceFile(path.join(fixtureDir, "module.ts"), code, ScriptTarget.Latest, true, ScriptKind.TS);
+	return ts.createSourceFile(
+		path.join(fixtureDir, "module.ts"),
+		code,
+		ts.ScriptTarget.Latest,
+		true,
+		ts.ScriptKind.TS
+	);
 }
 
 describe(exportedClass, () => {

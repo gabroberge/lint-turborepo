@@ -1,5 +1,5 @@
 import path from "node:path";
-import { createSourceFile, ScriptKind, ScriptTarget } from "typescript";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { exportedDefault } from "./exported-default";
@@ -8,9 +8,15 @@ const fixtureDir = path.join(import.meta.dirname, "../fixtures");
 
 /** The default export of a module placed beside the fixtures, so that its relative imports resolve to them. */
 function defaultClassName(code: string): string | null {
-	const source = createSourceFile(path.join(fixtureDir, "module.ts"), code, ScriptTarget.Latest, true, ScriptKind.TS);
+	const source = ts.createSourceFile(
+		path.join(fixtureDir, "module.ts"),
+		code,
+		ts.ScriptTarget.Latest,
+		true,
+		ts.ScriptKind.TS
+	);
 
-	return exportedDefault(source, new Set())?.displayName ?? null;
+	return exportedDefault(ts, source, new Set())?.displayName ?? null;
 }
 
 describe(exportedDefault, () => {

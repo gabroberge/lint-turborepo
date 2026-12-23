@@ -1,12 +1,13 @@
 import { classFrom } from "@gabroberge/typescript-ast";
+import type { TypeScript } from "@gabroberge/typescript-ast";
 import type { ClassElement } from "typescript";
-import ts, { isPropertyDeclaration } from "typescript";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { ownedProperties } from "./owned-properties";
 
-function fieldName(member: ClassElement): readonly string[] | null {
-	if (isPropertyDeclaration(member)) {
+function fieldName(typescript: TypeScript, member: ClassElement): readonly string[] | null {
+	if (typescript.isPropertyDeclaration(member)) {
 		return [member.name.getText()];
 	}
 
@@ -18,7 +19,7 @@ describe(ownedProperties, () => {
 		expect.assertions(1);
 
 		expect(
-			ownedProperties(classFrom(ts, "class Base { first?: number; second?: number; }"), fieldName)
+			ownedProperties(ts, classFrom(ts, "class Base { first?: number; second?: number; }"), fieldName)
 		).toStrictEqual(new Set(["first", "second"]));
 	});
 
@@ -27,6 +28,7 @@ describe(ownedProperties, () => {
 
 		expect(
 			ownedProperties(
+				ts,
 				classFrom(ts, "class Base { static helper(): void {} static {} ; field?: number; }"),
 				fieldName
 			)
@@ -37,7 +39,7 @@ describe(ownedProperties, () => {
 		expect.assertions(1);
 
 		expect(
-			ownedProperties(classFrom(ts, "class Base { first?: number; second?: number; }"), () => ["shared"])
+			ownedProperties(ts, classFrom(ts, "class Base { first?: number; second?: number; }"), () => ["shared"])
 		).toStrictEqual(new Set(["shared"]));
 	});
 
@@ -45,7 +47,7 @@ describe(ownedProperties, () => {
 		expect.assertions(1);
 
 		expect(
-			ownedProperties(classFrom(ts, "class Base { field?: number; method(): void {} }"), fieldName)
+			ownedProperties(ts, classFrom(ts, "class Base { field?: number; method(): void {} }"), fieldName)
 		).toBeNull();
 	});
 });

@@ -1,13 +1,6 @@
+import type { TypeScript } from "@gabroberge/typescript-ast";
 import { unwrapExpression } from "@gabroberge/typescript-ast";
 import type { SourceFile, Statement } from "typescript";
-import ts, {
-	getCombinedNodeFlags,
-	isClassDeclaration,
-	isClassExpression,
-	isIdentifier,
-	isVariableStatement,
-	NodeFlags
-} from "typescript";
 
 import type { Located } from "./located";
 
@@ -17,8 +10,13 @@ import type { Located } from "./located";
  * anything else, including a `let` or `var` binding that can be reassigned,
  * and `null` when it does not bind `name`.
  */
-export function boundClass(statement: Statement, name: string, source: SourceFile): Located | "unresolved" | null {
-	if (isClassDeclaration(statement)) {
+export function boundClass(
+	ts: TypeScript,
+	statement: Statement,
+	name: string,
+	source: SourceFile
+): Located | "unresolved" | null {
+	if (ts.isClassDeclaration(statement)) {
 		if (statement.name?.text !== name) {
 			return null;
 		}
@@ -26,21 +24,24 @@ export function boundClass(statement: Statement, name: string, source: SourceFil
 		return { displayName: name, node: statement, source };
 	}
 
-	if (!isVariableStatement(statement)) {
+	if (!ts.isVariableStatement(statement)) {
 		return null;
 	}
 
 	for (const declaration of statement.declarationList.declarations) {
-		if (!isIdentifier(declaration.name) || declaration.name.text !== name) {
+		if (!ts.isIdentifier(declaration.name) || declaration.name.text !== name) {
 			continue;
 		}
 
-		if ((getCombinedNodeFlags(statement.declarationList) & NodeFlags.Const) === 0 || !declaration.initializer) {
+		if (
+			(ts.getCombinedNodeFlags(statement.declarationList) & ts.NodeFlags.Const) === 0 ||
+			!declaration.initializer
+		) {
 			return "unresolved";
 		}
 
 		const expression = unwrapExpression(ts, declaration.initializer);
-		if (!isClassExpression(expression)) {
+		if (!ts.isClassExpression(expression)) {
 			return "unresolved";
 		}
 

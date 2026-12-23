@@ -1,14 +1,5 @@
+import type { TypeScript } from "@gabroberge/typescript-ast";
 import type { ClassElement, ClassLikeDeclaration, ConstructorDeclaration } from "typescript";
-import {
-	getCombinedModifierFlags,
-	isConstructorDeclaration,
-	isGetAccessor,
-	isIdentifier,
-	isMethodDeclaration,
-	isPropertyDeclaration,
-	isSetAccessor,
-	ModifierFlags
-} from "typescript";
 
 import { declaredProperty } from "./declared-property";
 import { ownedProperties } from "./owned-properties";
@@ -18,35 +9,35 @@ import { ownedProperties } from "./owned-properties";
  * properties and accessors. Methods are ignored. An index signature or
  * computed name makes ownership unknown.
  */
-export function ancestorProperties(node: ClassLikeDeclaration): Set<string> | null {
-	return ownedProperties(node, ancestorMemberProperties);
+export function ancestorProperties(ts: TypeScript, node: ClassLikeDeclaration): Set<string> | null {
+	return ownedProperties(ts, node, ancestorMemberProperties);
 }
 
-function ancestorMemberProperties(member: ClassElement): readonly string[] | null {
-	if (isConstructorDeclaration(member)) {
-		return parameterProperties(member);
+function ancestorMemberProperties(ts: TypeScript, member: ClassElement): readonly string[] | null {
+	if (ts.isConstructorDeclaration(member)) {
+		return parameterProperties(ts, member);
 	}
 
-	if (isMethodDeclaration(member)) {
+	if (ts.isMethodDeclaration(member)) {
 		return [];
 	}
 
-	if (isGetAccessor(member) || isSetAccessor(member) || isPropertyDeclaration(member)) {
-		return declaredProperty(member.name);
+	if (ts.isGetAccessor(member) || ts.isSetAccessor(member) || ts.isPropertyDeclaration(member)) {
+		return declaredProperty(ts, member.name);
 	}
 
 	return null;
 }
 
-function parameterProperties(declaration: ConstructorDeclaration): readonly string[] | null {
+function parameterProperties(ts: TypeScript, declaration: ConstructorDeclaration): readonly string[] | null {
 	const names: string[] = [];
 
 	for (const parameter of declaration.parameters) {
-		if ((getCombinedModifierFlags(parameter) & ModifierFlags.ParameterPropertyModifier) === 0) {
+		if ((ts.getCombinedModifierFlags(parameter) & ts.ModifierFlags.ParameterPropertyModifier) === 0) {
 			continue;
 		}
 
-		if (!isIdentifier(parameter.name)) {
+		if (!ts.isIdentifier(parameter.name)) {
 			return null;
 		}
 

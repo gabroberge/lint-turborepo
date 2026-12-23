@@ -10,6 +10,8 @@ The plugin registers as `vitestExtended`. Enable `configs.recommended` for the r
 npm install -D @gabroberge/eslint-plugin-vitest
 ```
 
+`typescript` (5.0 or later) is a peer dependency. Only `no-inherited-property-test-matrix` needs it, to read the classes a spec tests: it loads the compiler of the project the first time a test covers one property on its own. The other rules never load it.
+
 ## Usage
 
 ### ESLint flat config

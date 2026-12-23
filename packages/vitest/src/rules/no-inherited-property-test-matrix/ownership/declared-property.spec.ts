@@ -18,25 +18,25 @@ describe(declaredProperty, () => {
 	it("should declare an identifier name", () => {
 		expect.assertions(1);
 
-		expect(declaredProperty(memberName("field?: number;"))).toStrictEqual(["field"]);
+		expect(declaredProperty(ts, memberName("field?: number;"))).toStrictEqual(["field"]);
 	});
 
 	it("should declare a string or numeric literal name", () => {
 		expect.assertions(2);
 
-		expect(declaredProperty(memberName("'quoted'?: number;"))).toStrictEqual(["quoted"]);
-		expect(declaredProperty(memberName("1?: number;"))).toStrictEqual(["1"]);
+		expect(declaredProperty(ts, memberName("'quoted'?: number;"))).toStrictEqual(["quoted"]);
+		expect(declaredProperty(ts, memberName("1?: number;"))).toStrictEqual(["1"]);
 	});
 
 	it("should declare nothing for a private name", () => {
 		expect.assertions(1);
 
-		expect(declaredProperty(memberName("#hidden?: number;"))).toStrictEqual([]);
+		expect(declaredProperty(ts, memberName("#hidden?: number;"))).toStrictEqual([]);
 	});
 
 	it("should return null for a computed name", () => {
 		expect.assertions(1);
 
-		expect(declaredProperty(memberName("['computed']?: number;"))).toBeNull();
+		expect(declaredProperty(ts, memberName("['computed']?: number;"))).toBeNull();
 	});
 });

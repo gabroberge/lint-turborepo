@@ -8,7 +8,7 @@ describe(ancestorProperties, () => {
 	it("collects instance property names", () => {
 		expect.assertions(1);
 
-		expect(ancestorProperties(classFrom(ts, "class Base { inheritedField?: number; }"))).toStrictEqual(
+		expect(ancestorProperties(ts, classFrom(ts, "class Base { inheritedField?: number; }"))).toStrictEqual(
 			new Set(["inheritedField"])
 		);
 	});
@@ -17,7 +17,7 @@ describe(ancestorProperties, () => {
 		expect.assertions(1);
 
 		expect(
-			ancestorProperties(classFrom(ts, "class Base { constructor(public inheritedField?: number) {} }"))
+			ancestorProperties(ts, classFrom(ts, "class Base { constructor(public inheritedField?: number) {} }"))
 		).toStrictEqual(new Set(["inheritedField"]));
 	});
 
@@ -26,6 +26,7 @@ describe(ancestorProperties, () => {
 
 		expect(
 			ancestorProperties(
+				ts,
 				classFrom(ts, 'class Base { inheritedField?: number; label(): string { return "base"; } }')
 			)
 		).toStrictEqual(new Set(["inheritedField"]));
@@ -35,7 +36,7 @@ describe(ancestorProperties, () => {
 		expect.assertions(1);
 
 		expect(
-			ancestorProperties(classFrom(ts, "class Base { get inheritedField(): number { return 1; } }"))
+			ancestorProperties(ts, classFrom(ts, "class Base { get inheritedField(): number { return 1; } }"))
 		).toStrictEqual(new Set(["inheritedField"]));
 	});
 
@@ -43,7 +44,7 @@ describe(ancestorProperties, () => {
 		expect.assertions(1);
 
 		expect(
-			ancestorProperties(classFrom(ts, "class Base { inheritedField?: number; [key: string]: unknown; }"))
+			ancestorProperties(ts, classFrom(ts, "class Base { inheritedField?: number; [key: string]: unknown; }"))
 		).toBeNull();
 	});
 
@@ -52,6 +53,7 @@ describe(ancestorProperties, () => {
 
 		expect(
 			ancestorProperties(
+				ts,
 				classFrom(
 					ts,
 					"function Extra(): ClassDecorator { return () => undefined; }\n@Extra() class Base { inheritedField?: number; }"

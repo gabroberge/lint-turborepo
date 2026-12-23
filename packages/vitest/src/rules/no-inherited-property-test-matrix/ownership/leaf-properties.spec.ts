@@ -8,7 +8,7 @@ describe(leafProperties, () => {
 	it("collects instance property names", () => {
 		expect.assertions(1);
 
-		expect([...(leafProperties(classFrom(ts, "class Derived { ownField?: number; }")) ?? [])]).toStrictEqual([
+		expect([...(leafProperties(ts, classFrom(ts, "class Derived { ownField?: number; }")) ?? [])]).toStrictEqual([
 			"ownField"
 		]);
 	});
@@ -18,6 +18,7 @@ describe(leafProperties, () => {
 
 		expect(
 			leafProperties(
+				ts,
 				classFrom(ts, "function Extra(): ClassDecorator { return () => undefined; }\n@Extra() class Derived {}")
 			)
 		).toBeNull();
@@ -27,7 +28,7 @@ describe(leafProperties, () => {
 		expect.assertions(1);
 
 		expect(
-			leafProperties(classFrom(ts, "class Derived { constructor() { super(); } ownField?: number; }"))
+			leafProperties(ts, classFrom(ts, "class Derived { constructor() { super(); } ownField?: number; }"))
 		).toBeNull();
 	});
 
@@ -35,27 +36,30 @@ describe(leafProperties, () => {
 		expect.assertions(1);
 
 		expect(
-			leafProperties(classFrom(ts, 'class Derived { ownField?: number; label(): string { return "derived"; } }'))
+			leafProperties(
+				ts,
+				classFrom(ts, 'class Derived { ownField?: number; label(): string { return "derived"; } }')
+			)
 		).toBeNull();
 	});
 
 	it("is unknown when the class has an accessor", () => {
 		expect.assertions(1);
 
-		expect(leafProperties(classFrom(ts, "class Derived { get label(): string { return ''; } }"))).toBeNull();
+		expect(leafProperties(ts, classFrom(ts, "class Derived { get label(): string { return ''; } }"))).toBeNull();
 	});
 
 	it("is unknown when the class has an index signature", () => {
 		expect.assertions(1);
 
 		expect(
-			leafProperties(classFrom(ts, "class Derived { ownField?: number; [key: string]: unknown; }"))
+			leafProperties(ts, classFrom(ts, "class Derived { ownField?: number; [key: string]: unknown; }"))
 		).toBeNull();
 	});
 
 	it("is unknown when a property name is computed", () => {
 		expect.assertions(1);
 
-		expect(leafProperties(classFrom(ts, "class Derived { ['ownField']?: number; }"))).toBeNull();
+		expect(leafProperties(ts, classFrom(ts, "class Derived { ['ownField']?: number; }"))).toBeNull();
 	});
 });

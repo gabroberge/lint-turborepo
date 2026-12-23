@@ -1,6 +1,6 @@
+import type { TypeScript } from "@gabroberge/typescript-ast";
 import { unwrapExpression } from "@gabroberge/typescript-ast";
 import type { ClassLikeDeclaration } from "typescript";
-import ts, { SyntaxKind, isIdentifier } from "typescript";
 
 export type Heritage = { kind: "name"; name: string } | { kind: "none" } | { kind: "uncertain" };
 
@@ -8,8 +8,8 @@ export type Heritage = { kind: "name"; name: string } | { kind: "none" } | { kin
  * The class named by `extends`, when heritage is a single identifier.
  * Mixins, mapped types, and other dynamic heritage cannot be followed.
  */
-export function heritageOf(node: ClassLikeDeclaration): Heritage {
-	const clause = node.heritageClauses?.find((heritage) => heritage.token === SyntaxKind.ExtendsKeyword);
+export function heritageOf(ts: TypeScript, node: ClassLikeDeclaration): Heritage {
+	const clause = node.heritageClauses?.find((heritage) => heritage.token === ts.SyntaxKind.ExtendsKeyword);
 	if (!clause) {
 		return { kind: "none" };
 	}
@@ -20,7 +20,7 @@ export function heritageOf(node: ClassLikeDeclaration): Heritage {
 	}
 
 	const expression = unwrapExpression(ts, extended.expression);
-	if (!isIdentifier(expression)) {
+	if (!ts.isIdentifier(expression)) {
 		return { kind: "uncertain" };
 	}
 

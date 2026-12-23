@@ -1,61 +1,44 @@
+import type { TypeScript } from "@gabroberge/typescript-ast";
 import type { Declaration, Node, SourceFile } from "typescript";
-import {
-	forEachChild,
-	getNameOfDeclaration,
-	isBindingElement,
-	isClassDeclaration,
-	isEnumDeclaration,
-	isFunctionDeclaration,
-	isIdentifier,
-	isImportClause,
-	isImportSpecifier,
-	isInterfaceDeclaration,
-	isNamespaceImport,
-	isParameter,
-	isTypeAliasDeclaration,
-	isVariableDeclaration
-} from "typescript";
 
-/** The declarations that bind a name in a scope, as a value, a type, or an import. */
-const BINDING_DECLARATIONS: readonly ((node: Node) => node is Declaration)[] = [
-	isBindingElement,
-	isClassDeclaration,
-	isEnumDeclaration,
-	isFunctionDeclaration,
-	isImportClause,
-	isImportSpecifier,
-	isInterfaceDeclaration,
-	isNamespaceImport,
-	isParameter,
-	isTypeAliasDeclaration,
-	isVariableDeclaration
-];
-
-export function bindingCount(source: SourceFile, name: string): number {
+export function bindingCount(ts: TypeScript, source: SourceFile, name: string): number {
 	let count = 0;
 
 	const visit = (node: Node): void => {
-		if (bindsName(node, name)) {
+		if (bindsName(ts, node, name)) {
 			count++;
 		}
 
-		forEachChild(node, visit);
+		ts.forEachChild(node, visit);
 	};
 
 	visit(source);
 	return count;
 }
 
-function bindsName(node: Node, name: string): boolean {
-	if (!isBindingDeclaration(node)) {
+function bindsName(ts: TypeScript, node: Node, name: string): boolean {
+	if (!isBindingDeclaration(ts, node)) {
 		return false;
 	}
 
-	const declared = getNameOfDeclaration(node);
+	const declared = ts.getNameOfDeclaration(node);
 
-	return declared !== undefined && isIdentifier(declared) && declared.text === name;
+	return declared !== undefined && ts.isIdentifier(declared) && declared.text === name;
 }
 
-function isBindingDeclaration(node: Node): node is Declaration {
-	return BINDING_DECLARATIONS.some((isDeclaration) => isDeclaration(node));
+/** Whether the node binds a name in a scope, as a value, a type, or an import. */
+function isBindingDeclaration(ts: TypeScript, node: Node): node is Declaration {
+	return (
+		ts.isBindingElement(node) ||
+		ts.isClassDeclaration(node) ||
+		ts.isEnumDeclaration(node) ||
+		ts.isFunctionDeclaration(node) ||
+		ts.isImportClause(node) ||
+		ts.isImportSpecifier(node) ||
+		ts.isInterfaceDeclaration(node) ||
+		ts.isNamespaceImport(node) ||
+		ts.isParameter(node) ||
+		ts.isTypeAliasDeclaration(node) ||
+		ts.isVariableDeclaration(node)
+	);
 }

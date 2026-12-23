@@ -1,3 +1,4 @@
+import type { TypeScript } from "@gabroberge/typescript-ast";
 import type { ClassElement, ClassLikeDeclaration } from "typescript";
 
 import { isNonInstanceMember } from "./is-non-instance-member";
@@ -7,17 +8,18 @@ import { isNonInstanceMember } from "./is-non-instance-member";
  * null as soon as one member makes ownership unknown.
  */
 export function ownedProperties(
+	ts: TypeScript,
 	node: ClassLikeDeclaration,
-	memberProperties: (member: ClassElement) => readonly string[] | null
+	memberProperties: (ts: TypeScript, member: ClassElement) => readonly string[] | null
 ): Set<string> | null {
 	const names = new Set<string>();
 
 	for (const member of node.members) {
-		if (isNonInstanceMember(member)) {
+		if (isNonInstanceMember(ts, member)) {
 			continue;
 		}
 
-		const properties = memberProperties(member);
+		const properties = memberProperties(ts, member);
 		if (properties === null) {
 			return null;
 		}
