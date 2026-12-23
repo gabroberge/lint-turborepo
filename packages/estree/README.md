@@ -92,9 +92,10 @@ traverse(program, (child) => {
 
 ### Text
 
-| Export        | Role                                                                                 |
-| ------------- | ------------------------------------------------------------------------------------ |
-| `compareText` | Compare two strings in code unit order, so uppercase sorts first whatever the locale |
+| Export           | Role                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------ |
+| `compareEnglish` | Compare two strings in English collation, whatever the locale of the machine         |
+| `compareText`    | Compare two strings in code unit order, so uppercase sorts first whatever the locale |
 
 ### Comments
 

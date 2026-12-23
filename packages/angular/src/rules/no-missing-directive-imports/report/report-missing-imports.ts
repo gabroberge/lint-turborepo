@@ -1,3 +1,4 @@
+import { compareEnglish } from "@gabroberge/oxlint-estree";
 import type { Context } from "@oxlint/plugins";
 
 import type { TemplateContext } from "../../../workspace";
@@ -13,7 +14,7 @@ import { nameList } from "./name-list";
  */
 export function reportMissingImports(context: Context, contexts: readonly TemplateContext[]): void {
 	reportComponentFindings(context, contexts, missingImports, ({ attribute, directives }) => {
-		const sorted = directives.toSorted((first, second) => first.name.localeCompare(second.name, "en"));
+		const sorted = directives.toSorted((first, second) => compareEnglish(first.name, second.name));
 		const names = [...new Set(sorted.map((directive) => directive.name))];
 
 		return {

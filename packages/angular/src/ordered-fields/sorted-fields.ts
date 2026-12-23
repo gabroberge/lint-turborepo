@@ -1,8 +1,10 @@
+import { compareEnglish } from "@gabroberge/oxlint-estree";
+
 import type { SortableField } from "./field-groups";
 
 /** Compares fields by name, in English collation, so `api` comes before `Router`. */
 export function byName(left: SortableField, right: SortableField): number {
-	return left.name.localeCompare(right.name, "en");
+	return compareEnglish(left.name, right.name);
 }
 
 /** The group sorted by field name, in English collation, so `api` comes before `Router`. */
