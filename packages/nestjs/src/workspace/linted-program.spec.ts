@@ -1,6 +1,8 @@
 import { visitCode, withTemporaryDirectory } from "@gabroberge/oxlint-testing";
+import type { Context } from "@oxlint/plugins";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { Program } from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { fixtureFile } from "../testing/module-index-fixture/fixture-file";
@@ -57,6 +59,25 @@ describe(lintedProgram, { timeout: 60_000 }, () => {
 			expect.assertions(1);
 
 			expect(linted(WORKER_MODULE, UNSAVED).map((found) => found?.sourceFile.text)).toStrictEqual([UNSAVED]);
+		});
+	});
+
+	describe("when the linter built a program for the file", () => {
+		it("gives the program of the linter", () => {
+			expect.assertions(1);
+
+			const offered = Object.create(linted(WORKER_MODULE, SAVED)[0]?.program ?? null) as Program;
+			const found = visitCode<LintedProgram | null>(SAVED, WORKER_MODULE, (context, collect) => ({
+				Program() {
+					const sourceCode = Object.create(context.sourceCode, {
+						parserServices: { value: { program: offered } }
+					}) as Context["sourceCode"];
+
+					collect(lintedProgram(Object.create(context, { sourceCode: { value: sourceCode } }) as Context));
+				}
+			}));
+
+			expect(found[0]?.program).toBe(offered);
 		});
 	});
 

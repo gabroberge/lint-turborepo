@@ -7,6 +7,7 @@ import type { RecognizedTest } from "./recognize/test";
 import { recognizeTest } from "./recognize/test";
 import { collectReports } from "./report/collect-reports";
 import { absoluteFilename } from "./source/absolute-filename";
+import { withLinterSources } from "./source/linter-sources";
 
 export function lint(context: Context): VisitorWithHooks {
 	const tests: RecognizedTest[] = [];
@@ -28,13 +29,17 @@ export function lint(context: Context): VisitorWithHooks {
 				return;
 			}
 
-			const resolver = createOwnershipResolver(
-				loadedTypescript(),
-				absoluteFilename(context),
-				context.sourceCode.text
-			);
+			const reports = withLinterSources(context, () => {
+				const resolver = createOwnershipResolver(
+					loadedTypescript(),
+					absoluteFilename(context),
+					context.sourceCode.text
+				);
 
-			for (const report of collectReports(coverages, resolver)) {
+				return [...collectReports(coverages, resolver)];
+			});
+
+			for (const report of reports) {
 				context.report({
 					data: {
 						owner: report.owner,

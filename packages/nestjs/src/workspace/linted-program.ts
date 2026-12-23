@@ -23,11 +23,18 @@ export function lintedProgram(context: Context): LintedProgram | null {
 		return null;
 	}
 
-	const program = sharedWorkspace().program(context.filename, context.sourceCode.text);
+	const program = linterProgram(context) ?? sharedWorkspace().program(context.filename, context.sourceCode.text);
 	const sourceFile = program?.getSourceFile(context.filename);
 	if (program === null || sourceFile === undefined) {
 		return null;
 	}
 
 	return { program, sourceFile };
+}
+
+/** The program of a linter that built one for the file, which is then the one every rule and plugin shares. */
+function linterProgram(context: Context): Program | undefined {
+	const services = context.sourceCode.parserServices as { program?: Program | null } | undefined;
+
+	return services?.program ?? undefined;
 }
