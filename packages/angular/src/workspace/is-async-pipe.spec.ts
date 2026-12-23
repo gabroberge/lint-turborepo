@@ -1,6 +1,6 @@
 import { lines, withTemporaryDirectory } from "@gabroberge/oxlint-testing";
 import { classDeclarations } from "@gabroberge/typescript-ast";
-import { projectHost, workspaceFiles } from "@gabroberge/typescript-workspace";
+import { dependencySourceFiles, projectHost, workspaceFiles } from "@gabroberge/typescript-workspace";
 import { describe, expect, it } from "vitest";
 
 import { angularCompiler } from "./compiler/angular-compiler";
@@ -16,7 +16,12 @@ import { projectFiles } from "./testing/project-files";
 function asyncPipes(imports: string, template: string): boolean[] {
 	return withTemporaryDirectory(fixturesDir, projectFiles({ "panel.ts": panel(imports, template) }), (directory) => {
 		const configuration = projectConfiguration(`${directory}/tsconfig.json`);
-		const host = projectHost(angularCompiler().ts, configuration.options, workspaceFiles(0));
+		const host = projectHost(
+			angularCompiler().ts,
+			configuration.options,
+			workspaceFiles(0),
+			dependencySourceFiles()
+		);
 		const program = typeCheckedProgram(configuration, host.compilerHost, undefined);
 		const sourceFile = program.compiler.getCurrentProgram().getSourceFile(`${directory}/panel.ts`);
 		if (sourceFile === undefined) {

@@ -4,6 +4,7 @@ import type { WorkspaceFiles } from "../files/workspace-files";
 import { configFiles } from "./config-files";
 import type { ConfiguredProject } from "./configured-project";
 import { configuredProject } from "./configured-project";
+import type { DependencySourceFiles } from "./dependency-source-files";
 import type { ProjectCompiler } from "./project-compiler";
 import { stampedReads } from "./stamped-reads";
 
@@ -15,11 +16,12 @@ import { stampedReads } from "./stamped-reads";
  */
 export type TsconfigProject<Program> = ConfiguredProject<Program>;
 
-/** The project of `tsconfig` over the files of the workspace, configured on first use. */
+/** The project of `tsconfig` over the files and the dependencies of the workspace, configured on first use. */
 export function tsconfigProject<Program, Options extends ts.CompilerOptions>(
 	compiler: ProjectCompiler<Program, Options>,
 	tsconfig: string,
-	files: WorkspaceFiles
+	files: WorkspaceFiles,
+	dependencies: DependencySourceFiles
 ): TsconfigProject<Program> {
 	const configReads = stampedReads<true>((file) => files.stamp(file));
 	let configured: ConfiguredProject<Program> | undefined;
@@ -30,7 +32,7 @@ export function tsconfigProject<Program, Options extends ts.CompilerOptions>(
 		}
 
 		if (configured === undefined) {
-			configured = configuredProject(compiler, tsconfig, files);
+			configured = configuredProject(compiler, tsconfig, files, dependencies);
 
 			for (const file of configFiles(compiler.typescript(), tsconfig)) {
 				configReads.set(file, true);

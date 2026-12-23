@@ -2,7 +2,7 @@ import type { BindingPipe } from "@angular/compiler";
 import { CombinedRecursiveAstVisitor } from "@angular/compiler";
 import { lines, withTemporaryDirectory } from "@gabroberge/oxlint-testing";
 import { classDeclarations } from "@gabroberge/typescript-ast";
-import { projectHost, workspaceFiles } from "@gabroberge/typescript-workspace";
+import { dependencySourceFiles, projectHost, workspaceFiles } from "@gabroberge/typescript-workspace";
 import type ts from "typescript";
 import { describe, expect, it } from "vitest";
 
@@ -66,7 +66,12 @@ function panelClass(sourceFile: ts.SourceFile | undefined): ts.ClassDeclaration 
 function purities(template: string): (boolean | null)[] {
 	return withTemporaryDirectory(fixturesDir, projectFiles({ "panel.ts": panel(template) }), (directory) => {
 		const configuration = projectConfiguration(`${directory}/tsconfig.json`);
-		const host = projectHost(angularCompiler().ts, configuration.options, workspaceFiles(0));
+		const host = projectHost(
+			angularCompiler().ts,
+			configuration.options,
+			workspaceFiles(0),
+			dependencySourceFiles()
+		);
 		const program = typeCheckedProgram(configuration, host.compilerHost, undefined);
 		const component = panelClass(program.compiler.getCurrentProgram().getSourceFile(`${directory}/panel.ts`));
 		const visitor = new Pipes();

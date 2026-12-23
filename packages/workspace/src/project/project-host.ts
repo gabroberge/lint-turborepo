@@ -2,6 +2,7 @@ import type ts from "typescript";
 
 import type { WorkspaceFiles } from "../files/workspace-files";
 import type { TypeScript } from "../typescript/type-script";
+import type { DependencySourceFiles } from "./dependency-source-files";
 import { parseSourceFile } from "./parse-source-file";
 import { stampedReads } from "./stamped-reads";
 
@@ -36,12 +37,18 @@ interface CompilerRead {
  * The host a compiler reads a project through: the files of the
  * workspace, unsaved buffers included. It remembers what the compiler read,
  * and hands back the same source file while its text is unchanged, which is
- * what lets a program reuse the previous one.
+ * what lets a program reuse the previous one. The files under
+ * `node_modules` come from `dependencies`, which the projects of a
+ * workspace share.
  */
-export function projectHost(typescript: TypeScript, options: ts.CompilerOptions, files: WorkspaceFiles): ProjectHost {
+export function projectHost(
+	typescript: TypeScript,
+	options: ts.CompilerOptions,
+	files: WorkspaceFiles,
+	dependencies: DependencySourceFiles
+): ProjectHost {
 	const reads = stampedReads<CompilerRead>(files.stamp);
-	// Dependencies are read once: they change with an install, not with an edit.
-	const dependencies = new Map<string, ts.SourceFile | undefined>();
+	const dependency = dependencies.reader(typescript, options, files);
 	let modifiedResources = new Set<string>();
 
 	const compilerHost: ProjectCompilerHost = {
@@ -49,11 +56,7 @@ export function projectHost(typescript: TypeScript, options: ts.CompilerOptions,
 		getModifiedResourceFiles: () => modifiedResources,
 		getSourceFile(fileName, languageVersion) {
 			if (fileName.includes("/node_modules/")) {
-				if (!dependencies.has(fileName)) {
-					dependencies.set(fileName, parseSourceFile(typescript, files, fileName, languageVersion));
-				}
-
-				return dependencies.get(fileName);
+				return dependency(fileName, languageVersion);
 			}
 
 			const known = reads.get(fileName);

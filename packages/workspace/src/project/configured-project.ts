@@ -1,6 +1,7 @@
 import type ts from "typescript";
 
 import type { WorkspaceFiles } from "../files/workspace-files";
+import type { DependencySourceFiles } from "./dependency-source-files";
 import type { ProjectCompiler } from "./project-compiler";
 import { projectHost } from "./project-host";
 import { sameNames } from "./same-names";
@@ -22,15 +23,17 @@ export interface ConfiguredProject<Program> {
 /**
  * The project of a tsconfig file, with the compiler options the file has
  * now. Its program is built on first use, then rebuilt from the previous one
- * on a change. Throws when the tsconfig file cannot be used.
+ * on a change. It reads its dependencies from `dependencies`. Throws when
+ * the tsconfig file cannot be used.
  */
 export function configuredProject<Program, Options extends ts.CompilerOptions>(
 	compiler: ProjectCompiler<Program, Options>,
 	tsconfig: string,
-	files: WorkspaceFiles
+	files: WorkspaceFiles,
+	dependencies: DependencySourceFiles
 ): ConfiguredProject<Program> {
 	let configuration = compiler.readConfiguration(tsconfig);
-	const host = projectHost(compiler.typescript(), configuration.options, files);
+	const host = projectHost(compiler.typescript(), configuration.options, files, dependencies);
 	let current: Program | undefined;
 	let rootsChanged = false;
 
