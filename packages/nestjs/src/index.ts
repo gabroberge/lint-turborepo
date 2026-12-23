@@ -11,6 +11,7 @@ import { noMismatchedFactoryInjectRule } from "./rules/no-mismatched-factory-inj
 import { noMisplacedModuleMetadataRule } from "./rules/no-misplaced-module-metadata/no-misplaced-module-metadata";
 import { noMultipleProviderRegistrationsRule } from "./rules/no-multiple-provider-registrations/no-multiple-provider-registrations";
 import { noRedundantInjectRule } from "./rules/no-redundant-inject/no-redundant-inject";
+import { noRequestScopeInSingletonHostRule } from "./rules/no-request-scope-in-singleton-host/no-request-scope-in-singleton-host";
 import { noRequestScopedLifecycleHooksRule } from "./rules/no-request-scoped-lifecycle-hooks/no-request-scoped-lifecycle-hooks";
 import { noResWithoutPassthroughRule } from "./rules/no-res-without-passthrough/no-res-without-passthrough";
 import { noTypeOnlyInjectionRule } from "./rules/no-type-only-injection/no-type-only-injection";
@@ -37,6 +38,7 @@ const plugin: ConfiguredPlugin = defineConfiguredPlugin("nestjs", [
 	noMisplacedModuleMetadataRule,
 	noMultipleProviderRegistrationsRule,
 	noRedundantInjectRule,
+	noRequestScopeInSingletonHostRule,
 	noRequestScopedLifecycleHooksRule,
 	noResWithoutPassthroughRule,
 	noTypeOnlyInjectionRule,

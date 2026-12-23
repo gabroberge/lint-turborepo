@@ -64,6 +64,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/no-unprovided-injectable`           |             |            | error   | A provider or a controller that no module of its application registers            |
 | `nestjs/no-misplaced-module-metadata`       | yes         | suggestion | error   | A class in an array of `@Module()` that takes another kind of class               |
 | `nestjs/no-multiple-provider-registrations` |             |            | warn    | A class in the `providers` of several modules                                     |
+| `nestjs/no-request-scope-in-singleton-host` | yes         |            | error   | A Passport strategy or a class with scheduled methods that is request-scoped      |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -1272,3 +1273,88 @@ Limitations:
 - A request-scoped provider is reported like a singleton.
 - A dynamic module counts as one module, however many times and with whatever options its static methods are called.
 - `forwardRef()` in `providers` is not read.
+
+### `nestjs/no-request-scope-in-singleton-host`
+
+Some classes are registered once, when the application starts, by an integration that knows nothing of the request scope. Nest instantiates a request-scoped class for a request only, so such a class is not there when its integration looks for it:
+
+```ts
+@Injectable({ scope: Scope.REQUEST })
+export class JwtStrategy extends PassportStrategy(Strategy) {}
+```
+
+```
+A Passport strategy is registered once, so Nest never instantiates a request-scoped one. Remove the scope, and resolve request-scoped providers with `ModuleRef` inside `validate()`.
+```
+
+The request scope also propagates: a class that injects a request-scoped provider becomes request-scoped itself, so the mistake does not need the word `REQUEST` in the file where it bites.
+
+```ts
+@Injectable()
+export class JwtStrategy extends PassportStrategy(Strategy) {
+	constructor(private readonly tenant: TenantContext) {
+		super();
+	}
+}
+```
+
+```
+`JwtStrategy` becomes request-scoped because it injects `TenantContext`, and Nest never instantiates a request-scoped strategy. Resolve `TenantContext` with `ModuleRef` inside `validate()`.
+```
+
+A singleton host is a class that extends the result of `PassportStrategy()` of `@nestjs/passport`, or that has an instance method under `@Cron()`, `@Interval()` or `@Timeout()` of `@nestjs/schedule`. No other integration is covered.
+
+| Host                                                                        | NestJS 12                                                                                |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| strategy in the default scope                                               | instantiated once, the request is authenticated                                          |
+| strategy with `scope: Scope.REQUEST`, `durable` or not                      | never instantiated, the request fails with 500 as for a strategy that was never declared |
+| strategy that injects a request-scoped class, at depth one or two           | same                                                                                     |
+| strategy that injects a durable class or the `REQUEST` token                | same                                                                                     |
+| strategy that injects a request-scoped class a provider object replaces     | instantiated once, the request is authenticated                                          |
+| strategy that resolves the class with `ModuleRef` inside `validate()`       | instantiated once, the request is authenticated                                          |
+| class with scheduled methods in the default scope                           | instantiated once, its cron, interval and timeout methods run                            |
+| the same class with `scope: Scope.REQUEST`, `durable` or not                | never instantiated, no method runs, one warning per method when the application starts   |
+| the same class injecting a request-scoped class, a durable one or `REQUEST` | same                                                                                     |
+| the same class resolving the provider with `ModuleRef` inside the method    | instantiated once, the method runs                                                       |
+
+These rows are asserted against NestJS 12, `@nestjs/passport` 12 and `@nestjs/schedule` 12 in `src/rules/no-request-scope-in-singleton-host/integration/`.
+
+A host whose own `@Injectable()` or `@Controller()` sets `scope: Scope.REQUEST` is reported on its name. This is read from the file alone.
+
+A host in the default scope is reported on each constructor parameter that makes it request-scoped for certain. The token of the parameter, its type or the argument of `@Inject()`, must be:
+
+- a class of the project that declares the request scope on itself;
+- a class in the default scope whose own constructor injects one of these, at any depth, in which case the message names every class on the way;
+- the `REQUEST` token of `@nestjs/core`.
+
+Nothing is reported for a dependency that is not certain:
+
+- a custom token, a type that leaves no class at run time, a class of a package;
+- a class a provider object is registered under in any module of the project: `{ provide: TenantContext, useValue: … }` replaces the class and its scope. The same holds for the host itself;
+- any dependency when a module of the project cannot be read in full, since it may hold such a provider object;
+- a transient class, or one whose scope cannot be read, on the way.
+
+Injecting `ModuleRef` exempts nothing by itself. The valid form is a host that is not request-scoped and resolves the scoped provider at call time:
+
+```ts
+@Injectable()
+export class JwtStrategy extends PassportStrategy(Strategy) {
+	constructor(private readonly moduleRef: ModuleRef) {
+		super();
+	}
+
+	async validate(request: Request, payload: Payload) {
+		const contextId = ContextIdFactory.getByRequest(request);
+		const tenant = await this.moduleRef.resolve(TenantContext, contextId);
+	}
+}
+```
+
+Propagation is read from the module index of the `tsconfig.json` project that holds the file, so only the declared scope is reported for a file outside any project. `typescript` is loaded the first time the rule meets a host in the default scope with constructor parameters; any other file costs nothing. The linted text is the one read, unsaved edits included. The rule works the same under ESLint and Oxlint.
+
+Limitations:
+
+- A class that inherits from a strategy class, or inherits its scheduled methods, is not a host.
+- Request scope that reaches a host through an injected property, an enhancer, a transient provider, a base class constructor or the `scope` of a provider object is not followed.
+- A provider object registered under a class by a dynamic module of a package is not seen.
+- CQRS handlers, event listeners and queue processors are not covered.
