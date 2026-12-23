@@ -1,4 +1,5 @@
-import { lines, visitCode } from "@gabroberge/oxlint-testing";
+import { lines, unsetRootParent, visitCode } from "@gabroberge/oxlint-testing";
+import type { ESTree } from "@oxlint/plugins";
 import { describe, expect, it } from "vitest";
 
 import { callsNamed } from "../testing/calls-named";
@@ -114,6 +115,21 @@ describe(valueUse, () => {
 			expect.assertions(1);
 
 			expect(uses(statement)).toStrictEqual(["escaped"]);
+		});
+
+		it.each([
+			["null", (node: ESTree.Program) => node],
+			["undefined", (node: ESTree.Program) => unsetRootParent(node)]
+		])("escapes for a root whose parent is %s", (_, root) => {
+			expect.assertions(1);
+
+			const found = visitCode<string>("value();", "main.ts", (__, collect) => ({
+				Program(node) {
+					collect(describedUse(valueUse(root(node))));
+				}
+			}));
+
+			expect(found).toStrictEqual(["escaped"]);
 		});
 	});
 });

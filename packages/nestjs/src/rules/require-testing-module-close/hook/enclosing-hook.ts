@@ -1,4 +1,4 @@
-import { calledName } from "@gabroberge/oxlint-estree";
+import { calledName, parentOf } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 export type Hook = "afterAll" | "afterEach" | "beforeAll" | "beforeEach";
@@ -10,7 +10,7 @@ export type Hook = "afterAll" | "afterEach" | "beforeAll" | "beforeEach";
  * of a suite.
  */
 export function enclosingHook(node: ESTree.Node): Hook | null {
-	let current = node.parent;
+	let current = parentOf(node);
 
 	while (current !== null) {
 		const hook = hookOf(current);
@@ -18,7 +18,7 @@ export function enclosingHook(node: ESTree.Node): Hook | null {
 			return hook;
 		}
 
-		current = current.parent;
+		current = parentOf(current);
 	}
 
 	return null;

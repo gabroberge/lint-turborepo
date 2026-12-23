@@ -1,4 +1,4 @@
-import { indentOf, isFunctionNode, startOf, statementList } from "@gabroberge/oxlint-estree";
+import { indentOf, isFunctionNode, parentOf, startOf, statementList } from "@gabroberge/oxlint-estree";
 import type { ESTree, SourceCode } from "@oxlint/plugins";
 
 export interface HooksInsertion {
@@ -33,14 +33,15 @@ export function hooksInsertion(
 
 function holdingStatement(call: ESTree.CallExpression): ESTree.Node | null {
 	let current: ESTree.Node = call;
+	let parent = parentOf(current);
 
-	while (current.parent !== null && !isFunctionNode(current.parent)) {
-		const parent: ESTree.Node = current.parent;
+	while (parent !== null && !isFunctionNode(parent)) {
 		if (statementList(parent).includes(current)) {
 			return insertable(current);
 		}
 
 		current = parent;
+		parent = parentOf(current);
 	}
 
 	return null;

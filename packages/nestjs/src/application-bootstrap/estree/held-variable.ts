@@ -1,4 +1,4 @@
-import { enclosingFunctions, isFunctionNode, variableInScope } from "@gabroberge/oxlint-estree";
+import { enclosingFunctions, isFunctionNode, parentOf, variableInScope } from "@gabroberge/oxlint-estree";
 import type { ESTree, SourceCode, Variable } from "@oxlint/plugins";
 
 /**
@@ -47,9 +47,11 @@ function holderOf(node: ESTree.Node): ESTree.Node {
 	}
 
 	let root: ESTree.Node = node;
+	let parent = parentOf(root);
 
-	while (root.parent !== null) {
-		root = root.parent;
+	while (parent !== null) {
+		root = parent;
+		parent = parentOf(root);
 	}
 
 	return root;

@@ -1,4 +1,4 @@
-import { lines, visitCode } from "@gabroberge/oxlint-testing";
+import { lines, unsetRootParent, visitCode } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import { callsNamed } from "../testing/calls-named";
@@ -57,6 +57,21 @@ describe(heldVariable, () => {
 			expect.assertions(1);
 
 			expect(held(...code)).toStrictEqual([null]);
+		});
+	});
+
+	describe("when the root has an undefined parent", () => {
+		it("gives a variable written once at the top of the file", () => {
+			expect.assertions(1);
+
+			const found = visitCode<string | null>("const app = value();", "main.ts", (context, collect) => ({
+				VariableDeclarator(node) {
+					unsetRootParent(node);
+					collect(heldVariable(context.sourceCode, node.id, node)?.name ?? null);
+				}
+			}));
+
+			expect(found).toStrictEqual(["app"]);
 		});
 	});
 });

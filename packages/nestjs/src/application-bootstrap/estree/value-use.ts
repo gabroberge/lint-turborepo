@@ -1,4 +1,4 @@
-import { nonComputedMemberName, wrappingAwaitedExpression } from "@gabroberge/oxlint-estree";
+import { nonComputedMemberName, parentOf, wrappingAwaitedExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 export type ValueUse =
@@ -31,7 +31,7 @@ const NONE: ValueUse = { kind: "none" };
  */
 export function valueUse(node: ESTree.Node): ValueUse {
 	const value = wrappingAwaitedExpression(node);
-	const { parent } = value;
+	const parent = parentOf(value);
 	if (parent === null) {
 		return ESCAPED;
 	}

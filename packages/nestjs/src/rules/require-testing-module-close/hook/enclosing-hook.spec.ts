@@ -1,4 +1,4 @@
-import { lines, visitCode } from "@gabroberge/oxlint-testing";
+import { lines, unsetRootParent, visitCode } from "@gabroberge/oxlint-testing";
 import { describe, expect, it } from "vitest";
 
 import type { Hook } from "./enclosing-hook";
@@ -48,6 +48,20 @@ describe(enclosingHook, () => {
 			expect.assertions(1);
 
 			expect(hooks(...code)).toStrictEqual([null]);
+		});
+
+		it("returns null under a root whose parent is undefined", () => {
+			expect.assertions(1);
+
+			const found = visitCode<Hook | null>("probe.get(UsersService);", "users.service.spec.ts", (_, collect) => ({
+				Identifier(node) {
+					if (node.name === "probe") {
+						collect(enclosingHook(unsetRootParent(node)));
+					}
+				}
+			}));
+
+			expect(found).toStrictEqual([null]);
 		});
 	});
 });

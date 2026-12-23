@@ -1,5 +1,5 @@
 import type { FunctionNode } from "@gabroberge/oxlint-estree";
-import { isFunctionNode, startOf, statementList, traverse } from "@gabroberge/oxlint-estree";
+import { isFunctionNode, parentOf, startOf, statementList, traverse } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import type { Reach } from "../model/reach";
@@ -41,15 +41,16 @@ export function relativeReach(anchor: ESTree.Node, node: ESTree.Node): Position 
 	const reaches: Reach[] = [];
 	let closure: FunctionNode | null = null;
 	let child = node;
+	let parent = parentOf(child);
 
-	while (!around.has(child) && child.parent !== null) {
-		const { parent } = child;
+	while (!around.has(child) && parent !== null) {
 		if (isFunctionNode(parent) && !around.has(parent)) {
 			closure = parent;
 		}
 
 		reaches.push(stepReach(parent, child, after));
 		child = parent;
+		parent = parentOf(child);
 	}
 
 	if (closure !== null) {
@@ -166,7 +167,7 @@ function stepReach(parent: ESTree.Node, child: ESTree.Node, after: number): Reac
 function withAncestors(node: ESTree.Node): Set<ESTree.Node> {
 	const nodes = new Set<ESTree.Node>();
 
-	for (let current: ESTree.Node | null = node; current !== null; current = current.parent) {
+	for (let current: ESTree.Node | null = node; current !== null; current = parentOf(current)) {
 		nodes.add(current);
 	}
 

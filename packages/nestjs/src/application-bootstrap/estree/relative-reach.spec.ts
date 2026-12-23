@@ -1,4 +1,4 @@
-import { lines, visitCode } from "@gabroberge/oxlint-testing";
+import { lines, unsetRootParent, visitCode } from "@gabroberge/oxlint-testing";
 import type { ESTree } from "@oxlint/plugins";
 import { describe, expect, it } from "vitest";
 
@@ -222,6 +222,21 @@ describe(relativeReach, () => {
 			expect.assertions(1);
 
 			expect(inFunction("function setup() {", "	later(() => probe());", "}")).toStrictEqual(["closure"]);
+		});
+	});
+
+	describe("when the root has an undefined parent", () => {
+		it("gives the reach of a later statement", () => {
+			expect.assertions(1);
+
+			const found = visitCode<string>(lines("anchor();", "if (ready) { probe(); }"), "main.ts", (_, collect) => ({
+				Program(node) {
+					unsetRootParent(node);
+					collect(positionText(firstCall(node, "anchor"), firstCall(node, "probe")));
+				}
+			}));
+
+			expect(found).toStrictEqual(["conditional"]);
 		});
 	});
 });
