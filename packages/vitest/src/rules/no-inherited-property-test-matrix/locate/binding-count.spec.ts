@@ -1,10 +1,11 @@
-import { createSourceFile, ScriptKind, ScriptTarget } from "typescript";
+import { sourceFrom } from "@gabroberge/typescript-ast";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { bindingCount } from "./binding-count";
 
 function countIn(code: string): number {
-	return bindingCount(createSourceFile("module.ts", code, ScriptTarget.Latest, true, ScriptKind.TS), "Dto");
+	return bindingCount(ts, sourceFrom(ts, code), "Dto");
 }
 
 describe(bindingCount, () => {

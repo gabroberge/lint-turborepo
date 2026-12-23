@@ -1,5 +1,5 @@
+import type { TypeScript } from "@gabroberge/typescript-ast";
 import type { SourceFile } from "typescript";
-import { isExportDeclaration, isNamedExports, isStringLiteral } from "typescript";
 
 import { exportedClassFrom } from "./exported-class-from";
 import { locateClass } from "./locate-class";
@@ -9,9 +9,18 @@ import type { Located } from "./located";
  * Follow a named re-export to the class it names. A relative `export { X } from`
  * is resolved in the other file; a local `export { X }` is looked up here.
  */
-export function followReexport(source: SourceFile, exportName: string, visited: Set<string>): Located | null {
+export function followReexport(
+	ts: TypeScript,
+	source: SourceFile,
+	exportName: string,
+	visited: Set<string>
+): Located | null {
 	for (const statement of source.statements) {
-		if (!isExportDeclaration(statement) || !statement.exportClause || !isNamedExports(statement.exportClause)) {
+		if (
+			!ts.isExportDeclaration(statement) ||
+			!statement.exportClause ||
+			!ts.isNamedExports(statement.exportClause)
+		) {
 			continue;
 		}
 
@@ -21,11 +30,11 @@ export function followReexport(source: SourceFile, exportName: string, visited: 
 			}
 
 			const localName = specifier.propertyName?.text ?? specifier.name.text;
-			if (statement.moduleSpecifier && isStringLiteral(statement.moduleSpecifier)) {
-				return exportedClassFrom(source, statement.moduleSpecifier.text, localName, visited);
+			if (statement.moduleSpecifier && ts.isStringLiteral(statement.moduleSpecifier)) {
+				return exportedClassFrom(ts, source, statement.moduleSpecifier.text, localName, visited);
 			}
 
-			return locateClass(source, localName, visited);
+			return locateClass(ts, source, localName, visited);
 		}
 	}
 

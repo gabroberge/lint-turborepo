@@ -1,5 +1,5 @@
+import type { TypeScript } from "@gabroberge/typescript-ast";
 import type { ClassLikeDeclaration } from "typescript";
-import { createSourceFile, ScriptTarget } from "typescript";
 
 import { scriptKind } from "../source/script-kind";
 import { candidateNames } from "./candidate-names";
@@ -20,8 +20,8 @@ export interface OwnershipResolver {
  * index signatures, computed names, or an import that is not a relative class
  * export.
  */
-export function createOwnershipResolver(filename: string, text: string): OwnershipResolver {
-	const source = createSourceFile(filename, text, ScriptTarget.Latest, true, scriptKind(filename));
+export function createOwnershipResolver(ts: TypeScript, filename: string, text: string): OwnershipResolver {
+	const source = ts.createSourceFile(filename, text, ts.ScriptTarget.Latest, true, scriptKind(ts, filename));
 	const leafCache = new Map<string, ClassOwnership | null>();
 	const ancestorCache = new WeakMap<ClassLikeDeclaration, Map<string, string> | null>();
 
@@ -31,7 +31,7 @@ export function createOwnershipResolver(filename: string, text: string): Ownersh
 			return cached;
 		}
 
-		const resolved = leafOwnership(source, localName, ancestorCache);
+		const resolved = leafOwnership(ts, source, localName, ancestorCache);
 		leafCache.set(localName, resolved);
 		return resolved;
 	}
@@ -40,7 +40,7 @@ export function createOwnershipResolver(filename: string, text: string): Ownersh
 		ownership,
 		uniqueSubclass() {
 			const subclasses: string[] = [];
-			for (const name of candidateNames(source)) {
+			for (const name of candidateNames(ts, source)) {
 				const resolved = ownership(name);
 				if (resolved?.extends === true) {
 					subclasses.push(name);

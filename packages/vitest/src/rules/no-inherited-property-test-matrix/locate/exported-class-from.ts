@@ -1,3 +1,4 @@
+import type { TypeScript } from "@gabroberge/typescript-ast";
 import type { SourceFile } from "typescript";
 
 import { readSource } from "../source/read-source";
@@ -10,6 +11,7 @@ import type { Located } from "./located";
  * from `source`. A module that cannot be resolved or read is unknown.
  */
 export function exportedClassFrom(
+	ts: TypeScript,
 	source: SourceFile,
 	specifier: string,
 	exportName: string,
@@ -20,10 +22,10 @@ export function exportedClassFrom(
 		return null;
 	}
 
-	const other = readSource(resolved);
+	const other = readSource(ts, resolved);
 	if (other === null) {
 		return null;
 	}
 
-	return exportedClass(other, exportName, visited);
+	return exportedClass(ts, other, exportName, visited);
 }

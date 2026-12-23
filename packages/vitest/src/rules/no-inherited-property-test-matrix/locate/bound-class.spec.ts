@@ -11,7 +11,7 @@ function boundClassName(code: string, name: string): string | null {
 		throw new Error(`No statement in: ${code}`);
 	}
 
-	const bound = boundClass(statement, name, source);
+	const bound = boundClass(ts, statement, name, source);
 	if (bound === null || bound === "unresolved") {
 		return bound;
 	}

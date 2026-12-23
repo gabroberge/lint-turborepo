@@ -1,20 +1,13 @@
+import type { TypeScript } from "@gabroberge/typescript-ast";
 import { unwrapExpression } from "@gabroberge/typescript-ast";
 import type { SourceFile, Statement, VariableDeclaration } from "typescript";
-import ts, {
-	isClassDeclaration,
-	isClassExpression,
-	isIdentifier,
-	isImportDeclaration,
-	isNamedImports,
-	isVariableStatement
-} from "typescript";
 
 /** Local class names and imported bindings that might resolve to a class. */
-export function candidateNames(source: SourceFile): string[] {
+export function candidateNames(ts: TypeScript, source: SourceFile): string[] {
 	const names = new Set<string>();
 
 	for (const statement of source.statements) {
-		for (const name of [...localClassNames(statement), ...importedNames(statement)]) {
+		for (const name of [...localClassNames(ts, statement), ...importedNames(ts, statement)]) {
 			names.add(name);
 		}
 	}
@@ -22,12 +15,12 @@ export function candidateNames(source: SourceFile): string[] {
 	return [...names];
 }
 
-function classBindingName(declaration: VariableDeclaration): string | null {
-	if (!isIdentifier(declaration.name) || !declaration.initializer) {
+function classBindingName(ts: TypeScript, declaration: VariableDeclaration): string | null {
+	if (!ts.isIdentifier(declaration.name) || !declaration.initializer) {
 		return null;
 	}
 
-	if (!isClassExpression(unwrapExpression(ts, declaration.initializer))) {
+	if (!ts.isClassExpression(unwrapExpression(ts, declaration.initializer))) {
 		return null;
 	}
 
@@ -35,8 +28,8 @@ function classBindingName(declaration: VariableDeclaration): string | null {
 }
 
 /** The local names an import declaration binds, except a namespace import. */
-function importedNames(statement: Statement): string[] {
-	if (!isImportDeclaration(statement) || !statement.importClause) {
+function importedNames(ts: TypeScript, statement: Statement): string[] {
+	if (!ts.isImportDeclaration(statement) || !statement.importClause) {
 		return [];
 	}
 
@@ -47,7 +40,7 @@ function importedNames(statement: Statement): string[] {
 	}
 
 	const named = clause.namedBindings;
-	if (named && isNamedImports(named)) {
+	if (named && ts.isNamedImports(named)) {
 		names.push(...named.elements.map((specifier) => specifier.name.text));
 	}
 
@@ -55,14 +48,14 @@ function importedNames(statement: Statement): string[] {
 }
 
 /** A named class declaration, or variables initialized with a class expression. */
-function localClassNames(statement: Statement): string[] {
-	if (isClassDeclaration(statement) && statement.name) {
+function localClassNames(ts: TypeScript, statement: Statement): string[] {
+	if (ts.isClassDeclaration(statement) && statement.name) {
 		return [statement.name.text];
 	}
 
-	if (!isVariableStatement(statement)) {
+	if (!ts.isVariableStatement(statement)) {
 		return [];
 	}
 
-	return statement.declarationList.declarations.flatMap((declaration) => classBindingName(declaration) ?? []);
+	return statement.declarationList.declarations.flatMap((declaration) => classBindingName(ts, declaration) ?? []);
 }

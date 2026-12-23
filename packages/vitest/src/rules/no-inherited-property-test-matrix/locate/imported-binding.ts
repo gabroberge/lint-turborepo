@@ -1,14 +1,14 @@
+import type { TypeScript } from "@gabroberge/typescript-ast";
 import type { SourceFile } from "typescript";
-import { isImportDeclaration, isNamedImports, isStringLiteral } from "typescript";
 
 export interface ImportedBinding {
 	imported: string;
 	specifier: string;
 }
 
-export function importedBinding(source: SourceFile, name: string): ImportedBinding | null {
+export function importedBinding(ts: TypeScript, source: SourceFile, name: string): ImportedBinding | null {
 	for (const statement of source.statements) {
-		if (!isImportDeclaration(statement) || !isStringLiteral(statement.moduleSpecifier)) {
+		if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) {
 			continue;
 		}
 
@@ -22,7 +22,7 @@ export function importedBinding(source: SourceFile, name: string): ImportedBindi
 		}
 
 		const named = clause.namedBindings;
-		if (!named || !isNamedImports(named)) {
+		if (!named || !ts.isNamedImports(named)) {
 			continue;
 		}
 

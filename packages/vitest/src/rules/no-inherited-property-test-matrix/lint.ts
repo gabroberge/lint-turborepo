@@ -1,5 +1,6 @@
 import type { Context, VisitorWithHooks } from "@oxlint/plugins";
 
+import { loadedTypescript } from "../../typescript";
 import { observeTests } from "./observe/observe-test";
 import { createOwnershipResolver } from "./ownership/resolver";
 import type { RecognizedTest } from "./recognize/test";
@@ -22,8 +23,18 @@ export function lint(context: Context): VisitorWithHooks {
 				return;
 			}
 
-			const resolver = createOwnershipResolver(absoluteFilename(context), context.sourceCode.text);
-			for (const report of collectReports(observeTests(tests), resolver)) {
+			const coverages = observeTests(tests);
+			if (coverages.length === 0) {
+				return;
+			}
+
+			const resolver = createOwnershipResolver(
+				loadedTypescript(),
+				absoluteFilename(context),
+				context.sourceCode.text
+			);
+
+			for (const report of collectReports(coverages, resolver)) {
 				context.report({
 					data: {
 						owner: report.owner,

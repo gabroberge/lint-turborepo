@@ -8,13 +8,15 @@ describe(heritageOf, () => {
 	it("is none when the class does not extend", () => {
 		expect.assertions(1);
 
-		expect(heritageOf(classFrom(ts, "class Base { inheritedField?: number; }"))).toStrictEqual({ kind: "none" });
+		expect(heritageOf(ts, classFrom(ts, "class Base { inheritedField?: number; }"))).toStrictEqual({
+			kind: "none"
+		});
 	});
 
 	it("is the parent name when the class extends a named class", () => {
 		expect.assertions(1);
 
-		expect(heritageOf(classFrom(ts, "class Derived extends Base { ownField?: number; }"))).toStrictEqual({
+		expect(heritageOf(ts, classFrom(ts, "class Derived extends Base { ownField?: number; }"))).toStrictEqual({
 			kind: "name",
 			name: "Base"
 		});
@@ -23,8 +25,10 @@ describe(heritageOf, () => {
 	it("is uncertain for mixin heritage", () => {
 		expect.assertions(1);
 
-		expect(heritageOf(classFrom(ts, "class Derived extends Mixin(Base) { ownField?: number; }"))).toStrictEqual({
-			kind: "uncertain"
-		});
+		expect(heritageOf(ts, classFrom(ts, "class Derived extends Mixin(Base) { ownField?: number; }"))).toStrictEqual(
+			{
+				kind: "uncertain"
+			}
+		);
 	});
 });

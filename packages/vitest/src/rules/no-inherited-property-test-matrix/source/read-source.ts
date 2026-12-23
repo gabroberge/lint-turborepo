@@ -1,7 +1,7 @@
+import type { TypeScript } from "@gabroberge/typescript-ast";
 import type { Stats } from "node:fs";
 import { readFileSync, statSync } from "node:fs";
 import type { SourceFile } from "typescript";
-import { createSourceFile, ScriptTarget } from "typescript";
 
 import { scriptKind } from "./script-kind";
 
@@ -12,7 +12,7 @@ interface CachedSource {
 
 const sourceCache = new Map<string, CachedSource>();
 
-export function readSource(filename: string): SourceFile | null {
+export function readSource(ts: TypeScript, filename: string): SourceFile | null {
 	let stat: Pick<Stats, "mtimeMs">;
 	try {
 		stat = statSync(filename);
@@ -32,7 +32,7 @@ export function readSource(filename: string): SourceFile | null {
 		return null;
 	}
 
-	const source = createSourceFile(filename, text, ScriptTarget.Latest, true, scriptKind(filename));
+	const source = ts.createSourceFile(filename, text, ts.ScriptTarget.Latest, true, scriptKind(ts, filename));
 	sourceCache.set(filename, { mtimeMs: stat.mtimeMs, source });
 	return source;
 }

@@ -1,3 +1,4 @@
+import type { TypeScript } from "@gabroberge/typescript-ast";
 import type { SourceFile } from "typescript";
 
 import { bindingCount } from "./binding-count";
@@ -12,24 +13,24 @@ import { markVisit } from "./mark-visit";
  * expression, or a relative import of an exported class. A name with more
  * than one binding is unknown.
  */
-export function locateClass(source: SourceFile, name: string, visited: Set<string>): Located | null {
+export function locateClass(ts: TypeScript, source: SourceFile, name: string, visited: Set<string>): Located | null {
 	if (!markVisit(visited, "local", source.fileName, name)) {
 		return null;
 	}
 
-	if (bindingCount(source, name) > 1) {
+	if (bindingCount(ts, source, name) > 1) {
 		return null;
 	}
 
-	const declared = declaredClass(source, name);
+	const declared = declaredClass(ts, source, name);
 	if (declared !== null) {
 		return declared;
 	}
 
-	const imported = importedBinding(source, name);
+	const imported = importedBinding(ts, source, name);
 	if (imported === null) {
 		return null;
 	}
 
-	return exportedClassFrom(source, imported.specifier, imported.imported, visited);
+	return exportedClassFrom(ts, source, imported.specifier, imported.imported, visited);
 }

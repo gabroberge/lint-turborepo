@@ -1,3 +1,4 @@
+import type { TypeScript } from "@gabroberge/typescript-ast";
 import type { SourceFile } from "typescript";
 
 import { locateClass } from "../locate/locate-class";
@@ -18,29 +19,30 @@ export interface ClassOwnership {
  * index on the leaf makes ownership unknown.
  */
 export function leafOwnership(
+	ts: TypeScript,
 	source: SourceFile,
 	name: string,
 	ancestorCache: AncestorOwnershipCache
 ): ClassOwnership | null {
 	const visited = new Set<string>();
-	const found = locateClass(source, name, visited);
+	const found = locateClass(ts, source, name, visited);
 	if (found === null) {
 		return null;
 	}
 
-	const own = leafProperties(found.node);
+	const own = leafProperties(ts, found.node);
 	if (own === null) {
 		return null;
 	}
 
-	const properties = mergeHeritage(found, own, visited, ancestorCache);
+	const properties = mergeHeritage(ts, found, own, visited, ancestorCache);
 	if (properties === null) {
 		return null;
 	}
 
 	return {
 		className: found.displayName,
-		extends: heritageOf(found.node).kind === "name",
+		extends: heritageOf(ts, found.node).kind === "name",
 		properties
 	};
 }

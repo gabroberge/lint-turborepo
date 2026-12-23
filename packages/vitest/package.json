@@ -47,10 +47,13 @@
 		"@gabroberge/oxlint-estree": "workspace:*",
 		"@gabroberge/oxlint-plugin": "workspace:*",
 		"@gabroberge/typescript-ast": "workspace:*",
-		"@oxlint/plugins": "^1.86.0",
-		"typescript": "6.0.3"
+		"@oxlint/plugins": "^1.86.0"
 	},
 	"devDependencies": {
-		"@gabroberge/oxlint-testing": "workspace:*"
+		"@gabroberge/oxlint-testing": "workspace:*",
+		"typescript": "6.0.3"
+	},
+	"peerDependencies": {
+		"typescript": ">=5.0"
 	}
 }

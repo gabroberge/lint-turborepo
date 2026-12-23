@@ -1,3 +1,4 @@
+import type { TypeScript } from "@gabroberge/typescript-ast";
 import type { ClassLikeDeclaration } from "typescript";
 
 import type { Located } from "../locate/located";
@@ -11,6 +12,7 @@ export type AncestorOwnershipCache = WeakMap<ClassLikeDeclaration, Map<string, s
  * chain. Methods on an ancestor are allowed; an index or computed name is not.
  */
 export function ancestorOwnership(
+	ts: TypeScript,
 	current: Located,
 	visited: Set<string>,
 	ancestorCache: AncestorOwnershipCache
@@ -20,13 +22,13 @@ export function ancestorOwnership(
 		return cached;
 	}
 
-	const own = ancestorProperties(current.node);
+	const own = ancestorProperties(ts, current.node);
 	if (own === null) {
 		ancestorCache.set(current.node, null);
 		return null;
 	}
 
-	const properties = mergeHeritage(current, own, visited, ancestorCache);
+	const properties = mergeHeritage(ts, current, own, visited, ancestorCache);
 	ancestorCache.set(current.node, properties);
 	return properties;
 }

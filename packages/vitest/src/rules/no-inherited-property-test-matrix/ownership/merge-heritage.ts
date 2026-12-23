@@ -1,3 +1,5 @@
+import type { TypeScript } from "@gabroberge/typescript-ast";
+
 import { locateClass } from "../locate/locate-class";
 import type { Located } from "../locate/located";
 import type { AncestorOwnershipCache } from "./ancestor-ownership";
@@ -9,24 +11,25 @@ import { heritageOf } from "./heritage";
  * unresolvable parent makes the whole map unknown.
  */
 export function mergeHeritage(
+	ts: TypeScript,
 	current: Located,
 	own: Set<string>,
 	visited: Set<string>,
 	ancestorCache: AncestorOwnershipCache
 ): Map<string, string> | null {
-	const heritage = heritageOf(current.node);
+	const heritage = heritageOf(ts, current.node);
 	if (heritage.kind === "uncertain") {
 		return null;
 	}
 
 	const properties = new Map<string, string>();
 	if (heritage.kind === "name") {
-		const parent = locateClass(current.source, heritage.name, visited);
+		const parent = locateClass(ts, current.source, heritage.name, visited);
 		if (parent === null) {
 			return null;
 		}
 
-		const inherited = ancestorOwnership(parent, visited, ancestorCache);
+		const inherited = ancestorOwnership(ts, parent, visited, ancestorCache);
 		if (inherited === null) {
 			return null;
 		}
