@@ -74,10 +74,19 @@ const withoutUnprovided = {
 	rules: { ...plugin.configs.all.rules, "nestjs/no-unprovided-injectable": "off" }
 };
 
+// One of them declares a controller whose handlers have no guard, which `require-route-guard` looks up
+// in the applications of its project: that rule is off for them as well, and has an idle file of its own,
+// a controller guarded on its class.
+const withoutApplicationRules = {
+	...withoutUnprovided,
+	rules: { ...withoutUnprovided.rules, "nestjs/require-route-guard": "off" }
+};
+
 for (const file of idleFiles) {
-	lintedInProject(file, withoutUnprovided);
+	lintedInProject(file, withoutApplicationRules);
 }
 
+lintedInProject("require-route-guard/project/src/decided.controller.ts", withoutUnprovided);
 lintedInProject("no-unprovided-injectable/project/src/decided.ts", plugin.configs.all);
 
 console.log(`every rule linted project files with nothing to check, typescript loaded: ${typescriptIsLoaded()}`);

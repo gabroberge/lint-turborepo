@@ -56,7 +56,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/no-unwrapped-forward-ref-type`      |             |            | error   | A `forwardRef()` injection typed as the imported class it defers                  |
 | `nestjs/require-testing-module-close`       |             |            | warn    | A compiled testing module that the file never closes                              |
 | `nestjs/require-uploaded-file-validation`   |             |            | warn    | An uploaded file without a declared size limit or, on request, type validation    |
-| `nestjs/require-route-guard`                |             |            | warn    | An HTTP handler without a guard or a public marker, on it or on its controller    |
+| `nestjs/require-route-guard`                |             |            | warn    | An HTTP handler that neither its controller nor its application guards            |
 | `nestjs/no-unregistered-provider-exports`   | yes         |            | error   | An entry of `exports` that the module neither provides nor imports                |
 | `nestjs/no-uninjectable-parameter`          | yes         |            | error   | A constructor parameter or `@Inject()` property whose type emits no class         |
 | `nestjs/prefer-no-content-response`         |             |            | warn    | An HTTP handler that returns nothing and declares no status                       |
@@ -710,7 +710,61 @@ export class UsersController {
 
 The rule checks the HTTP handlers of a `@Controller` class and reports, on its name, each handler that declares no guard. A guard is declared by `@UseGuards()` of `@nestjs/common` with at least one argument, on the handler or on its class. `@UseGuards()` without arguments guards nothing and does not count.
 
-This is a convention check, which is why it is a warning outside `recommended`. An application that registers a global guard with `APP_GUARD` or `useGlobalGuards()` and marks its public routes instead would get a report on every handler: it leaves the rule off, or lists its decorators in the options.
+This is a convention check, which is why it is a warning outside `recommended`.
+
+When the file is in a TypeScript project, the handlers the file leaves without a guard are judged by the applications that serve them. An application is a call of `NestFactory.create()` in a file of the project; its modules are those reached from its root module through `imports`, by name, behind `forwardRef()` or through a call of a static method whose returned object can be read. A controller belongs to every application one of whose modules lists it in `controllers`. A guard then covers the handler when it comes from:
+
+- a provider under `APP_GUARD` of `@nestjs/core` in any module of the application, with `useClass`, `useValue`, `useFactory` or `useExisting`;
+- `useGlobalGuards()` called with at least one guard on the application, on every run, in the code that creates it or in a function it is passed to, in any file of the project;
+- `@UseGuards()` with at least one guard on a class the controller extends, in any file of the project.
+
+```ts
+// app.module.ts
+@Module({ imports: [UsersModule] })
+export class AppModule {}
+
+// main.ts
+const app = await NestFactory.create(AppModule);
+
+await app.listen(3000);
+
+// users.controller.ts
+@Controller("users")
+export class UsersController {
+	@Get()
+	findAll() {}
+}
+```
+
+```
+`findAll` has no guard: none on the handler or its controller, and the application `AppModule` registers no global guard. Add `@UseGuards()`, register a global guard, or mark the route as public with a decorator listed in `publicDecorators`.
+```
+
+Each application is judged on its own: a global guard of one says nothing of another, and a controller two applications share is reported for the one that serves it without a guard. A handler is reported only when every part of the answer could be read. Nothing is reported when:
+
+- an `imports`, `controllers` or `providers` array of the application is not an array literal or has an entry that cannot be told, such as a conditional or the result of a function, or a static method returns its module in a form that cannot be read;
+- the root module of an application of the project is not a module class or a call of a static method of one;
+- `useGlobalGuards()` is called under a condition or in a callback, or the application is returned, exported, received in a promise callback, or passed to a function that cannot be read;
+- a class the controller extends is not a class declared in the project, or has a decorator that does not come from a NestJS package.
+
+A global guard that skips some routes by reading metadata still covers them for the rule.
+
+A controller that no application of the project serves, such as one of a library, and any controller of a file outside a TypeScript project, is read alone: its handlers without a guard are reported with the first message, and a controller with an `extends` clause is left alone, since the file does not show the guards it inherits.
+
+| Behavior, with a guard that refuses every request                                                | Status   |
+| ------------------------------------------------------------------------------------------------ | -------- |
+| `APP_GUARD` provided two modules below the root, route of a module that does not import it       | 403      |
+| `APP_GUARD` provided with `useValue`, `useFactory` or `useExisting`                              | 403      |
+| `APP_GUARD` in the object a static method returns, the method being called in `imports`          | 403      |
+| The same module imported by name                                                                 | 200      |
+| `useGlobalGuards(guard)` in an imported setup function                                           | 403      |
+| `useGlobalGuards()` without arguments                                                            | 200      |
+| Two applications in one process share a module: the one that provides `APP_GUARD`, the other one | 403, 200 |
+| `@UseGuards(guard)` on a class of another file that the controller extends                       | 403      |
+
+These rows are asserted against NestJS 12 on Express in `src/rules/require-route-guard/integration/`.
+
+`typescript` is loaded only for a file with a handler that neither it nor its class guards. The linted text is the one read, unsaved edits included. The rule works the same under ESLint and Oxlint.
 
 A composite decorator built with `applyDecorators`, such as `@Auth("admin")`, cannot be seen through. Two options list the decorators that count, on the handler or on the class:
 
@@ -733,15 +787,16 @@ A composite decorator built with `applyDecorators`, such as `@Auth("admin")`, ca
 
 Both are matched by the name the decorator is written with (`@Public`, `@Public()`, `@auth.Public()`), whatever it is imported from, and both accept a handler the same way.
 
-A controller inherits the guards of the class it extends, so nothing is reported for a controller with an `extends` clause.
-
 The rule has no fix.
 
 Limitations:
 
 - The rule says a guard is declared, not that it is the right one.
-- Guards registered globally are not seen.
-- Handlers inherited from a base class are not checked, and neither are the handlers of a controller that extends a class.
+- A module of an installed package is taken to register no global guard, and its own imports are not read.
+- A module imported through a call of one of its static methods is given what every one of its static methods returns.
+- An application whose root module is created in another TypeScript project is not seen.
+- Global guards registered with `useGlobalGuards()` do not apply to the microservices of a hybrid application; only HTTP handlers are checked.
+- Handlers inherited from a base class are not checked.
 - Resolvers, gateways and message handlers are not checked.
 
 ### `nestjs/no-unregistered-provider-exports`

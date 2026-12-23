@@ -5,3 +5,6 @@ export type { Reach } from "./model/reach";
 export type { Closure, MethodCall, Registration, ValueTrace } from "./model/value-trace";
 export type { Budget, Evidence } from "./policy/coverage";
 export { coverage } from "./policy/coverage";
+export { typedApplicationTrace } from "./typed-application-trace";
+export type { FactoryCall } from "./typescript/factory-calls";
+export { factoryCalls } from "./typescript/factory-calls";
