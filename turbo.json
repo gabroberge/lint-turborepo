@@ -26,7 +26,8 @@
 			"persistent": true
 		},
 		"test": {
-			"dependsOn": ["^build", "^test"]
+			"dependsOn": ["^build", "^test"],
+			"passThroughEnv": ["VITEST_MAX_WORKERS"]
 		},
 		"typecheck": {
 			"dependsOn": ["^typecheck"]
@@ -34,7 +35,8 @@
 		"test:coverage": {
 			"dependsOn": ["^build"],
 			"inputs": ["$TURBO_DEFAULT$", "!README.md", "!CHANGELOG.md", "$TURBO_ROOT$/scripts/coverage-relative.sh"],
-			"outputs": ["coverage/**"]
+			"outputs": ["coverage/**"],
+			"passThroughEnv": ["VITEST_MAX_WORKERS"]
 		}
 	}
 }
