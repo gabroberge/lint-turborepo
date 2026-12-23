@@ -1,11 +1,10 @@
-import { ruleEntry } from "@gabroberge/oxlint-testing";
+import { oxlintConfig, ruleEntry } from "@gabroberge/oxlint-testing";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { oxlintBin } from "./oxlint-bin";
-import { oxlintConfig } from "./oxlint-config";
 import { packageRoot } from "./package-root";
 
 interface OxlintResult {

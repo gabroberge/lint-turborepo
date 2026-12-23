@@ -34,6 +34,7 @@ export { nullLiteral } from "./null-literal";
 export { numericLiteral } from "./numeric-literal";
 export { objectExpression } from "./object-expression";
 export { objectPattern } from "./object-pattern";
+export { oxlintConfig } from "./oxlint-config";
 export { parenthesizedExpression } from "./parenthesized-expression";
 export { privateIdentifier } from "./private-identifier";
 export { property } from "./property";

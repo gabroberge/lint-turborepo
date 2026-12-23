@@ -11,6 +11,7 @@ Test helpers shared by the lint plugin packages. Private: it is not published, a
 | `withTemporaryDirectory`    | Run a callback with a new directory holding the given files, removed afterwards             |
 | `writeFileLater`            | Write a file with a later modification time, as a save a moment later would                 |
 | `ensurePackageBuild`        | Build a package when its `dist` is missing, for a Vitest global setup                       |
+| `oxlintConfig`              | The content of an Oxlint config that loads one JS plugin and turns on the given rules alone |
 | `typedSource`               | A TypeScript program over in-memory code, with its top-level declarations and their types   |
 | `suiteScoped`               | A costly value created on first use and kept until `releaseSuiteScoped` runs                |
 | `releaseSuiteScoped`        | Drop the values `suiteScoped` holds, for a Vitest setup file's `afterAll`                   |
