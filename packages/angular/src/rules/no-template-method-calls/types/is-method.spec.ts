@@ -3,8 +3,6 @@ import { describe, expect, it } from "vitest";
 import { stateSource } from "../testing/state-source";
 import { isMethod } from "./is-method";
 
-const { checker, typeOf } = stateSource;
-
 describe(isMethod, () => {
 	it.each([
 		["a function", "format"],
@@ -14,7 +12,7 @@ describe(isMethod, () => {
 	])("accepts %s", (_name, declaration) => {
 		expect.assertions(1);
 
-		expect(isMethod(typeOf(declaration), checker)).toBe(true);
+		expect(isMethod(stateSource().typeOf(declaration), stateSource().checker)).toBe(true);
 	});
 
 	it.each([
@@ -25,12 +23,12 @@ describe(isMethod, () => {
 	])("rejects %s", (_name, declaration) => {
 		expect.assertions(1);
 
-		expect(isMethod(typeOf(declaration), checker)).toBe(false);
+		expect(isMethod(stateSource().typeOf(declaration), stateSource().checker)).toBe(false);
 	});
 
 	it("rejects a callee without a type", () => {
 		expect.assertions(1);
 
-		expect(isMethod(null, checker)).toBe(false);
+		expect(isMethod(null, stateSource().checker)).toBe(false);
 	});
 });

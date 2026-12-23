@@ -3,8 +3,6 @@ import { describe, expect, it } from "vitest";
 import { stateSource } from "../testing/state-source";
 import { isStateRead } from "./is-state-read";
 
-const { checker, typeOf } = stateSource;
-
 describe(isStateRead, () => {
 	it.each([
 		["a signal", "title"],
@@ -13,7 +11,7 @@ describe(isStateRead, () => {
 	])("accepts %s", (_name, declaration) => {
 		expect.assertions(1);
 
-		expect(isStateRead(typeOf(declaration), checker)).toBe(true);
+		expect(isStateRead(stateSource().typeOf(declaration), stateSource().checker)).toBe(true);
 	});
 
 	it.each([
@@ -24,6 +22,6 @@ describe(isStateRead, () => {
 	])("rejects %s", (_name, declaration) => {
 		expect.assertions(1);
 
-		expect(isStateRead(typeOf(declaration), checker)).toBe(false);
+		expect(isStateRead(stateSource().typeOf(declaration), stateSource().checker)).toBe(false);
 	});
 });

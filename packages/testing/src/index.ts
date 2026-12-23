@@ -47,6 +47,7 @@ export { singleRuleConfig } from "./single-rule-config";
 export { spreadElement } from "./spread-element";
 export { staticBlock } from "./static-block";
 export { stringLiteral } from "./string-literal";
+export { releaseSuiteScoped, suiteScoped } from "./suite-scoped";
 export { superNode } from "./super-node";
 export { taggedTemplateExpression } from "./tagged-template-expression";
 export { templateLiteral } from "./template-literal";

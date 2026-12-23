@@ -3,8 +3,6 @@ import { describe, expect, it } from "vitest";
 import { stateSource } from "../testing/state-source";
 import { isFieldTree } from "./is-field-tree";
 
-const { typeOf } = stateSource;
-
 describe(isFieldTree, () => {
 	it.each([
 		["a form", "accountForm"],
@@ -18,7 +16,7 @@ describe(isFieldTree, () => {
 	])("accepts %s", (_name, declaration) => {
 		expect.assertions(1);
 
-		expect(isFieldTree(typeOf(declaration))).toBe(true);
+		expect(isFieldTree(stateSource().typeOf(declaration))).toBe(true);
 	});
 
 	it.each([
@@ -31,6 +29,6 @@ describe(isFieldTree, () => {
 	])("rejects %s", (_name, declaration) => {
 		expect.assertions(1);
 
-		expect(isFieldTree(typeOf(declaration))).toBe(false);
+		expect(isFieldTree(stateSource().typeOf(declaration))).toBe(false);
 	});
 });
