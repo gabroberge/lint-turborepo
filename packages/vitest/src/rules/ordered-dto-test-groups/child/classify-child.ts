@@ -1,7 +1,7 @@
+import { expressionArgument, staticString } from "@gabroberge/oxlint-estree";
 import type { ESTree } from "@oxlint/plugins";
 
 import { describeOrTestCall } from "./describe-or-test-call";
-import { staticTitle } from "./static-title";
 
 const PROPERTY_TITLE = /^[a-zA-Z][a-zA-Z0-9]*$/u;
 const WHEN_TITLE = /^when\b/u;
@@ -43,4 +43,13 @@ export function classifyChild(statement: ESTree.Statement): SuiteChild {
 	}
 
 	return { kind: "unclassified", node: invocation.call };
+}
+
+function staticTitle(call: ESTree.CallExpression): string | null {
+	const first = expressionArgument(call.arguments[0]);
+	if (first === null) {
+		return null;
+	}
+
+	return staticString(first);
 }
