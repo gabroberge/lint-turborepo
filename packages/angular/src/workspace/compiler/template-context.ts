@@ -26,6 +26,7 @@ import { isInputOutputOrQuery } from "./is-input-output-or-query";
 import { ownSourceFiles } from "./own-source-files";
 import { pipePurity } from "./pipe-purity";
 import { pipeResultType } from "./pipe-result-type";
+import { queriedReference } from "./queried-reference";
 import { templateMembers } from "./template-members";
 import { variableUseType } from "./variable-use-type";
 
@@ -88,6 +89,13 @@ export interface TemplateContext {
 	 * spans are offsets in the linted file.
 	 */
 	nodes: readonly TmplAstNode[];
+	/**
+	 * The name of the template reference that the member of the component
+	 * class queries alone: the string its `viewChild()` or
+	 * `viewChild.required()` is given as its only argument. `null` for any
+	 * other member, a query with options included.
+	 */
+	queriedReference: (member: string) => string | null;
 	/** The compilation scope of the component, or `null` when Angular could not resolve it in full. */
 	scope: () => ComponentScope | null;
 	/**
@@ -205,6 +213,7 @@ export function templateContext(
 		},
 		isPurePipe: (pipe) => pipePurity(program, component, pipe),
 		nodes,
+		queriedReference: (member) => queriedReference(checker, component, member),
 		scope: () => componentScope(program, component),
 		sourceFiles: () => ownSourceFiles(program),
 		symbolOf: (node) => typeChecker.getSymbolOfNode(node, component),

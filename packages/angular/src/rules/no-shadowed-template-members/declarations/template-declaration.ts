@@ -25,4 +25,6 @@ export interface TemplateDeclaration {
 export interface TemplateScope {
 	declared: Map<string, DeclarationKind>;
 	parent: TemplateScope | null;
+	/** Whether a `@for` renders the scope once per item: the scope of its items, or one that it encloses. */
+	repeated: boolean;
 }

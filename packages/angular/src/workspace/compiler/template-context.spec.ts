@@ -270,6 +270,20 @@ describe(templateContext, { timeout: 60_000 }, () => {
 		});
 	});
 
+	describe("queriedReference", () => {
+		it("gives the reference that a view query of the component is named", () => {
+			expect.assertions(1);
+
+			expect(contextOf("uses.ts", "Uses").queriedReference("required")).toBe("field");
+		});
+
+		it("gives nothing for a plural query", () => {
+			expect.assertions(1);
+
+			expect(contextOf("uses.ts", "Uses").queriedReference("fields")).toBeNull();
+		});
+	});
+
 	describe("sourceFiles", () => {
 		it("gives the files the project writes", () => {
 			expect.assertions(1);

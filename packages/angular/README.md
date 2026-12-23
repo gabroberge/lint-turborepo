@@ -753,6 +753,7 @@ A name hides a member when it is an instance property, method or accessor of the
 Not reported:
 
 - An alias or a `@let` whose value is exactly a read or a call of the member it is named after: `@if (user(); as user)`, `@if (user; as user)`, `*ngIf="user as user"`, `@let user = user()`. The alias is the member's own value, so no reader is misled. `*ngIf="user$ | async as user"` is not exempt: its value is another member's.
+- A `#ref` that the view query named after it resolves to: `<dialog #dialog>` with `dialog = viewChild<ElementRef<HTMLDialogElement>>("dialog")`, or `#item="ngMenuItem"` with `item = viewChild.required<MenuItem>("item")`. The field must be initialized with the `viewChild()` or `viewChild.required()` of `@angular/core`, given the name of the reference as its only argument, and the reference must be all the query can match: the only `#ref` of this name in the template, outside a `@for`. Where the template reads the reference or the query does not matter.
 - A name declared twice in the same scope: Angular rejects it itself (NG8006, NG8017).
 - The implicit variables of a `@for`, such as `$index`.
 - An ES `#private` member, which a template cannot read.
@@ -762,6 +763,8 @@ The rule is typed and configured like [`no-template-method-calls`](#no-template-
 #### Limitations
 
 - `this.title` still reads the member, so a template that uses it is not confused by the shadowing; the declaration is reported all the same.
+- A reference named like a query stays reported when the query is not known to resolve to it: a query with options (`read` gives another value than the reference's), `viewChildren()`, `contentChild()` and `contentChildren()` (a content query does not match the component's own template), `@ViewChild()` and the other decorators, a query the component inherits, and a function named `viewChild` that is not Angular's. So do several references of the same name, of which the query gets the first rendered, and a reference in a `@for`.
+- A reference in an `<ng-template>` or under a structural directive such as `*ngFor` is taken to be rendered once.
 - Angular's extended diagnostics may cover the `#ref` case natively someday (angular/angular#45227); the other cases remain.
 
 ### `no-unnecessary-template-type-assertion`
