@@ -38,31 +38,32 @@ export default [nestjs.configs.recommended];
 
 ## Rules
 
-| Rule                                       | Recommended | Fix        | Default | What it reports                                                                   |
-| ------------------------------------------ | ----------- | ---------- | ------- | --------------------------------------------------------------------------------- |
-| `nestjs/ordered-routes`                    | yes         | yes        | error   | Controller handlers that are not ordered by HTTP method, then by path specificity |
-| `nestjs/no-manual-field-instantiation`     |             |            | error   | An instance field of a NestJS-managed class initialized with `new`                |
-| `nestjs/no-type-only-injection`            | yes         | suggestion | error   | A constructor parameter or `@Inject()` property typed by a type-only import       |
-| `nestjs/no-unknown-route-param`            | yes         |            | error   | `@Param("name")` when no route of the handler declares `name`                     |
-| `nestjs/no-res-without-passthrough`        | yes         | suggestion | error   | A value returned by a handler that injects `@Res()` without `passthrough`         |
-| `nestjs/no-request-scoped-lifecycle-hooks` | yes         |            | error   | A lifecycle hook on a request-scoped class, which Nest never calls                |
-| `nestjs/no-duplicate-routes`               | yes         |            | error   | A handler whose route an earlier handler of the same controller already answers   |
-| `nestjs/no-duplicate-decorators`           | yes         |            | error   | A decorator that stores one value applied more than once on the same target       |
-| `nestjs/no-redundant-inject`               |             | suggestion | warn    | `@Inject(X)` on a constructor parameter whose type is already `X`                 |
-| `nestjs/no-duplicate-provider-token`       | yes         |            | error   | A provider whose token an earlier provider of the same array already registers    |
-| `nestjs/no-mismatched-factory-inject`      | yes         |            | error   | A factory provider whose parameters and `inject` tokens do not match by position  |
-| `nestjs/no-app-token-lookup`               | yes         |            | error   | `APP_GUARD` and the other global enhancer tokens injected or looked up            |
-| `nestjs/no-forward-ref`                    |             |            | warn    | A call of `forwardRef()`, which is meant for circular dependencies                |
-| `nestjs/no-unwrapped-forward-ref-type`     |             |            | error   | A `forwardRef()` injection typed as the imported class it defers                  |
-| `nestjs/require-testing-module-close`      |             |            | warn    | A compiled testing module that the file never closes                              |
-| `nestjs/require-uploaded-file-validation`  |             |            | warn    | An uploaded file without a declared size limit or, on request, type validation    |
-| `nestjs/require-route-guard`               |             |            | warn    | An HTTP handler without a guard or a public marker, on it or on its controller    |
-| `nestjs/no-unregistered-provider-exports`  | yes         |            | error   | An entry of `exports` that the module neither provides nor imports                |
-| `nestjs/no-uninjectable-parameter`         | yes         |            | error   | A constructor parameter or `@Inject()` property whose type emits no class         |
-| `nestjs/prefer-no-content-response`        |             |            | warn    | An HTTP handler that returns nothing and declares no status                       |
-| `nestjs/require-injectable-decorator`      | yes         | suggestion | error   | A class Nest instantiates that has constructor parameters and no decorator        |
-| `nestjs/no-unprovided-injectable`          |             |            | error   | A provider or a controller that no module of its application registers            |
-| `nestjs/no-misplaced-module-metadata`      | yes         | suggestion | error   | A class in an array of `@Module()` that takes another kind of class               |
+| Rule                                        | Recommended | Fix        | Default | What it reports                                                                   |
+| ------------------------------------------- | ----------- | ---------- | ------- | --------------------------------------------------------------------------------- |
+| `nestjs/ordered-routes`                     | yes         | yes        | error   | Controller handlers that are not ordered by HTTP method, then by path specificity |
+| `nestjs/no-manual-field-instantiation`      |             |            | error   | An instance field of a NestJS-managed class initialized with `new`                |
+| `nestjs/no-type-only-injection`             | yes         | suggestion | error   | A constructor parameter or `@Inject()` property typed by a type-only import       |
+| `nestjs/no-unknown-route-param`             | yes         |            | error   | `@Param("name")` when no route of the handler declares `name`                     |
+| `nestjs/no-res-without-passthrough`         | yes         | suggestion | error   | A value returned by a handler that injects `@Res()` without `passthrough`         |
+| `nestjs/no-request-scoped-lifecycle-hooks`  | yes         |            | error   | A lifecycle hook on a request-scoped class, which Nest never calls                |
+| `nestjs/no-duplicate-routes`                | yes         |            | error   | A handler whose route an earlier handler of the same controller already answers   |
+| `nestjs/no-duplicate-decorators`            | yes         |            | error   | A decorator that stores one value applied more than once on the same target       |
+| `nestjs/no-redundant-inject`                |             | suggestion | warn    | `@Inject(X)` on a constructor parameter whose type is already `X`                 |
+| `nestjs/no-duplicate-provider-token`        | yes         |            | error   | A provider whose token an earlier provider of the same array already registers    |
+| `nestjs/no-mismatched-factory-inject`       | yes         |            | error   | A factory provider whose parameters and `inject` tokens do not match by position  |
+| `nestjs/no-app-token-lookup`                | yes         |            | error   | `APP_GUARD` and the other global enhancer tokens injected or looked up            |
+| `nestjs/no-forward-ref`                     |             |            | warn    | A call of `forwardRef()`, which is meant for circular dependencies                |
+| `nestjs/no-unwrapped-forward-ref-type`      |             |            | error   | A `forwardRef()` injection typed as the imported class it defers                  |
+| `nestjs/require-testing-module-close`       |             |            | warn    | A compiled testing module that the file never closes                              |
+| `nestjs/require-uploaded-file-validation`   |             |            | warn    | An uploaded file without a declared size limit or, on request, type validation    |
+| `nestjs/require-route-guard`                |             |            | warn    | An HTTP handler without a guard or a public marker, on it or on its controller    |
+| `nestjs/no-unregistered-provider-exports`   | yes         |            | error   | An entry of `exports` that the module neither provides nor imports                |
+| `nestjs/no-uninjectable-parameter`          | yes         |            | error   | A constructor parameter or `@Inject()` property whose type emits no class         |
+| `nestjs/prefer-no-content-response`         |             |            | warn    | An HTTP handler that returns nothing and declares no status                       |
+| `nestjs/require-injectable-decorator`       | yes         | suggestion | error   | A class Nest instantiates that has constructor parameters and no decorator        |
+| `nestjs/no-unprovided-injectable`           |             |            | error   | A provider or a controller that no module of its application registers            |
+| `nestjs/no-misplaced-module-metadata`       | yes         | suggestion | error   | A class in an array of `@Module()` that takes another kind of class               |
+| `nestjs/no-multiple-provider-registrations` |             |            | warn    | A class in the `providers` of several modules                                     |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -1205,3 +1206,69 @@ Limitations:
 - `forwardRef()` is read in `imports` only, and an entry behind it gets no suggestion.
 - A decorator built with `applyDecorators` or by a local function gives no role.
 - A provider in `controllers` starts in an application context without HTTP; it is reported all the same.
+
+### `nestjs/no-multiple-provider-registrations`
+
+A class listed in the `providers` of two modules is two providers: each module has its own instance, so state kept in the provider is split and its lifecycle hooks run once per module. It is the usual shortcut for an unresolved dependency, in place of importing the module that exports the provider:
+
+```ts
+@Module({ providers: [UsersService], exports: [UsersService] })
+export class UsersModule {}
+
+@Module({ providers: [OrdersService, UsersService] })
+export class OrdersModule {}
+```
+
+```
+`UsersService` is also provided by `UsersModule`, so each module gets its own instance. Import `UsersModule`, which exports it, instead of providing it again.
+```
+
+The rule reports, on the entry, a class named in the `providers` of a module when another module of the project names the same class in its `providers`. It reads `@Module()` and the objects a static method returns for the class. The class is the one the name is bound to, through imports, aliases, barrels and re-exports, never a class of the same name; a class of a package, such as `Logger`, is matched the same way.
+
+Which module owns a provider is not knowable in general. When exactly one of the modules that provide the class exports it, that module is not reported, and the others are told to import it. When none or several export it, each of them is reported and names the others:
+
+```
+`Clock` is also provided by `BillingModule` and `StorageModule`, so each module gets its own instance. Provide it in one module that exports it, and import that module in the others.
+```
+
+So it is, too, when the `exports` of one of these modules cannot be read in full: no module is then named as the owner.
+
+| Modules                                                                  | NestJS 12                                           |
+| ------------------------------------------------------------------------ | --------------------------------------------------- |
+| two modules provide the class                                            | two instances, one for the consumers of each module |
+| one module provides and exports the class, the other imports that module | one instance, shared                                |
+| one module provides a transient class                                    | one instance for each consumer                      |
+
+These rows are asserted against NestJS 12 in `src/rules/no-multiple-provider-registrations/integration/`.
+
+Nothing is reported for:
+
+- a transient provider, `@Injectable({ scope: Scope.TRANSIENT })`, which is instantiated for each consumer wherever it is provided, and a class whose scope cannot be read;
+- a provider object, which is an explicit definition: it is not reported, and does not count as a registration of the class it provides or instantiates;
+- a testing module, which is no `@Module` class;
+- a class that one module alone names several times, the subject of `nestjs/no-duplicate-provider-token`.
+
+Some providers are meant to be provided where they are used. The `allowedProviders` option lists their classes, by the name each is declared or exported under:
+
+```js
+{
+	rules: {
+		"nestjs/no-multiple-provider-registrations": [
+			"warn",
+			{
+				allowedProviders: ["Logger"]
+			}
+		]
+	}
+}
+```
+
+The modules are those of the `tsconfig.json` project that holds the file, so nothing is reported for a file outside any project. `typescript` is loaded and the module index of the project built the first time the rule meets a `@Module` class with a name in `providers`; any other file costs nothing. The linted text is the one read, unsaved edits included. The rule works the same under ESLint and Oxlint.
+
+Limitations:
+
+- A module whose `providers` cannot be read hides its registrations. An entry read through a constant array or a spread counts as a registration, but is not reported itself.
+- The scope of a class of a package is not visible in its declaration file: such a class is reported like a singleton.
+- A request-scoped provider is reported like a singleton.
+- A dynamic module counts as one module, however many times and with whatever options its static methods are called.
+- `forwardRef()` in `providers` is not read.
