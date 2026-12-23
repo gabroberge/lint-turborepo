@@ -2,7 +2,6 @@ import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { ensurePackageBuild } from "./ensure-package-build";
 import { oxlintBin } from "./oxlint-bin";
 
 export interface OxlintRun {
@@ -29,13 +28,12 @@ const categoriesOff = {
 };
 
 /**
- * Run Oxlint with the built plugin of the package in `packageRoot`, building it first if needed. Only `rules` are on:
+ * Run Oxlint with the built plugin of the package in `packageRoot`, which must be built already. Only `rules` are on:
  * every category of Oxlint's own rules is off.
  */
 export function runOxlint(packageRoot: string, { args, directory, rules }: OxlintRunOptions): OxlintRun {
 	const config = join(directory, ".oxlintrc.json");
 
-	ensurePackageBuild(packageRoot);
 	writeFileSync(
 		config,
 		JSON.stringify({ categories: categoriesOff, jsPlugins: [join(packageRoot, "dist/index.mjs")], rules })
