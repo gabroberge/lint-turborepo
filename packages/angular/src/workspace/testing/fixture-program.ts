@@ -1,5 +1,5 @@
 import type { NgtscProgram } from "@angular/compiler-cli";
-import { projectHost, workspaceFiles } from "@gabroberge/typescript-workspace";
+import { dependencySourceFiles, projectHost, workspaceFiles } from "@gabroberge/typescript-workspace";
 
 import { angularCompiler } from "../compiler/angular-compiler";
 import { projectConfiguration } from "../compiler/project-configuration";
@@ -12,7 +12,12 @@ let program: NgtscProgram | undefined;
 export function fixtureProgram(): NgtscProgram {
 	if (program === undefined) {
 		const configuration = projectConfiguration(`${workspaceFixture}/tsconfig.app.json`);
-		const host = projectHost(angularCompiler().ts, configuration.options, workspaceFiles(0));
+		const host = projectHost(
+			angularCompiler().ts,
+			configuration.options,
+			workspaceFiles(0),
+			dependencySourceFiles()
+		);
 
 		program = typeCheckedProgram(configuration, host.compilerHost, undefined);
 	}

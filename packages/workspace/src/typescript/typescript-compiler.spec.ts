@@ -2,6 +2,7 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { workspaceFiles } from "../files/workspace-files";
+import { dependencySourceFiles } from "../project/dependency-source-files";
 import { projectHost } from "../project/project-host";
 import { workspaceFixture } from "../testing/workspace-fixture";
 import { typescriptCompiler } from "./typescript-compiler";
@@ -37,7 +38,7 @@ describe(typescriptCompiler, () => {
 
 			const compiler = typescriptCompiler(() => ts);
 			const configuration = compiler.readConfiguration(`${workspaceFixture}/tsconfig.app.json`);
-			const host = projectHost(ts, configuration.options, workspaceFiles(0));
+			const host = projectHost(ts, configuration.options, workspaceFiles(0), dependencySourceFiles());
 			const program = compiler.createProgram(configuration, host.compilerHost, undefined);
 
 			expect(program.getRootFileNames()).toContain(card);
@@ -48,7 +49,7 @@ describe(typescriptCompiler, () => {
 
 			const compiler = typescriptCompiler(() => ts);
 			const configuration = compiler.readConfiguration(`${workspaceFixture}/tsconfig.app.json`);
-			const host = projectHost(ts, configuration.options, workspaceFiles(0));
+			const host = projectHost(ts, configuration.options, workspaceFiles(0), dependencySourceFiles());
 			const program = compiler.createProgram(configuration, host.compilerHost, undefined);
 			const next = compiler.createProgram(configuration, host.compilerHost, program);
 

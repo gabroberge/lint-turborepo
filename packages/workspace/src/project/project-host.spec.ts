@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 
 import type { WorkspaceFiles } from "../files/workspace-files";
 import { workspaceFiles } from "../files/workspace-files";
+import type { DependencySourceFiles } from "./dependency-source-files";
+import { dependencySourceFiles } from "./dependency-source-files";
 import type { ProjectHost } from "./project-host";
 import { projectHost } from "./project-host";
 
@@ -15,6 +17,7 @@ const FILES = {
 };
 
 interface Project {
+	dependencies: DependencySourceFiles;
 	directory: string;
 	files: WorkspaceFiles;
 	host: ProjectHost;
@@ -29,8 +32,9 @@ function sourceFile(host: ProjectHost, file: string): ts.SourceFile | undefined 
 function withHost<Result>(run: (project: Project) => Result): Result {
 	return withTemporaryDirectory(tmpdir(), FILES, (directory) => {
 		const files = workspaceFiles(0);
+		const dependencies = dependencySourceFiles();
 
-		return run({ directory, files, host: projectHost(ts, {}, files) });
+		return run({ dependencies, directory, files, host: projectHost(ts, {}, files, dependencies) });
 	});
 }
 
@@ -94,6 +98,46 @@ describe(projectHost, () => {
 			});
 
 			expect(sourceFiles[0]).toBe(sourceFiles[1]);
+		});
+	});
+
+	describe("another host over the same dependencies", () => {
+		it("gets the same source file for a dependency", () => {
+			expect.assertions(1);
+
+			const shared = withHost(({ dependencies, directory, files, host }) => {
+				const library = `${directory}/node_modules/library/index.d.ts`;
+				const other = projectHost(ts, { strict: true }, files, dependencies);
+
+				return sourceFile(host, library) === sourceFile(other, library);
+			});
+
+			expect(shared).toBe(true);
+		});
+
+		it("gets its own source file for a dependency its options parse another way", () => {
+			expect.assertions(1);
+
+			const shared = withHost(({ dependencies, directory, files, host }) => {
+				const library = `${directory}/node_modules/library/index.d.ts`;
+				const other = projectHost(ts, { target: ts.ScriptTarget.ES2022 }, files, dependencies);
+
+				return sourceFile(host, library) === sourceFile(other, library);
+			});
+
+			expect(shared).toBe(false);
+		});
+
+		it("gets its own source file for a file of the project", () => {
+			expect.assertions(1);
+
+			const shared = withHost(({ dependencies, directory, files, host }) => {
+				const other = projectHost(ts, {}, files, dependencies);
+
+				return sourceFile(host, `${directory}/card.ts`) === sourceFile(other, `${directory}/card.ts`);
+			});
+
+			expect(shared).toBe(false);
 		});
 	});
 

@@ -3,6 +3,8 @@ export type { WorkspaceFiles } from "./files/workspace-files";
 export { workspaceFiles } from "./files/workspace-files";
 export type { ProjectWorkspace } from "./project-workspace";
 export { projectWorkspace } from "./project-workspace";
+export type { DependencySourceFiles } from "./project/dependency-source-files";
+export { dependencySourceFiles } from "./project/dependency-source-files";
 export type { ProjectCompiler } from "./project/project-compiler";
 export type { ProjectConfiguration } from "./project/project-configuration";
 export type { ProjectCompilerHost, ProjectHost } from "./project/project-host";

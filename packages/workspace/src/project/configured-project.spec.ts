@@ -8,6 +8,7 @@ import { workspaceFiles } from "../files/workspace-files";
 import { workspaceFixture } from "../testing/workspace-fixture";
 import { typescriptCompiler } from "../typescript/typescript-compiler";
 import { configuredProject } from "./configured-project";
+import { dependencySourceFiles } from "./dependency-source-files";
 
 const FILES = { "card.ts": "export const card = 1;", "tsconfig.json": '{ "include": ["*.ts"] }' };
 const compiler = typescriptCompiler(() => ts);
@@ -17,7 +18,12 @@ describe(configuredProject, { timeout: 60_000 }, () => {
 		it("compiles the files of the tsconfig file", () => {
 			expect.assertions(1);
 
-			const project = configuredProject(compiler, `${workspaceFixture}/tsconfig.app.json`, workspaceFiles(0));
+			const project = configuredProject(
+				compiler,
+				`${workspaceFixture}/tsconfig.app.json`,
+				workspaceFiles(0),
+				dependencySourceFiles()
+			);
 
 			expect(project.program()?.getSourceFile(`${workspaceFixture}/app/card.ts`)).toBeDefined();
 		});
@@ -25,7 +31,12 @@ describe(configuredProject, { timeout: 60_000 }, () => {
 		it("gives nothing for a tsconfig file without files of its own", () => {
 			expect.assertions(1);
 
-			const project = configuredProject(compiler, `${workspaceFixture}/tsconfig.json`, workspaceFiles(0));
+			const project = configuredProject(
+				compiler,
+				`${workspaceFixture}/tsconfig.json`,
+				workspaceFiles(0),
+				dependencySourceFiles()
+			);
 
 			expect(project.program()).toBeNull();
 		});
@@ -33,7 +44,12 @@ describe(configuredProject, { timeout: 60_000 }, () => {
 		it("gives the same program while no file changes", () => {
 			expect.assertions(1);
 
-			const project = configuredProject(compiler, `${workspaceFixture}/tsconfig.spec.json`, workspaceFiles(0));
+			const project = configuredProject(
+				compiler,
+				`${workspaceFixture}/tsconfig.spec.json`,
+				workspaceFiles(0),
+				dependencySourceFiles()
+			);
 
 			expect(project.program()).toBe(project.program());
 		});
@@ -42,7 +58,12 @@ describe(configuredProject, { timeout: 60_000 }, () => {
 			expect.assertions(2);
 
 			const files = workspaceFiles(0);
-			const project = configuredProject(compiler, `${workspaceFixture}/tsconfig.spec.json`, files);
+			const project = configuredProject(
+				compiler,
+				`${workspaceFixture}/tsconfig.spec.json`,
+				files,
+				dependencySourceFiles()
+			);
 			const harness = `${workspaceFixture}/spec/harness.ts`;
 			const first = project.program();
 
@@ -58,7 +79,12 @@ describe(configuredProject, { timeout: 60_000 }, () => {
 		it("gives false while the tsconfig file lists the same files", () => {
 			expect.assertions(1);
 
-			const project = configuredProject(compiler, `${workspaceFixture}/tsconfig.spec.json`, workspaceFiles(0));
+			const project = configuredProject(
+				compiler,
+				`${workspaceFixture}/tsconfig.spec.json`,
+				workspaceFiles(0),
+				dependencySourceFiles()
+			);
 
 			expect(project.reloadRoots()).toBe(false);
 		});
@@ -67,7 +93,12 @@ describe(configuredProject, { timeout: 60_000 }, () => {
 			expect.assertions(2);
 
 			withTemporaryDirectory(tmpdir(), FILES, (directory) => {
-				const project = configuredProject(compiler, `${directory}/tsconfig.json`, workspaceFiles(0));
+				const project = configuredProject(
+					compiler,
+					`${directory}/tsconfig.json`,
+					workspaceFiles(0),
+					dependencySourceFiles()
+				);
 				project.program();
 				writeFileSync(`${directory}/panel.ts`, "export const panel = 1;");
 

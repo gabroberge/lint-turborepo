@@ -1,6 +1,7 @@
 import { withTemporaryDirectory, writeFileLater } from "@gabroberge/oxlint-testing";
 import { readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { basename } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
@@ -16,6 +17,93 @@ const CARD_PROJECT = {
 	"model.ts": MODEL,
 	"tsconfig.json": '{ "compilerOptions": { "types": [] }, "include": ["*.ts"] }'
 };
+
+const OPTIONS = { module: "ESNext", moduleResolution: "bundler", noEmit: true, types: [] };
+const WRAPPED_CARD = 'import { wrapped } from "wrapper";\nexport const title = wrapped;';
+const WRAPPED_LENGTH_CARD = 'import { wrapped } from "wrapper";\nexport const title = wrapped.length;';
+
+/**
+ * Two projects whose tsconfig files sit side by side and map `shape` to
+ * different files, over a dependency that imports `shape`.
+ */
+const MAPPED_WORKSPACE = {
+	"app/card.ts": WRAPPED_CARD,
+	"node_modules/wrapper/index.d.ts": 'import type { Shape } from "shape";\nexport declare const wrapped: Shape;',
+	"shapes/round.ts": 'export type Shape = "round";',
+	"shapes/square.ts": 'export type Shape = "square";',
+	"tool/card.ts": WRAPPED_CARD,
+	"tool/label.ts": 'import { wrapped } from "wrapper";\nexport const label: "round" = wrapped;',
+	"tsconfig.app.json": JSON.stringify({
+		compilerOptions: { ...OPTIONS, paths: { shape: ["./shapes/round"] } },
+		include: ["app/*.ts"]
+	}),
+	"tsconfig.json":
+		'{ "files": [], "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.tool.json" }] }',
+	"tsconfig.tool.json": JSON.stringify({
+		compilerOptions: { ...OPTIONS, paths: { shape: ["./shapes/square"] } },
+		include: ["tool/*.ts"]
+	})
+};
+
+const LIBRARY_CARD = 'import { value } from "library";\nexport const title = value;';
+const LIBRARY_PROJECT = JSON.stringify({ compilerOptions: OPTIONS, include: ["*.ts"] });
+
+/** Two projects with the same options, each with its own installed version of `library`. */
+const VERSIONED_WORKSPACE = {
+	"app/card.ts": LIBRARY_CARD,
+	"app/node_modules/library/index.d.ts": "export declare const value: string;",
+	"app/node_modules/library/package.json": '{ "name": "library", "types": "index.d.ts", "version": "1.0.0" }',
+	"app/tsconfig.json": LIBRARY_PROJECT,
+	"tool/card.ts": LIBRARY_CARD,
+	"tool/node_modules/library/index.d.ts": "export declare const value: number;",
+	"tool/node_modules/library/package.json": '{ "name": "library", "types": "index.d.ts", "version": "2.0.0" }',
+	"tool/tsconfig.json": LIBRARY_PROJECT
+};
+
+interface Rebuild {
+	/** The errors of a file the kept program had not checked before the other project compiled again. */
+	keptErrors: string[];
+	keptProgram: boolean;
+	keptTitle: string | undefined;
+	rebuiltTitle: string | undefined;
+}
+
+/**
+ * What the two projects of the mapped workspace give once both are compiled
+ * and `change` gave the program of `app/card.ts` again, while nothing of
+ * the `tool` project changed. A `change` that changes nothing gives the
+ * control: what the `tool` project gives when `app` is not compiled again.
+ */
+function afterRebuild(change: (workspace: TypescriptWorkspace, card: string) => ts.Program | null): Rebuild {
+	return withTemporaryDirectory(tmpdir(), MAPPED_WORKSPACE, (directory) => {
+		const workspace = typescriptWorkspace(() => ts, 0);
+		const toolCard = `${directory}/tool/card.ts`;
+		const tool = programOnDisk(workspace, toolCard);
+
+		titleType(workspace, `${directory}/app`);
+		const rebuilt = change(workspace, `${directory}/app/card.ts`);
+		const kept = programOnDisk(workspace, toolCard);
+
+		return {
+			keptErrors: errors(kept, `${directory}/tool/label.ts`),
+			keptProgram: kept === tool,
+			keptTitle: typeOfVariable(kept, toolCard, "title"),
+			rebuiltTitle: typeOfVariable(rebuilt, `${directory}/app/card.ts`, "title")
+		};
+	});
+}
+
+/** The messages of the errors the program finds in `file`. */
+function errors(program: ts.Program | null, file: string): string[] {
+	const sourceFile = program?.getSourceFile(file);
+	if (program === null || sourceFile === undefined) {
+		return [];
+	}
+
+	return program
+		.getSemanticDiagnostics(sourceFile)
+		.map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
+}
 
 /** The program a workspace gives for the file as saved on disk. */
 function programOnDisk(workspace: TypescriptWorkspace, file: string): ts.Program | null {
@@ -233,6 +321,72 @@ describe(typescriptWorkspace, { timeout: 60_000 }, () => {
 			});
 
 			expect(type).toBe("string");
+		});
+	});
+
+	describe("the dependencies of two projects", () => {
+		it("gives both projects the same source files for a dependency and for the default libraries", () => {
+			expect.assertions(1);
+
+			const shared = withTemporaryDirectory(tmpdir(), MAPPED_WORKSPACE, (directory) => {
+				const workspace = typescriptWorkspace(() => ts, 0);
+				const appFiles = programOnDisk(workspace, `${directory}/app/card.ts`)?.getSourceFiles() ?? [];
+				const toolFiles = programOnDisk(workspace, `${directory}/tool/card.ts`)?.getSourceFiles() ?? [];
+
+				return appFiles
+					.filter((sourceFile) => toolFiles.includes(sourceFile))
+					.map((sourceFile) => basename(sourceFile.fileName));
+			});
+
+			expect([shared.includes("index.d.ts"), shared.includes("lib.es5.d.ts")]).toStrictEqual([true, true]);
+		});
+
+		it("types each project with what its own path mapping gives the import of a shared dependency", () => {
+			expect.assertions(1);
+
+			const types = withTemporaryDirectory(tmpdir(), MAPPED_WORKSPACE, (directory) => {
+				const workspace = typescriptWorkspace(() => ts, 0);
+
+				return [titleType(workspace, `${directory}/app`), titleType(workspace, `${directory}/tool`)];
+			});
+
+			expect(types).toStrictEqual(['"round"', '"square"']);
+		});
+
+		it("types each project with the version of a package installed for it", () => {
+			expect.assertions(1);
+
+			const types = withTemporaryDirectory(tmpdir(), VERSIONED_WORKSPACE, (directory) => {
+				const workspace = typescriptWorkspace(() => ts, 0);
+
+				return [titleType(workspace, `${directory}/app`), titleType(workspace, `${directory}/tool`)];
+			});
+
+			expect(types).toStrictEqual(["string", "number"]);
+		});
+
+		it.each<[string, (workspace: TypescriptWorkspace, card: string) => ts.Program | null]>([
+			["an unsaved edit", (workspace, card) => workspace.program(card, WRAPPED_LENGTH_CARD)],
+			[
+				"a change on disk",
+				(workspace, card) => {
+					writeFileLater(card, WRAPPED_LENGTH_CARD);
+
+					return programOnDisk(workspace, card);
+				}
+			]
+		])("keeps the program and the types of a project while %s compiles another again", (_name, change) => {
+			expect.assertions(2);
+
+			const control = afterRebuild(programOnDisk);
+
+			expect(control).toStrictEqual({
+				keptErrors: ["Type '\"square\"' is not assignable to type '\"round\"'."],
+				keptProgram: true,
+				keptTitle: '"square"',
+				rebuiltTitle: '"round"'
+			});
+			expect(afterRebuild(change)).toStrictEqual({ ...control, rebuiltTitle: "number" });
 		});
 	});
 

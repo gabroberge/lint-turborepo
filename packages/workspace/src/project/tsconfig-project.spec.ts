@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { workspaceFiles } from "../files/workspace-files";
 import { workspaceFixture } from "../testing/workspace-fixture";
 import { typescriptCompiler } from "../typescript/typescript-compiler";
+import { dependencySourceFiles } from "./dependency-source-files";
 import type { TsconfigProject } from "./tsconfig-project";
 import { tsconfigProject } from "./tsconfig-project";
 
@@ -30,7 +31,12 @@ describe(tsconfigProject, { timeout: 60_000 }, () => {
 	it("compiles the files of the tsconfig file", () => {
 		expect.assertions(1);
 
-		const project = tsconfigProject(compiler, `${workspaceFixture}/tsconfig.app.json`, workspaceFiles(0));
+		const project = tsconfigProject(
+			compiler,
+			`${workspaceFixture}/tsconfig.app.json`,
+			workspaceFiles(0),
+			dependencySourceFiles()
+		);
 
 		expect(project.program()?.getSourceFile(`${workspaceFixture}/app/card.ts`)).toBeDefined();
 	});
@@ -38,7 +44,12 @@ describe(tsconfigProject, { timeout: 60_000 }, () => {
 	it("gives the same program while neither its files nor its configuration change", () => {
 		expect.assertions(1);
 
-		const project = tsconfigProject(compiler, `${workspaceFixture}/tsconfig.spec.json`, workspaceFiles(0));
+		const project = tsconfigProject(
+			compiler,
+			`${workspaceFixture}/tsconfig.spec.json`,
+			workspaceFiles(0),
+			dependencySourceFiles()
+		);
 
 		expect(project.program()).toBe(project.program());
 	});
@@ -47,7 +58,12 @@ describe(tsconfigProject, { timeout: 60_000 }, () => {
 		expect.assertions(2);
 
 		withTemporaryDirectory(tmpdir(), FILES, (directory) => {
-			const project = tsconfigProject(compiler, `${directory}/tsconfig.json`, workspaceFiles(0));
+			const project = tsconfigProject(
+				compiler,
+				`${directory}/tsconfig.json`,
+				workspaceFiles(0),
+				dependencySourceFiles()
+			);
 			project.program();
 			writeFileSync(`${directory}/panel.ts`, "export const panel = 1;");
 
@@ -61,7 +77,12 @@ describe(tsconfigProject, { timeout: 60_000 }, () => {
 			expect.assertions(1);
 
 			const strict = withTemporaryDirectory(tmpdir(), FILES, (directory) => {
-				const project = tsconfigProject(compiler, `${directory}/tsconfig.json`, workspaceFiles(0));
+				const project = tsconfigProject(
+					compiler,
+					`${directory}/tsconfig.json`,
+					workspaceFiles(0),
+					dependencySourceFiles()
+				);
 				const before = isStrict(project);
 				writeFileLater(
 					`${directory}/tsconfig.json`,
@@ -78,7 +99,12 @@ describe(tsconfigProject, { timeout: 60_000 }, () => {
 			expect.assertions(1);
 
 			const strict = withTemporaryDirectory(tmpdir(), FILES, (directory) => {
-				const project = tsconfigProject(compiler, `${directory}/tsconfig.json`, workspaceFiles(0));
+				const project = tsconfigProject(
+					compiler,
+					`${directory}/tsconfig.json`,
+					workspaceFiles(0),
+					dependencySourceFiles()
+				);
 				const before = isStrict(project);
 				writeFileLater(`${directory}/tsconfig.base.json`, STRICT_BASE);
 
@@ -92,7 +118,12 @@ describe(tsconfigProject, { timeout: 60_000 }, () => {
 			expect.assertions(1);
 
 			const strict = withTemporaryDirectory(tmpdir(), FILES, (directory) => {
-				const project = tsconfigProject(compiler, `${directory}/tsconfig.json`, workspaceFiles(60_000));
+				const project = tsconfigProject(
+					compiler,
+					`${directory}/tsconfig.json`,
+					workspaceFiles(60_000),
+					dependencySourceFiles()
+				);
 				isStrict(project);
 				writeFileLater(`${directory}/tsconfig.base.json`, STRICT_BASE);
 
@@ -109,7 +140,12 @@ describe(tsconfigProject, { timeout: 60_000 }, () => {
 
 			const compile = (): unknown =>
 				withTemporaryDirectory(tmpdir(), { ...FILES, "tsconfig.json": "{ " }, (directory) =>
-					tsconfigProject(compiler, `${directory}/tsconfig.json`, workspaceFiles(0)).program()
+					tsconfigProject(
+						compiler,
+						`${directory}/tsconfig.json`,
+						workspaceFiles(0),
+						dependencySourceFiles()
+					).program()
 				);
 
 			expect(compile).toThrow(/^The TypeScript project of .*\/tsconfig\.json cannot be read: /u);
@@ -119,7 +155,12 @@ describe(tsconfigProject, { timeout: 60_000 }, () => {
 			expect.assertions(3);
 
 			withTemporaryDirectory(tmpdir(), FILES, (directory) => {
-				const project = tsconfigProject(compiler, `${directory}/tsconfig.json`, workspaceFiles(0));
+				const project = tsconfigProject(
+					compiler,
+					`${directory}/tsconfig.json`,
+					workspaceFiles(0),
+					dependencySourceFiles()
+				);
 				project.program();
 				writeFileLater(`${directory}/tsconfig.base.json`, "{ ");
 
