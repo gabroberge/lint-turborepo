@@ -1,0 +1,46 @@
+diff --git a/index.cjs b/index.cjs
+index 49cd83cb071d04f67331b2f5da77784f4d3c9604..a54effe9f02801eeaf1ec1f5cd588f2127db4b55 100644
+--- a/index.cjs
++++ b/index.cjs
+@@ -245,16 +245,15 @@ function convertRule(rule, afterHooksState) {
+ 	let context = null, visitor, beforeHook, setupAfterHook;
+ 	rule.create = (eslintContext) => {
+ 		context === null && ({context, visitor, beforeHook, setupAfterHook} = createContextAndVisitor(rule, afterHooksState));
+-		let eslintFileContext = Object.getPrototypeOf(eslintContext);
+ 		if (setupAfterHook !== null) {
+-			let { sourceCode } = eslintFileContext;
++			let { sourceCode } = eslintContext;
+ 			afterHooksState.sourceCode !== sourceCode && (afterHooksState.sourceCode = sourceCode, afterHooksState.pendingCount !== 0 && afterHooksState.reset(!0));
+ 		}
+ 		return Object.defineProperties(context, {
+ 			id: { value: eslintContext.id },
+ 			options: { value: eslintContext.options },
+ 			report: { value: eslintContext.report }
+-		}), Object.setPrototypeOf(context, eslintFileContext), beforeHook !== null && beforeHook() === !1 ? EMPTY_VISITOR : (setupAfterHook !== null && (setupAfterHook(eslintFileContext.sourceCode.ast), afterHooksState.resetIsScheduled === !1 && afterHooksState.scheduleReset()), visitor);
++		}), Object.setPrototypeOf(context, eslintContext), beforeHook !== null && beforeHook() === !1 ? EMPTY_VISITOR : (setupAfterHook !== null && (setupAfterHook(eslintContext.sourceCode.ast), afterHooksState.resetIsScheduled === !1 && afterHooksState.scheduleReset()), visitor);
+ 	};
+ }
+ const FILE_CONTEXT = Object.freeze({
+diff --git a/index.js b/index.js
+index 040ce1779b809624c49de0f39cf3cc78c9a2c7ac..c1ce74b569d84134ec8c770d4e29b3e965118d5d 100644
+--- a/index.js
++++ b/index.js
+@@ -244,16 +244,15 @@ function convertRule(rule, afterHooksState) {
+ 	let context = null, visitor, beforeHook, setupAfterHook;
+ 	rule.create = (eslintContext) => {
+ 		context === null && ({context, visitor, beforeHook, setupAfterHook} = createContextAndVisitor(rule, afterHooksState));
+-		let eslintFileContext = Object.getPrototypeOf(eslintContext);
+ 		if (setupAfterHook !== null) {
+-			let { sourceCode } = eslintFileContext;
++			let { sourceCode } = eslintContext;
+ 			afterHooksState.sourceCode !== sourceCode && (afterHooksState.sourceCode = sourceCode, afterHooksState.pendingCount !== 0 && afterHooksState.reset(!0));
+ 		}
+ 		return Object.defineProperties(context, {
+ 			id: { value: eslintContext.id },
+ 			options: { value: eslintContext.options },
+ 			report: { value: eslintContext.report }
+-		}), Object.setPrototypeOf(context, eslintFileContext), beforeHook !== null && beforeHook() === !1 ? EMPTY_VISITOR : (setupAfterHook !== null && (setupAfterHook(eslintFileContext.sourceCode.ast), afterHooksState.resetIsScheduled === !1 && afterHooksState.scheduleReset()), visitor);
++		}), Object.setPrototypeOf(context, eslintContext), beforeHook !== null && beforeHook() === !1 ? EMPTY_VISITOR : (setupAfterHook !== null && (setupAfterHook(eslintContext.sourceCode.ast), afterHooksState.resetIsScheduled === !1 && afterHooksState.scheduleReset()), visitor);
+ 	};
+ }
+ const FILE_CONTEXT = Object.freeze({

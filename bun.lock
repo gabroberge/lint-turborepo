@@ -168,6 +168,9 @@
       },
     },
   },
+  "patchedDependencies": {
+    "@oxlint/plugins@1.99.0": "patches/@oxlint%2Fplugins@1.99.0.patch",
+  },
   "packages": {
     "@angular-eslint/bundled-angular-compiler": ["@angular-eslint/bundled-angular-compiler@22.9.0", "", {}, "sha512-v9izdZzAFcxRVw4hpeR9Zj+SK8re2e/wzJGIdqjZhgYMGFAIFHhCslwLudWQKqADJGHRxMsJjm5EU/XBfWnRMQ=="],
 
