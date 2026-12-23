@@ -10,11 +10,11 @@ describe(compareText, () => {
 		expect(compareText("./b", "./a")).toBe(1);
 	});
 
-	it("puts uppercase before lowercase, whatever the locale", () => {
+	it("puts uppercase before lowercase", () => {
 		expect.assertions(2);
 
-		expect(compareText("Zed", "amy")).toBe(-1);
-		expect(compareText("amy", "Zed")).toBe(1);
+		expect(compareText("DModule", "aModule")).toBe(-1);
+		expect(compareText("aModule", "DModule")).toBe(1);
 	});
 
 	it("puts a prefix before the longer text", () => {
@@ -27,6 +27,6 @@ describe(compareText, () => {
 	it("finds equal text equal", () => {
 		expect.assertions(1);
 
-		expect(compareText("./m", "./m")).toBe(0);
+		expect(compareText("Alpha", "Alpha")).toBe(0);
 	});
 });
