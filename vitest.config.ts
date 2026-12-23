@@ -18,8 +18,9 @@ const config: ViteUserConfig = defineConfig({
 		maxWorkers: 4,
 		passWithNoTests: true,
 		pool: "threads",
-		// The packages are tested in parallel: a test that compiles or starts a linter can then outlast the 5 s default.
-		testTimeout: 30_000
+		// The first test of a worker that compiles loads the compiler and parses the declarations of the
+		// dependencies: on a loaded CI runner that alone has taken over 30 s.
+		testTimeout: 120_000
 	}
 });
 

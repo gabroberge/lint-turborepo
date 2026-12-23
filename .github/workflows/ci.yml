@@ -137,8 +137,9 @@ jobs:
 
             # The remote cache restores the builds of the build job, and the log and coverage report of each
             # package whose inputs did not change. Without it, as on a pull request from a fork, Turbo builds again.
+            # Two packages at a time: the runner has four cores, and each package starts its own Vitest workers.
             - name: Test with coverage
-              run: bunx turbo run test:coverage
+              run: bunx turbo run test:coverage --concurrency=2
               env:
                   TURBO_API: ${{ secrets.TURBO_API }}
                   TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
