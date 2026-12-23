@@ -95,6 +95,7 @@ export { soleStatement } from "./statement/sole-statement";
 export { statementList } from "./statement/statement-list";
 export { constantString } from "./static-value/constant-string";
 export { staticValueKey } from "./static-value/static-value-key";
+export { compareText } from "./text/compare-text";
 export { containsNodeType } from "./traverse/contains-node-type";
 export { isNode } from "./traverse/is-node";
 export { traverse } from "./traverse/traverse";

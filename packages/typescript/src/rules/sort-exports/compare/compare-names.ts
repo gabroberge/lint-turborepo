@@ -1,4 +1,4 @@
-import { compareText } from "./compare-text";
+import { compareText } from "@gabroberge/oxlint-estree";
 
 export function compareNames(left: readonly string[], right: readonly string[]): number {
 	const sortedLeft = left.toSorted(compareText);

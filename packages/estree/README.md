@@ -2,6 +2,8 @@
 
 ESTree helpers used by the lint plugins: names, ranges, function nodes, side-effect-free shapes, and tree walks.
 
+It also holds the few plain helpers that several plugins need at runtime, such as `asArray` and the text comparison. It is not a general utility library: a helper belongs here only when plugins share it.
+
 ## Install
 
 ```bash
@@ -87,6 +89,12 @@ traverse(program, (child) => {
 | `arrayElementRemovalRange`        | The range that removes an element of an array literal with one comma, read from tokens    |
 | `arrayPropertyInsertion`          | The position and text that append an element to the array a property of an object holds   |
 | `reorderRewrite`                  | One replacement that writes consecutive nodes as ordered groups split by blank lines      |
+
+### Text
+
+| Export        | Role                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------ |
+| `compareText` | Compare two strings in code unit order, so uppercase sorts first whatever the locale |
 
 ### Comments
 

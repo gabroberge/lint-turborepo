@@ -1,4 +1,5 @@
-import { compareText } from "./compare-text";
+import { compareText } from "@gabroberge/oxlint-estree";
+
 import type { SortableElement } from "./sortable-runs";
 
 /**
