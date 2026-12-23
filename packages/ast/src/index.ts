@@ -9,6 +9,7 @@ export { constantString } from "./constant/constant-string";
 export { declaringTypeAlias } from "./declaration/declaring-type-alias";
 export { isDeclaredInPackage } from "./declaration/is-declared-in-package";
 export { awaitedReturnType } from "./function/awaited-return-type";
+export { declaredFunction } from "./function/declared-function";
 export { returnedExpressions } from "./function/returned-expressions";
 export type { ImportedValue } from "./import/imported-value";
 export { importedValue } from "./import/imported-value";

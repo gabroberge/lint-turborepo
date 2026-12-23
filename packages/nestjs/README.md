@@ -65,6 +65,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/no-misplaced-module-metadata`       | yes         | suggestion | error   | A class in an array of `@Module()` that takes another kind of class               |
 | `nestjs/no-multiple-provider-registrations` |             |            | warn    | A class in the `providers` of several modules                                     |
 | `nestjs/no-request-scope-in-singleton-host` | yes         |            | error   | A Passport strategy or a class with scheduled methods that is request-scoped      |
+| `nestjs/require-shutdown-hooks`             |             | suggestion | warn    | An application that starts listening without a shutdown strategy for signals      |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -1358,3 +1359,107 @@ Limitations:
 - Request scope that reaches a host through an injected property, an enhancer, a transient provider, a base class constructor or the `scope` of a provider object is not followed.
 - A provider object registered under a class by a dynamic module of a package is not seen.
 - CQRS handlers, event listeners and queue processors are not covered.
+
+### `nestjs/require-shutdown-hooks`
+
+Nest listens to no termination signal unless it is asked to. An orchestrator stops a container with `SIGTERM`, which then ends the process at once: `onModuleDestroy`, `beforeApplicationShutdown` and `onApplicationShutdown` never run, so connections are not closed and queued work is not flushed.
+
+```ts
+async function bootstrap() {
+	const app = await NestFactory.create(AppModule);
+
+	await app.listen(3000);
+}
+```
+
+```
+This application starts without shutdown hooks, so a termination signal ends the process before `onModuleDestroy` and `onApplicationShutdown` run. Call `app.enableShutdownHooks()` before it starts listening.
+```
+
+| Application                                                              | NestJS 12, on a signal                                              |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| HTTP application or microservice without `enableShutdownHooks()`         | the signal ends the process, no hook runs                           |
+| HTTP application with `enableShutdownHooks()`                            | the hooks run with the signal name and the server is closed         |
+| HTTP application with `enableShutdownHooks(["SIGTERM"])`                 | so it is on `SIGTERM`; `SIGINT` ends the process, no hook runs      |
+| HTTP application whose `SIGTERM` handler calls `close()`                 | the hooks run without a signal name, the server is closed           |
+| microservice with `enableShutdownHooks()`                                | the hooks run with the signal name                                  |
+| hybrid application with `enableShutdownHooks()` on the host              | the hooks run, the server and the connected microservice are closed |
+| hybrid application with `enableShutdownHooks()` on the microservice only | the hooks run, the HTTP server is not closed                        |
+
+These rows are asserted against NestJS 12 on Express and the TCP transport in `src/rules/require-shutdown-hooks/integration/`.
+
+An application is the result of `NestFactory.create()` or `NestFactory.createMicroservice()`, `NestFactory` bound to its import from `@nestjs/core`. It is checked when the same code calls `listen()` or `startAllMicroservices()` on it, and the report is on the first of these calls. An application context, an application that is only initialized and a testing application are not checked.
+
+The application is covered when one of these runs whenever the starting call does:
+
+- `enableShutdownHooks()` called on it, with or without signals;
+- `process.on()` or `process.once()` registering, for a constant signal name such as `"SIGTERM"`, a function that always calls `close()` on it.
+
+```ts
+const app = await NestFactory.create(AppModule);
+
+process.once("SIGTERM", () => {
+	void app.close();
+});
+
+await app.listen(3000);
+```
+
+A `close()` that no signal leads to covers nothing, and neither does a signal handler that does something else.
+
+The application is followed through the `const` or once-assigned variable that holds it, through the methods that return it, such as `setGlobalPrefix()`, and into the functions it is passed to. A function declared in the file is read there. A function imported from another file is read from the `tsconfig.json` project that holds the linted file, through re-exports and barrels, three calls deep:
+
+```ts
+// main.ts
+const app = await NestFactory.create(AppModule);
+
+setupHttpApplication(app);
+
+await app.listen(3000);
+
+// setup/app.setup.ts
+export function setupHttpApplication(app: INestApplication): void {
+	app.enableCors();
+	app.enableShutdownHooks();
+}
+```
+
+When such a function does not enable the hooks, the message names it:
+
+```
+This application starts without shutdown hooks, so a termination signal ends the process before `onModuleDestroy` and `onApplicationShutdown` run. Nothing enables them in `setupHttpApplication()` either. Call `enableShutdownHooks()` on the application before it starts listening.
+```
+
+Hooks enabled under a condition, in a loop or in a `catch`, here or in a function the application is passed to, have their own message and no suggestion, since the condition may be meant:
+
+```ts
+if (process.env.NODE_ENV === "production") {
+	app.enableShutdownHooks();
+}
+
+await app.listen(3000);
+```
+
+```
+This application enables shutdown hooks only under a condition, so it can start without them.
+```
+
+A call in every branch of an `if` / `else` is accepted, and so is one under the same condition as the starting call.
+
+Nothing is reported when what may cover the application cannot be established:
+
+- the application is returned, exported, stored in a property, an array or a variable declared outside the function, destructured, or passed to a method, to `new`, or to a function that cannot be read: one of a package or of a declaration file, one with a destructured parameter, or an imported one when no project holds the file. A function, a static method or a class imported from a `@nestjs/…` package, such as `SwaggerModule.setup()`, is not such an escape;
+- `enableShutdownHooks()` is called in a callback, after a statement that may return or throw once the application has started, or on what `connectMicroservice()` returns;
+- a function closes the application under a condition, or is registered for an event that is not a constant signal name, on something other than `process`, or for each signal of an array.
+
+The suggestion inserts `app.enableShutdownHooks();` before the statement that starts the application. It is offered when the application is held by a variable, is passed to no function, and is started in a statement of a block or of the file.
+
+`typescript` is loaded only when an application reaches an imported function while nothing in the file covers it. The linted text is the one read, unsaved edits included. The rule works the same under ESLint and Oxlint.
+
+Limitations:
+
+- Which signals are listened to is not judged: `enableShutdownHooks(["SIGINT"])` is accepted.
+- An application returned by a function of the project, or received in a promise callback (`NestFactory.create(AppModule).then(…)`), is not followed.
+- Listening started inside a function the application is passed to is not reported.
+- A function reached through a member, such as `setup.http(app)`, is not read.
+- A signal handler registered under a condition gets the message about conditional hooks.

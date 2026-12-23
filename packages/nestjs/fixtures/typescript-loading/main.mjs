@@ -17,7 +17,8 @@ const loadedModules = createRequire(import.meta.url).cache;
 // a class without a module, a class whose parameters all name their token, a controller
 // whose handlers are decided by their decorators, their parameters or their written return type,
 // classes with a decorator, a decorated constructor parameter or no constructor parameter,
-// modules whose arrays name no class, and scheduled classes without a constructor parameter.
+// modules whose arrays name no class, scheduled classes without a constructor parameter,
+// and an application a function of its own file covers before an imported one is read.
 const idleFiles = [
 	"no-unregistered-provider-exports/src/users/users.service.ts",
 	"no-uninjectable-parameter/enabled/src/tokens.facade.ts",
@@ -25,7 +26,8 @@ const idleFiles = [
 	"require-injectable-decorator/project/src/decided.ts",
 	"no-misplaced-module-metadata/project/src/decided.module.ts",
 	"no-multiple-provider-registrations/project/src/decided.module.ts",
-	"no-request-scope-in-singleton-host/project/src/decided.ts"
+	"no-request-scope-in-singleton-host/project/src/decided.ts",
+	"require-shutdown-hooks/project/src/decided.main.ts"
 ];
 
 function typescriptIsLoaded() {
