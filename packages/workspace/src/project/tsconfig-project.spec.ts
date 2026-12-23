@@ -22,6 +22,11 @@ const FILES = {
 };
 const compiler = typescriptCompiler(() => ts);
 
+/** The source file the program has for the default library every target includes. */
+function defaultLibrary(program: ts.Program | null): ts.SourceFile | undefined {
+	return program?.getSourceFiles().find((sourceFile) => sourceFile.fileName.endsWith("/lib.es5.d.ts"));
+}
+
 /** Whether the program of the project compiles in strict mode. */
 function isStrict(project: TsconfigProject<ts.Program>): boolean | undefined {
 	return project.program()?.getCompilerOptions().strict;
@@ -114,6 +119,27 @@ describe(tsconfigProject, { timeout: 60_000 }, () => {
 			expect(strict).toStrictEqual([undefined, true]);
 		});
 
+		it("keeps the source files of the dependencies it read", () => {
+			expect.assertions(2);
+
+			withTemporaryDirectory(tmpdir(), FILES, (directory) => {
+				const project = tsconfigProject(
+					compiler,
+					`${directory}/tsconfig.json`,
+					workspaceFiles(0),
+					dependencySourceFiles()
+				);
+				const before = defaultLibrary(project.program());
+				writeFileLater(
+					`${directory}/tsconfig.json`,
+					'{ "extends": "./tsconfig.base.json", "compilerOptions": { "noUnusedLocals": true }, "include": ["*.ts"] }'
+				);
+
+				expect(before).toBeDefined();
+				expect(defaultLibrary(project.program())).toBe(before);
+			});
+		});
+
 		it("keeps the configuration for the disk check interval", () => {
 			expect.assertions(1);
 
@@ -131,6 +157,71 @@ describe(tsconfigProject, { timeout: 60_000 }, () => {
 			});
 
 			expect(strict).toBeUndefined();
+		});
+	});
+
+	describe("release", () => {
+		it("compiles the project from the start the next time it is used, with the same dependencies", () => {
+			expect.assertions(2);
+
+			const project = tsconfigProject(
+				compiler,
+				`${workspaceFixture}/tsconfig.app.json`,
+				workspaceFiles(0),
+				dependencySourceFiles()
+			);
+			const before = project.program();
+
+			project.release();
+
+			const after = project.program();
+
+			expect(after).not.toBe(before);
+			expect(defaultLibrary(after)).toBe(defaultLibrary(before));
+		});
+
+		it("makes the dependencies only the project read unused", () => {
+			expect.assertions(1);
+
+			const dependencies = dependencySourceFiles();
+			const project = tsconfigProject(
+				compiler,
+				`${workspaceFixture}/tsconfig.app.json`,
+				workspaceFiles(0),
+				dependencies
+			);
+			const before = defaultLibrary(project.program());
+
+			project.release();
+			dependencies.forgetUnused();
+
+			expect(defaultLibrary(project.program())).not.toBe(before);
+		});
+
+		it("makes the dependencies only a configuration it replaced read unused", () => {
+			expect.assertions(1);
+
+			const kept = withTemporaryDirectory(tmpdir(), FILES, (directory) => {
+				const dependencies = dependencySourceFiles();
+				const project = tsconfigProject(
+					compiler,
+					`${directory}/tsconfig.json`,
+					workspaceFiles(0),
+					dependencies
+				);
+				const before = defaultLibrary(project.program());
+
+				writeFileLater(`${directory}/tsconfig.base.json`, BASE.replace('"types"', '"target":"ES2015","types"'));
+				project.program();
+				dependencies.forgetUnused();
+				writeFileLater(`${directory}/tsconfig.base.json`, BASE);
+
+				const next = tsconfigProject(compiler, `${directory}/tsconfig.json`, workspaceFiles(0), dependencies);
+
+				return defaultLibrary(next.program()) === before;
+			});
+
+			expect(kept).toBe(false);
 		});
 	});
 

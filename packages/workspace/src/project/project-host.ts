@@ -25,6 +25,12 @@ export interface ProjectHost {
 	 * the next program reads them again. Gives whether any changed.
 	 */
 	forgetChangedFiles: () => boolean;
+	/**
+	 * Say that the host is no longer in use: the dependencies only it read
+	 * are then unused, and stay until they are forgotten as such. The host is
+	 * not used afterwards.
+	 */
+	release: () => void;
 }
 
 /** What the compiler read from a file: its source file, or nothing more than its text for a resource. */
@@ -56,7 +62,7 @@ export function projectHost(
 		getModifiedResourceFiles: () => modifiedResources,
 		getSourceFile(fileName, languageVersion) {
 			if (fileName.includes("/node_modules/")) {
-				return dependency(fileName, languageVersion);
+				return dependency.sourceFile(fileName, languageVersion);
 			}
 
 			const known = reads.get(fileName);
@@ -90,6 +96,9 @@ export function projectHost(
 			}
 
 			return forgotten.size > 0;
+		},
+		release() {
+			dependency.release();
 		}
 	};
 }

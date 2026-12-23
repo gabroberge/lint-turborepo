@@ -14,6 +14,12 @@ export interface ConfiguredProject<Program> {
 	 */
 	program: () => Program | null;
 	/**
+	 * Say that the project is no longer in use: the dependencies only it
+	 * read are then unused, and stay in the workspace. The project is compiled
+	 * from the start if it is used again.
+	 */
+	release: () => void;
+	/**
 	 * Read the tsconfig file's list of files again: a file created since the
 	 * last read is not part of the project yet. Gives whether the list changed.
 	 */
@@ -51,6 +57,9 @@ export function configuredProject<Program, Options extends ts.CompilerOptions>(
 			}
 
 			return current;
+		},
+		release() {
+			host.release();
 		},
 		reloadRoots() {
 			const reloaded = compiler.readConfiguration(tsconfig);

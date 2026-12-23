@@ -75,6 +75,28 @@ describe(configuredProject, { timeout: 60_000 }, () => {
 		});
 	});
 
+	describe("release", () => {
+		it("makes the dependencies only the project read unused", () => {
+			expect.assertions(2);
+
+			const dependencies = dependencySourceFiles();
+			const tsconfig = `${workspaceFixture}/tsconfig.app.json`;
+			const project = configuredProject(compiler, tsconfig, workspaceFiles(0), dependencies);
+			const library = project
+				.program()
+				?.getSourceFiles()
+				.find((sourceFile) => sourceFile.fileName.endsWith("/lib.es5.d.ts"));
+
+			project.release();
+			dependencies.forgetUnused();
+
+			const next = configuredProject(compiler, tsconfig, workspaceFiles(0), dependencies).program();
+
+			expect(library).toBeDefined();
+			expect(next?.getSourceFiles()).not.toContain(library);
+		});
+	});
+
 	describe("reloadRoots", () => {
 		it("gives false while the tsconfig file lists the same files", () => {
 			expect.assertions(1);

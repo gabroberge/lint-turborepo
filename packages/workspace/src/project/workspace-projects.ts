@@ -6,12 +6,33 @@ import type { ProjectCompiler } from "./project-compiler";
 import type { TsconfigProject } from "./tsconfig-project";
 import { tsconfigProject } from "./tsconfig-project";
 
-/** The project of a tsconfig file: the same one each time it is asked for. */
-export type WorkspaceProjects<Program> = (tsconfig: string) => TsconfigProject<Program>;
+export interface WorkspaceProjects<Program> {
+	/**
+	 * Drop the source files of dependencies that no project of the workspace
+	 * read. Releasing a project never does this.
+	 */
+	forgetUnusedDependencies: () => void;
+	/**
+	 * The projects of the tsconfig files a lint asks for, in the same order:
+	 * for each, the same project every time, as long as it stays in the
+	 * workspace. Each call also releases the projects it does not ask for
+	 * whose tsconfig file no longer exists.
+	 */
+	linted: (tsconfigs: readonly string[]) => TsconfigProject<Program>[];
+	/**
+	 * Release the project of `tsconfig`, when the workspace has one: it is
+	 * created again the next time it is asked for. The source files of its
+	 * dependencies stay.
+	 */
+	release: (tsconfig: string) => void;
+	/** Release every project of the workspace. The source files of their dependencies stay. */
+	releaseAll: () => void;
+}
 
 /**
  * The projects of a workspace over `files`, each created when it is first
- * asked for and kept. They share the source files of their dependencies.
+ * asked for and kept until it is released. They share the source files of
+ * their dependencies, which belong to the workspace and outlive them.
  */
 export function workspaceProjects<Program, Options extends ts.CompilerOptions>(
 	compiler: ProjectCompiler<Program, Options>,
@@ -20,14 +41,42 @@ export function workspaceProjects<Program, Options extends ts.CompilerOptions>(
 	const projects = new Map<string, TsconfigProject<Program>>();
 	const dependencies = dependencySourceFiles();
 
-	return (tsconfig) => {
-		let project = projects.get(tsconfig);
+	function project(tsconfig: string): TsconfigProject<Program> {
+		let known = projects.get(tsconfig);
 
-		if (project === undefined) {
-			project = tsconfigProject(compiler, tsconfig, files, dependencies);
-			projects.set(tsconfig, project);
+		if (known === undefined) {
+			known = tsconfigProject(compiler, tsconfig, files, dependencies);
+			projects.set(tsconfig, known);
 		}
 
-		return project;
+		return known;
+	}
+
+	function release(tsconfig: string): void {
+		projects.get(tsconfig)?.release();
+		projects.delete(tsconfig);
+	}
+
+	return {
+		forgetUnusedDependencies: () => {
+			dependencies.forgetUnused();
+		},
+		linted(tsconfigs) {
+			const linted = tsconfigs.map((tsconfig) => project(tsconfig));
+
+			for (const tsconfig of projects.keys()) {
+				if (!tsconfigs.includes(tsconfig) && !files.exists(tsconfig)) {
+					release(tsconfig);
+				}
+			}
+
+			return linted;
+		},
+		release,
+		releaseAll() {
+			for (const tsconfig of projects.keys()) {
+				release(tsconfig);
+			}
+		}
 	};
 }

@@ -1,4 +1,4 @@
-import { withTemporaryDirectory } from "@gabroberge/oxlint-testing";
+import { withTemporaryDirectory, writeFileLater } from "@gabroberge/oxlint-testing";
 import { tmpdir } from "node:os";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
@@ -30,11 +30,9 @@ function read(
 	options: ts.CompilerOptions,
 	format?: ts.ResolutionMode
 ): ts.SourceFile | undefined {
-	return dependencies.reader(
-		ts,
-		options,
-		files
-	)(file, { impliedNodeFormat: format, languageVersion: ts.ScriptTarget.ES2022 });
+	return dependencies
+		.reader(ts, options, files)
+		.sourceFile(file, { impliedNodeFormat: format, languageVersion: ts.ScriptTarget.ES2022 });
 }
 
 /** Run `run` with the dependencies of a workspace, and a library installed in a new directory. */
@@ -127,7 +125,10 @@ describe(dependencySourceFiles, () => {
 			const same = withLibrary(({ dependencies, files, script }) => {
 				const reader = dependencies.reader(ts, OPTIONS, files);
 
-				return reader(script, ts.ScriptTarget.ES2022) === reader(script, ts.ScriptTarget.ES2022);
+				return (
+					reader.sourceFile(script, ts.ScriptTarget.ES2022) ===
+					reader.sourceFile(script, ts.ScriptTarget.ES2022)
+				);
 			});
 
 			expect(same).toBe(true);
@@ -155,6 +156,99 @@ describe(dependencySourceFiles, () => {
 			);
 
 			expect(shared).toBe(false);
+		});
+	});
+
+	describe("release", () => {
+		it("keeps the source files the reader got, the same ones for the next reader", () => {
+			expect.assertions(1);
+
+			const kept = withLibrary(({ dependencies, file, files }) => {
+				const reader = dependencies.reader(ts, OPTIONS, files);
+				const sourceFile = reader.sourceFile(file, ts.ScriptTarget.ES2022);
+
+				reader.release();
+
+				return dependencies.reader(ts, OPTIONS, files).sourceFile(file, ts.ScriptTarget.ES2022) === sourceFile;
+			});
+
+			expect(kept).toBe(true);
+		});
+	});
+
+	describe("forgetUnused", () => {
+		it("keeps a source file that a reader in use got", () => {
+			expect.assertions(1);
+
+			const kept = withLibrary(({ dependencies, file, files }) => {
+				const released = dependencies.reader(ts, OPTIONS, files);
+				const inUse = dependencies.reader(ts, OPTIONS, files);
+				const sourceFile = released.sourceFile(file, ts.ScriptTarget.ES2022);
+
+				inUse.sourceFile(file, ts.ScriptTarget.ES2022);
+				released.release();
+				dependencies.forgetUnused();
+
+				return [
+					inUse.sourceFile(file, ts.ScriptTarget.ES2022) === sourceFile,
+					dependencies.reader(ts, OPTIONS, files).sourceFile(file, ts.ScriptTarget.ES2022) === sourceFile
+				];
+			});
+
+			expect(kept).toStrictEqual([true, true]);
+		});
+
+		it("drops a source file that only released readers got", () => {
+			expect.assertions(1);
+
+			const kept = withLibrary(({ dependencies, file, files }) => {
+				const first = dependencies.reader(ts, OPTIONS, files);
+				const second = dependencies.reader(ts, OPTIONS, files);
+				const sourceFile = first.sourceFile(file, ts.ScriptTarget.ES2022);
+
+				second.sourceFile(file, ts.ScriptTarget.ES2022);
+				first.release();
+				second.release();
+				dependencies.forgetUnused();
+
+				return dependencies.reader(ts, OPTIONS, files).sourceFile(file, ts.ScriptTarget.ES2022) === sourceFile;
+			});
+
+			expect(kept).toBe(false);
+		});
+
+		it("drops a source file that a reader in use never asked for", () => {
+			expect.assertions(1);
+
+			const kept = withLibrary(({ dependencies, file, files }) => {
+				const released = dependencies.reader(ts, OPTIONS, files);
+				const sourceFile = released.sourceFile(file, ts.ScriptTarget.ES2022);
+
+				dependencies.reader(ts, OPTIONS, files);
+				released.release();
+				dependencies.forgetUnused();
+
+				return dependencies.reader(ts, OPTIONS, files).sourceFile(file, ts.ScriptTarget.ES2022) === sourceFile;
+			});
+
+			expect(kept).toBe(false);
+		});
+
+		it("makes the next reader read the file as it is now", () => {
+			expect.assertions(1);
+
+			const text = withLibrary(({ dependencies, file, files }) => {
+				const reader = dependencies.reader(ts, OPTIONS, files);
+
+				reader.sourceFile(file, ts.ScriptTarget.ES2022);
+				reader.release();
+				dependencies.forgetUnused();
+				writeFileLater(file, "export declare const library: string;");
+
+				return dependencies.reader(ts, OPTIONS, files).sourceFile(file, ts.ScriptTarget.ES2022)?.text;
+			});
+
+			expect(text).toBe("export declare const library: string;");
 		});
 	});
 });

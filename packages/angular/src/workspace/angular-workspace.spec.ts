@@ -271,4 +271,49 @@ describe(angularWorkspace, { timeout: 60_000 }, () => {
 			expect(builds).toStrictEqual([1, 1, 1, 2, 2, 3, 4, 5, 5]);
 		});
 	});
+
+	describe("a released project", () => {
+		it.each<[string, (workspace: AngularWorkspace) => void]>([
+			["its dependencies are kept", () => undefined],
+			[
+				"the unused dependencies are forgotten",
+				(workspace) => {
+					workspace.forgetUnusedDependencies();
+				}
+			]
+		])("is compiled again, with the same types, when %s", (_name, afterRelease) => {
+			expect.assertions(2);
+
+			const workspace = angularWorkspace(0);
+			const card = `${workspaceFixture}/app/card.html`;
+			const before = typesOnDisk(workspace, card, "title");
+			const builds = programBuilds(workspace, (_lint, lintSaved) => {
+				lintSaved(card);
+				workspace.releaseProject(`${workspaceFixture}/tsconfig.app.json`);
+				afterRelease(workspace);
+				lintSaved(card);
+			});
+
+			expect(builds).toStrictEqual([1, 2]);
+			expect(typesOnDisk(workspace, card, "title")).toStrictEqual(before);
+		});
+	});
+
+	describe("reset", () => {
+		it("compiles the project again from the files on disk, without the unsaved text linted before", () => {
+			expect.assertions(1);
+
+			const types = withTemporaryDirectory(fixturesDir, CARD_PROJECT, (project) => {
+				const workspace = angularWorkspace(0);
+				workspace.templateContexts(`${project}/card.ts`, SIGNAL_CARD);
+				const unsaved = typesOnDisk(workspace, `${project}/card.html`, "title");
+
+				workspace.reset();
+
+				return [unsaved, typesOnDisk(workspace, `${project}/card.html`, "title")];
+			});
+
+			expect(types).toStrictEqual([["WritableSignal<string>"], ["() => string"]]);
+		});
+	});
 });
