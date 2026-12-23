@@ -8,6 +8,12 @@ import { sameNames } from "./same-names";
 
 export interface ConfiguredProject<Program> {
 	/**
+	 * Whether the tsconfig file lists `file` among its own files, as of its
+	 * last read. Answered without a program, so a file the project only
+	 * reaches through an import is not listed.
+	 */
+	lists: (file: string) => boolean;
+	/**
 	 * The compiler's program for the project, up to date with the files of
 	 * the workspace. `null` for a tsconfig file without files of its own, such
 	 * as one that only references other projects.
@@ -40,10 +46,12 @@ export function configuredProject<Program, Options extends ts.CompilerOptions>(
 ): ConfiguredProject<Program> {
 	let configuration = compiler.readConfiguration(tsconfig);
 	const host = projectHost(compiler.typescript(), configuration.options, files, dependencies);
+	let listed = new Set(configuration.rootNames);
 	let current: Program | undefined;
 	let rootsChanged = false;
 
 	return {
+		lists: (file) => listed.has(file),
 		program() {
 			if (configuration.rootNames.length === 0) {
 				return null;
@@ -68,6 +76,7 @@ export function configuredProject<Program, Options extends ts.CompilerOptions>(
 			}
 
 			configuration = { options: configuration.options, rootNames: reloaded.rootNames };
+			listed = new Set(reloaded.rootNames);
 			rootsChanged = true;
 
 			return true;

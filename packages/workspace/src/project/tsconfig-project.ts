@@ -11,8 +11,8 @@ import { stampedReads } from "./stamped-reads";
 /**
  * The project of a tsconfig file, read again whenever that file or a file
  * it extends changes: its compiler options decide how every file compiles,
- * so the project then starts over. `program` and `reloadRoots` throw while
- * the tsconfig file cannot be used.
+ * so the project then starts over. `lists`, `program` and `reloadRoots` throw
+ * while the tsconfig file cannot be used.
  */
 export type TsconfigProject<Program> = ConfiguredProject<Program>;
 
@@ -48,6 +48,7 @@ export function tsconfigProject<Program, Options extends ts.CompilerOptions>(
 	}
 
 	return {
+		lists: (file) => upToDate().lists(file),
 		program: () => upToDate().program(),
 		release,
 		reloadRoots: () => upToDate().reloadRoots()
