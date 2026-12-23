@@ -36,7 +36,7 @@
 		"eslint": "^10.17.0",
 		"eslint-plugin-absolute": "^0.17.1",
 		"eslint-plugin-perfectionist": "^5.13.0",
-		"fallow": "^3.54.0",
+		"fallow": "^3.59.1",
 		"husky": "^9.1.7",
 		"lint-staged": "^17.7.0",
 		"oxfmt": "^0.72.0",
