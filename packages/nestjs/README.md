@@ -62,6 +62,7 @@ export default [nestjs.configs.recommended];
 | `nestjs/prefer-no-content-response`        |             |            | warn    | An HTTP handler that returns nothing and declares no status                       |
 | `nestjs/require-injectable-decorator`      | yes         | suggestion | error   | A class Nest instantiates that has constructor parameters and no decorator        |
 | `nestjs/no-unprovided-injectable`          |             |            | error   | A provider or a controller that no module of its application registers            |
+| `nestjs/no-misplaced-module-metadata`      | yes         | suggestion | error   | A class in an array of `@Module()` that takes another kind of class               |
 
 Default method order is `POST`, `GET`, `PATCH`, `PUT`, `DELETE`. Within a method, shorter paths come first, then static segments, then parameters, then wildcards, so a static route is not shadowed.
 
@@ -1136,3 +1137,71 @@ Limitations:
 - A default export is not checked, and a class read from a namespace with a string, `services["ReportsService"]`, is seen as unreferenced.
 - A package whose entry point is declared with a `*` pattern, or compiled where no source file can be matched, is not checked. A compiled entry point is matched only in a project that declares both `outDir` and `rootDir`.
 - A class expression is not checked.
+
+### `nestjs/no-misplaced-module-metadata`
+
+Each array of `@Module()` takes one kind of class: `imports` takes modules, `controllers` controllers, `providers` providers. TypeScript accepts any class in any of them. Nest refuses some of these mistakes at startup and accepts the others without a word:
+
+```ts
+@Module({ providers: [UsersService, DatabaseModule] })
+export class UsersModule {}
+```
+
+```
+`DatabaseModule` is a module, and in `providers` it is instantiated as a plain provider: nothing it declares is registered. Move it to `imports`.
+```
+
+```ts
+@Module({ imports: [UsersService] })
+export class UsersModule {}
+```
+
+```
+`UsersService` is a provider, not a module. Move it to `providers`.
+```
+
+A class has a role for each kind of decorator on its declaration: `@Module()` makes it a module, `@Controller()` a controller, and `@Injectable()`, `@Catch()`, a gateway, a resolver, a CQRS handler or a queue processor a provider. The rule reports, on the entry, a class named in `imports`, `controllers` or `providers` that has at least one role and not the one its array takes. It reads `@Module()` and the objects a static method returns for the class. In `imports`, `forwardRef(() => X)` is read as `X`.
+
+| Entry                                                 | NestJS 12                                                                  | Reported |
+| ----------------------------------------------------- | -------------------------------------------------------------------------- | -------- |
+| a provider or a controller in `imports`               | stops at startup: `… cannot appear in the "imports" array of a module`     | yes      |
+| a module in `providers`                               | starts; the module is a plain provider, and its own providers do not exist | yes      |
+| a controller in `providers`                           | starts; its routes answer 404                                              | yes      |
+| a provider or a module in `controllers`               | an HTTP application stops at startup: `An invalid controller …`            | yes      |
+| a controller that is a provider too, in `providers`   | starts; its routes answer 404                                              | no       |
+| a controller that is a provider too, in `controllers` | starts; its routes answer                                                  | no       |
+| a controller that is a provider too, in `imports`     | stops at startup                                                           | yes      |
+| a module that is a provider too, in `imports`         | stops at startup: `… is decorated with @Injectable() and cannot appear …`  | yes      |
+| a module that is a controller too, in `imports`       | stops at startup: `… is decorated with @Controller() and cannot appear …`  | yes      |
+
+These rows are asserted against NestJS 12 on Express in `src/rules/no-misplaced-module-metadata/integration/`.
+
+A module that is a provider or a controller too is reported in `imports` with a message of its own, since the entry is where a module goes and the other decorator is the mistake:
+
+```
+`InjectableModule` is a module, but it also carries `@Injectable()`, which Nest refuses in `imports` at startup. Remove `@Injectable()` from the class.
+```
+
+When a `tsconfig.json` project holds the file, the class is the one the module index of the project gives for the entry, through imports, barrels and re-exports, and its decorators are read where it is declared. Without a project, only a class declared in the file of the module is read.
+
+Nothing is reported for:
+
+- a class without any of these decorators: one in `controllers` or `providers` is the subject of `nestjs/require-injectable-decorator`;
+- a class of a dependency, whose declaration file shows no decorator, and a name that resolves to no class;
+- a provider object, a dynamic module call such as `ConfigModule.forRoot()`, an entry read through a constant array or a spread;
+- in `controllers` and `providers`, a class that has the role of its array among others;
+- anything in `exports`.
+
+The suggestion moves the entry to the end of the array that takes it, in the same object, and adds that array after the last property when the object does not set it. It is offered when the class has a single role, the entry is written as a name directly in an array literal, and the destination is absent or an array literal.
+
+A provider listed only in `imports`, or a controller listed only in `providers`, is reported here and not by `nestjs/no-unprovided-injectable`.
+
+`typescript` is loaded and the module index of the project built the first time the rule meets a `@Module` class with a name in `imports`, `controllers` or `providers`; any other file costs nothing. The linted text is the one read, unsaved edits included. The rule works the same under ESLint and Oxlint.
+
+Limitations:
+
+- A class with several roles outside the array of each is reported without a suggestion.
+- A class under both `@Controller()` and `@Injectable()` is not reported in `providers`, although NestJS 12 then registers none of its routes and each answers 404: whether it is meant as a controller or as a provider cannot be told.
+- `forwardRef()` is read in `imports` only, and an entry behind it gets no suggestion.
+- A decorator built with `applyDecorators` or by a local function gives no role.
+- A provider in `controllers` starts in an application context without HTTP; it is reported all the same.

@@ -11,6 +11,7 @@ export type { ModuleMetadata } from "./model/module-metadata";
 export type { Reading } from "./model/reading";
 export type { TokenIdentity } from "./model/token-identity";
 export { certainToken } from "./policy/certain-token";
+export { entryToken } from "./policy/entry-token";
 export { exportRegistration } from "./policy/export-registration";
 export { extendMetadata } from "./policy/extend-metadata";
 export { fullMetadata } from "./policy/full-metadata";

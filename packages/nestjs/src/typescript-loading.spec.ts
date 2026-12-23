@@ -20,6 +20,7 @@ function loadingReport(rule: string, checkedFile: string): string[] {
 describe("loading of typescript by the plugin", { timeout: 60_000 }, () => {
 	describe("in a process that lints files with nothing for a typed rule to check, then a file with something", () => {
 		it.each([
+			["nestjs/no-misplaced-module-metadata", "no-misplaced-module-metadata/project/src/reported.module.ts"],
 			["nestjs/no-unregistered-provider-exports", "no-unregistered-provider-exports/src/users/users.module.ts"],
 			["nestjs/no-uninjectable-parameter", "no-uninjectable-parameter/enabled/src/reported.facade.ts"],
 			["nestjs/no-unprovided-injectable", "no-unprovided-injectable/project/src/reported.ts"],

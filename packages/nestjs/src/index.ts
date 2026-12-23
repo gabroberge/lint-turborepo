@@ -8,6 +8,7 @@ import { noDuplicateRoutesRule } from "./rules/no-duplicate-routes/no-duplicate-
 import { noForwardRefRule } from "./rules/no-forward-ref/no-forward-ref";
 import { noManualFieldInstantiationRule } from "./rules/no-manual-field-instantiation/no-manual-field-instantiation";
 import { noMismatchedFactoryInjectRule } from "./rules/no-mismatched-factory-inject/no-mismatched-factory-inject";
+import { noMisplacedModuleMetadataRule } from "./rules/no-misplaced-module-metadata/no-misplaced-module-metadata";
 import { noRedundantInjectRule } from "./rules/no-redundant-inject/no-redundant-inject";
 import { noRequestScopedLifecycleHooksRule } from "./rules/no-request-scoped-lifecycle-hooks/no-request-scoped-lifecycle-hooks";
 import { noResWithoutPassthroughRule } from "./rules/no-res-without-passthrough/no-res-without-passthrough";
@@ -32,6 +33,7 @@ const plugin: ConfiguredPlugin = defineConfiguredPlugin("nestjs", [
 	noForwardRefRule,
 	noManualFieldInstantiationRule,
 	noMismatchedFactoryInjectRule,
+	noMisplacedModuleMetadataRule,
 	noRedundantInjectRule,
 	noRequestScopedLifecycleHooksRule,
 	noResWithoutPassthroughRule,

@@ -30,6 +30,17 @@ function decoratedWith(decorator: string, source: string, name: string): (saved:
 	return (saved) => lines(`import { ${decorator} } from "${source}";`, edit(saved));
 }
 
+/** An edit that adds a module whose `array` lists the class `name` of the file. */
+function listedIn(array: string, name: string): (saved: string) => string {
+	return (saved) =>
+		lines(
+			'import { Module } from "@nestjs/common";',
+			saved,
+			`@Module({ ${array}: [${name}] })`,
+			"export class MisplacedModule {}"
+		);
+}
+
 /** An edit that replaces `written`, which the saved text must hold, with `replacement`. */
 function replacing(written: string, replacement: string): (saved: string) => string {
 	return (saved) => {
@@ -240,6 +251,28 @@ describe("no-unprovided-injectable", () => {
 				const edit = replacing("ListedHandler extends BaseHandler", "ListedHandler");
 
 				expect(projectMessages("project", "src/accepted.ts", edit)).toStrictEqual([unprovided("BaseHandler")]);
+			});
+		});
+
+		describe("when a module lists the class in an array that takes another kind, which no-misplaced-module-metadata reports", () => {
+			it("does not report a provider listed in imports", () => {
+				expect.assertions(1);
+
+				const edit = listedIn("imports", "ReportsService");
+
+				expect(projectMessages("project", "src/reported.ts", edit)).toStrictEqual(
+					reportedClasses().filter((message) => message !== unprovided("ReportsService"))
+				);
+			});
+
+			it("does not report a controller listed in providers", () => {
+				expect.assertions(1);
+
+				const edit = listedIn("providers", "ReportsController");
+
+				expect(projectMessages("project", "src/reported.ts", edit)).toStrictEqual(
+					reportedClasses().filter((message) => message !== unlisted("ReportsController"))
+				);
 			});
 		});
 
