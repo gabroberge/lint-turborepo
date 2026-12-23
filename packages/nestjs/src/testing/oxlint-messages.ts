@@ -1,9 +1,8 @@
-import { withTemporaryDirectory } from "@gabroberge/oxlint-testing";
+import { oxlintBin, withTemporaryDirectory } from "@gabroberge/oxlint-testing";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { oxlintBin } from "./oxlint-bin";
 import { oxlintConfig } from "./oxlint-config";
 import { packageRoot } from "./package-root";
 
@@ -21,10 +20,14 @@ export function oxlintMessages(plugin: string, rule: string, file: string): stri
 		tmpdir(),
 		{ "oxlint.config.json": oxlintConfig(plugin, { [rule]: "error" }) },
 		(directory) => {
-			const run = spawnSync(oxlintBin(), ["-c", join(directory, "oxlint.config.json"), "-f", "json", file], {
-				cwd: packageRoot,
-				encoding: "utf8"
-			});
+			const run = spawnSync(
+				oxlintBin(packageRoot),
+				["-c", join(directory, "oxlint.config.json"), "-f", "json", file],
+				{
+					cwd: packageRoot,
+					encoding: "utf8"
+				}
+			);
 
 			return report(run.stdout, run.stderr).diagnostics.map((diagnostic) => diagnostic.message);
 		}
