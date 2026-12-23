@@ -13,6 +13,7 @@ import { noRequestScopedLifecycleHooksRule } from "./rules/no-request-scoped-lif
 import { noResWithoutPassthroughRule } from "./rules/no-res-without-passthrough/no-res-without-passthrough";
 import { noTypeOnlyInjectionRule } from "./rules/no-type-only-injection/no-type-only-injection";
 import { noUnknownRouteParamRule } from "./rules/no-unknown-route-param/no-unknown-route-param";
+import { noUnregisteredProviderExportsRule } from "./rules/no-unregistered-provider-exports/no-unregistered-provider-exports";
 import { noUnwrappedForwardRefTypeRule } from "./rules/no-unwrapped-forward-ref-type/no-unwrapped-forward-ref-type";
 import { orderedRoutesRule } from "./rules/ordered-routes/ordered-routes";
 import { requireRouteGuardRule } from "./rules/require-route-guard/require-route-guard";
@@ -32,6 +33,7 @@ const plugin: ConfiguredPlugin = defineConfiguredPlugin("nestjs", [
 	noResWithoutPassthroughRule,
 	noTypeOnlyInjectionRule,
 	noUnknownRouteParamRule,
+	noUnregisteredProviderExportsRule,
 	noUnwrappedForwardRefTypeRule,
 	orderedRoutesRule,
 	requireRouteGuardRule,

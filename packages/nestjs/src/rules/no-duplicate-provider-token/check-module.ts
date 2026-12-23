@@ -1,8 +1,7 @@
 import { startOf } from "@gabroberge/oxlint-estree";
 import type { Context, ESTree } from "@oxlint/plugins";
 
-import type { LocatedEntry } from "../../module-metadata";
-import { moduleDefinitionOf } from "../../module-metadata";
+import { moduleDefinitionOf, tokenNode } from "../../module-metadata";
 import { duplicatedProviders } from "./duplicate/duplicated-providers";
 
 export function checkModule(context: Context, node: ESTree.Class): void {
@@ -27,12 +26,4 @@ export function checkModule(context: Context, node: ESTree.Class): void {
 			});
 		}
 	}
-}
-
-function tokenNode(entry: LocatedEntry): ESTree.Expression {
-	if (entry.kind === "provider") {
-		return entry.provide;
-	}
-
-	return entry.node;
 }

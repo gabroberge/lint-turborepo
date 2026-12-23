@@ -1,4 +1,5 @@
 import { Linter } from "eslint";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -25,3 +26,34 @@ const syntactic = linter.verify(forwardedImport, [{ files: ["**/*.js"], ...plugi
 });
 
 console.log(`syntactic rules report ${reportedRules(syntactic)}, typescript loaded: ${typescriptIsLoaded()}`);
+
+// The TypeScript parser loads `typescript` for itself. Once it has parsed a file, its copy is
+// forgotten, so that `typescript` is loaded again only when the plugin asks for it.
+const { parser } = await import("typescript-eslint");
+const project = `${packageRoot}fixtures/no-unregistered-provider-exports/src/users/`;
+const typescriptFiles = { files: ["**/*.ts"], languageOptions: { parser } };
+
+linter.verify("export {};\n", [typescriptFiles], { filename: `${project}parsed.ts` });
+
+for (const file of Object.keys(loadedModules)) {
+	if (file.includes("/node_modules/typescript/")) {
+		delete loadedModules[file];
+	}
+}
+
+function lintedInProject(name, config) {
+	const file = `${project}${name}`;
+
+	return linter.verify(readFileSync(file, "utf8"), [{ ...typescriptFiles, ...config }], { filename: file });
+}
+
+lintedInProject("users.service.ts", plugin.configs.all);
+
+console.log(`every rule linted a project file without a module, typescript loaded: ${typescriptIsLoaded()}`);
+
+const typed = lintedInProject("users.module.ts", {
+	plugins: plugin.configs.all.plugins,
+	rules: { "nestjs/no-unregistered-provider-exports": "error" }
+});
+
+console.log(`typed rules report ${reportedRules(typed)}, typescript loaded: ${typescriptIsLoaded()}`);

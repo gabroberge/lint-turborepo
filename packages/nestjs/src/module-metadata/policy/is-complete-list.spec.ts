@@ -2,10 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import type { ModuleEntry } from "../model/module-entry";
 import { isCompleteList } from "./is-complete-list";
+import { providedToken } from "./provided-token";
 
 const usersService: ModuleEntry = {
 	kind: "reference",
 	token: { kind: "import", name: "UsersService", source: "./users.service" }
+};
+
+const configModule: ModuleEntry = {
+	kind: "dynamic-module",
+	method: "forRoot",
+	token: { kind: "import", name: "ConfigModule", source: "@nestjs/config" }
 };
 
 describe(isCompleteList, () => {
@@ -42,6 +49,22 @@ describe(isCompleteList, () => {
 			expect.assertions(1);
 
 			expect(isCompleteList({ entries: [usersService, entry], resolved: true })).toBe(false);
+		});
+	});
+
+	describe("when the tokens are read by a given function", () => {
+		it("returns false for an entry that function gives no known token", () => {
+			expect.assertions(1);
+
+			const list = { entries: [usersService, configModule], resolved: true };
+
+			expect(isCompleteList(list, providedToken)).toBe(false);
+		});
+
+		it("returns true for entries that function all gives a known token", () => {
+			expect.assertions(1);
+
+			expect(isCompleteList({ entries: [usersService], resolved: true }, providedToken)).toBe(true);
 		});
 	});
 });

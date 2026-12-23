@@ -91,4 +91,12 @@ describe(lintedModuleIndex, { timeout: 60_000 }, () => {
 			expect(found).toStrictEqual([null]);
 		});
 	});
+
+	describe("when the text is linted under a name that is not an absolute path", () => {
+		it("gives null", () => {
+			expect.assertions(1);
+
+			expect(linted("worker.module.ts", SAVED)).toStrictEqual([null]);
+		});
+	});
 });
