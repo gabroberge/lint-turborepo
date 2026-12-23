@@ -1,5 +1,13 @@
 # @gabroberge/eslint-plugin-angular
 
+## 0.5.1
+
+### Patch Changes
+
+- Publish the locale-independent ordering of the directive names `angular/no-missing-directive-imports` lists, which 0.5.0 announced but did not contain.
+- Updated dependencies []:
+    - @gabroberge/oxlint-estree@0.4.1
+
 ## 0.5.0
 
 ### Minor Changes

@@ -1,5 +1,13 @@
 # @gabroberge/eslint-plugin-vitest
 
+## 0.3.1
+
+### Patch Changes
+
+- Publish the locale-independent ordering of `vitest/ordered-dto-test-groups`, which 0.3.0 announced but did not contain.
+- Updated dependencies []:
+    - @gabroberge/oxlint-estree@0.4.1
+
 ## 0.3.0
 
 ### Minor Changes

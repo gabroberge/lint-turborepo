@@ -33,7 +33,7 @@
     },
     "packages/angular": {
       "name": "@gabroberge/eslint-plugin-angular",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "dependencies": {
         "@gabroberge/oxlint-estree": "workspace:*",
         "@gabroberge/oxlint-plugin": "workspace:*",
@@ -71,7 +71,7 @@
     },
     "packages/estree": {
       "name": "@gabroberge/oxlint-estree",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "dependencies": {
         "@oxlint/plugins": "^1.86.0",
       },
@@ -81,7 +81,7 @@
     },
     "packages/nestjs": {
       "name": "@gabroberge/eslint-plugin-nestjs",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@gabroberge/oxlint-estree": "workspace:*",
         "@gabroberge/oxlint-plugin": "workspace:*",
@@ -129,7 +129,7 @@
     },
     "packages/typescript": {
       "name": "@gabroberge/eslint-plugin-typescript",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "dependencies": {
         "@gabroberge/oxlint-estree": "workspace:*",
         "@gabroberge/oxlint-plugin": "workspace:*",
@@ -141,7 +141,7 @@
     },
     "packages/vitest": {
       "name": "@gabroberge/eslint-plugin-vitest",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@gabroberge/oxlint-estree": "workspace:*",
         "@gabroberge/oxlint-plugin": "workspace:*",

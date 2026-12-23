@@ -1,5 +1,11 @@
 # @gabroberge/oxlint-estree
 
+## 0.4.1
+
+### Patch Changes
+
+- Publish `compareText` and `compareEnglish`, which 0.4.0 announced but did not contain. `moduleSource`, which 0.4.0 exported by mistake, is gone.
+
 ## 0.4.0
 
 ### Minor Changes

@@ -1,5 +1,12 @@
 # @gabroberge/eslint-plugin-typescript
 
+## 0.2.4
+
+### Patch Changes
+
+- Updated dependencies []:
+    - @gabroberge/oxlint-estree@0.4.1
+
 ## 0.2.3
 
 ### Patch Changes
