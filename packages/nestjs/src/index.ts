@@ -24,6 +24,7 @@ import { orderedRoutesRule } from "./rules/ordered-routes/ordered-routes";
 import { preferNoContentResponseRule } from "./rules/prefer-no-content-response/prefer-no-content-response";
 import { requireInjectableDecoratorRule } from "./rules/require-injectable-decorator/require-injectable-decorator";
 import { requireRouteGuardRule } from "./rules/require-route-guard/require-route-guard";
+import { requireShutdownHooksRule } from "./rules/require-shutdown-hooks/require-shutdown-hooks";
 import { requireTestingModuleCloseRule } from "./rules/require-testing-module-close/require-testing-module-close";
 import { requireUploadedFileValidationRule } from "./rules/require-uploaded-file-validation/require-uploaded-file-validation";
 
@@ -51,6 +52,7 @@ const plugin: ConfiguredPlugin = defineConfiguredPlugin("nestjs", [
 	preferNoContentResponseRule,
 	requireInjectableDecoratorRule,
 	requireRouteGuardRule,
+	requireShutdownHooksRule,
 	requireTestingModuleCloseRule,
 	requireUploadedFileValidationRule
 ]);

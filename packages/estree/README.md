@@ -124,6 +124,7 @@ traverse(program, (child) => {
 | `isGlobalReference`           | Whether an identifier reads a global, with no declaration of the file binding it     |
 | `constantInitializer`         | The initializer of the `const` a name refers to, declared before it in the file      |
 | `declaredClass`               | The class of the file that alone binds a name where it is written, or `null`         |
+| `declaredFunction`            | The function of the file a name refers to: a declaration or one a `const` holds      |
 | `isParameterOf`               | Whether an identifier refers to a parameter of a function, with nothing shadowing it |
 | `declaredAnnotation`          | The type annotation on the declaration of a variable, a parameter or a `this` field  |
 

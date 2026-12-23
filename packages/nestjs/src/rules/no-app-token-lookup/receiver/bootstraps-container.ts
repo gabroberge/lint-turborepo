@@ -1,6 +1,6 @@
-import { importedValue, nonComputedMemberName, unwrapExpression } from "@gabroberge/oxlint-estree";
 import type { ESTree, SourceCode } from "@oxlint/plugins";
 
+import { factoryMethod } from "../../../application-bootstrap";
 import { compilesTestingModule } from "../../../nest-test-module";
 
 const FACTORY_METHODS = new Set(["create", "createApplicationContext", "createMicroservice"]);
@@ -14,21 +14,7 @@ const FACTORY_METHODS = new Set(["create", "createApplicationContext", "createMi
  * Resolves names in scope: call it while visiting.
  */
 export function bootstrapsContainer(sourceCode: SourceCode, call: ESTree.CallExpression): boolean {
-	return compilesTestingModule(sourceCode, call) || callsNestFactory(sourceCode, call);
-}
+	const method = factoryMethod(sourceCode, call);
 
-function callsNestFactory(sourceCode: SourceCode, call: ESTree.CallExpression): boolean {
-	const callee = unwrapExpression(call.callee);
-	if (callee.type !== "MemberExpression") {
-		return false;
-	}
-
-	const method = nonComputedMemberName(callee);
-	if (method === null || !FACTORY_METHODS.has(method)) {
-		return false;
-	}
-
-	const imported = importedValue(sourceCode, unwrapExpression(callee.object));
-
-	return imported?.source === "@nestjs/core" && imported.name === "NestFactory";
+	return compilesTestingModule(sourceCode, call) || (method !== null && FACTORY_METHODS.has(method));
 }

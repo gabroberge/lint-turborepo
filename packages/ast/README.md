@@ -72,5 +72,6 @@ propertyName(ts, flag.name);
 | `isVoidOrUndefined`       | Whether the only value of a type is `undefined`                    |
 | `declarationReferences`   | The identifiers of some source files that refer to a declaration   |
 | `exportsSymbol`           | Whether a module exports a symbol, re-exports followed             |
+| `declaredFunction`        | The function with a body a name refers to, in any file, or `null`  |
 
 `unionConstituents`, `hasStrictNullChecks`, `awaitedReturnType`, `innermostAt`, `isAny`, `isCallable`, `isDeclaredInPackage`, `isSubscribable` and `isThenable` only read what they are given and take no TypeScript instance.

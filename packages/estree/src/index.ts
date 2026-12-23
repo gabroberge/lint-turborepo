@@ -74,6 +74,7 @@ export type { Ranged } from "./range/ranged";
 export { startOf } from "./range/start-of";
 export { constantInitializer } from "./scope/constant-initializer";
 export { declaredClass } from "./scope/declared-class";
+export { declaredFunction } from "./scope/declared-function";
 export { fieldsReadBy } from "./scope/fields-read-by";
 export { instanceReferences } from "./scope/instance-references";
 export { isGlobalReference } from "./scope/is-global-reference";
