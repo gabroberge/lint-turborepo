@@ -20,6 +20,9 @@ updates:
       assignees:
           - gabroberge
       groups:
+          commitlint:
+              patterns:
+                  - "@commitlint/*"
           vitest:
               patterns:
                   - "vitest"
