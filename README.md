@@ -56,6 +56,8 @@ bun run lint
 bun run typecheck
 ```
 
+Each package's tests run on at most 4 Vitest workers, which keeps a run of the whole repository under about 9 GB. Set `VITEST_MAX_WORKERS` to change it, for example `VITEST_MAX_WORKERS=8 bun run test`.
+
 Codebase analysis (dead code, dependencies, duplication, complexity) runs with Fallow, locally and in CI. See [docs/fallow.md](docs/fallow.md).
 
 Releases are versioned with Changesets. A `patch` / `minor` / `major` file under `.changeset/` becomes a version PR on `master`, then `publish.yml` packs and publishes to npm.
