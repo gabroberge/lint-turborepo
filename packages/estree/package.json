@@ -40,7 +40,7 @@
 		"typecheck": "tsc -p tsconfig.json --noEmit"
 	},
 	"dependencies": {
-		"@oxlint/plugins": "^1.86.0"
+		"@oxlint/plugins": "^1.99.0"
 	},
 	"devDependencies": {
 		"@gabroberge/oxlint-testing": "workspace:*"
