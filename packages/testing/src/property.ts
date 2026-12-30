@@ -4,7 +4,7 @@ import type { ESTree } from "@oxlint/plugins";
 export function property(
 	key: ESTree.PropertyKey,
 	value: ESTree.Expression,
-	overrides: Partial<ESTree.ObjectProperty> = {}
+	overrides: Partial<ESTree.ObjectMethodProperty | ESTree.ObjectProperty> = {}
 ): ESTree.ObjectProperty {
 	return {
 		computed: false,
