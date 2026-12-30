@@ -178,7 +178,7 @@ jobs:
 
             # fallow duplication exits 0 on clone groups unless asked to fail.
             - name: Fallow duplication
-              run: bun run fallow:duplication -- --fail-on-issues
+              run: bun run fallow:duplication -- --fail-on-findings
 
     # Reads the coverage that the test job measured, so it waits for that job only.
     fallow-health:
