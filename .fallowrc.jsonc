@@ -24,7 +24,7 @@
 		"passport",
 		"rxjs"
 	],
-	"duplicates": {
+	"duplication": {
 		// Label clone groups in shared and rule-local test helpers as `test`, so they read
 		// apart from production clones. Specs stay excluded by Fallow's default ignores.
 		"tests": {
