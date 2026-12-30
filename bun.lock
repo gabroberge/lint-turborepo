@@ -39,7 +39,7 @@
         "@gabroberge/oxlint-plugin": "workspace:*",
         "@gabroberge/typescript-ast": "workspace:*",
         "@gabroberge/typescript-workspace": "workspace:*",
-        "@oxlint/plugins": "^1.86.0",
+        "@oxlint/plugins": "^1.99.0",
       },
       "devDependencies": {
         "@angular-eslint/template-parser": "^22.9.0",
@@ -73,7 +73,7 @@
       "name": "@gabroberge/oxlint-estree",
       "version": "0.4.1",
       "dependencies": {
-        "@oxlint/plugins": "^1.86.0",
+        "@oxlint/plugins": "^1.99.0",
       },
       "devDependencies": {
         "@gabroberge/oxlint-testing": "workspace:*",
@@ -87,7 +87,7 @@
         "@gabroberge/oxlint-plugin": "workspace:*",
         "@gabroberge/typescript-ast": "workspace:*",
         "@gabroberge/typescript-workspace": "workspace:*",
-        "@oxlint/plugins": "^1.86.0",
+        "@oxlint/plugins": "^1.99.0",
       },
       "devDependencies": {
         "@gabroberge/oxlint-testing": "workspace:*",
@@ -112,14 +112,14 @@
       "name": "@gabroberge/oxlint-plugin",
       "version": "0.2.0",
       "dependencies": {
-        "@oxlint/plugins": "^1.86.0",
+        "@oxlint/plugins": "^1.99.0",
       },
     },
     "packages/testing": {
       "name": "@gabroberge/oxlint-testing",
       "version": "0.0.0",
       "dependencies": {
-        "@oxlint/plugins": "^1.86.0",
+        "@oxlint/plugins": "^1.99.0",
       },
       "peerDependencies": {
         "eslint": "^10.13.0",
@@ -133,7 +133,7 @@
       "dependencies": {
         "@gabroberge/oxlint-estree": "workspace:*",
         "@gabroberge/oxlint-plugin": "workspace:*",
-        "@oxlint/plugins": "^1.86.0",
+        "@oxlint/plugins": "^1.99.0",
       },
       "devDependencies": {
         "@gabroberge/oxlint-testing": "workspace:*",
@@ -146,7 +146,7 @@
         "@gabroberge/oxlint-estree": "workspace:*",
         "@gabroberge/oxlint-plugin": "workspace:*",
         "@gabroberge/typescript-ast": "workspace:*",
-        "@oxlint/plugins": "^1.86.0",
+        "@oxlint/plugins": "^1.99.0",
       },
       "devDependencies": {
         "@gabroberge/oxlint-testing": "workspace:*",
@@ -473,7 +473,7 @@
 
     "@oxlint/binding-win32-x64-msvc": ["@oxlint/binding-win32-x64-msvc@1.86.0", "", { "os": "win32", "cpu": "x64" }, "sha512-az4dzifCRzES1crwu6pDFXzJTIanrdxXFL9TbiJWrx9LKcuacbR83aPvxDA1LKLNswi/RoqitC7Afcflhu3zBQ=="],
 
-    "@oxlint/plugins": ["@oxlint/plugins@1.86.0", "", {}, "sha512-JeAiaaRMyUiUEQHQ7zBsJn1aEdbLyt1HJsOs4XKIIlATNxcvWRrRxneZA+RF4G03cQobq3IhTqSfyLhOFv03qA=="],
+    "@oxlint/plugins": ["@oxlint/plugins@1.99.0", "", {}, "sha512-CjStYF1dca8eRftFH/oCDUCYSBOngmO191mve1OuDX4uPQKiHOHaG9zIeip1DTedkzXDyPfrQT5YuqLU0aalZw=="],
 
     "@pnpm/deps.graph-sequencer": ["@pnpm/deps.graph-sequencer@1100.0.1", "", {}, "sha512-pOr5+q1fLYKwFN3LAJuGZEnfXDcQ73zqgDHMtGy+K+uIoUqyY+6MeDCWFwfu+4EFuq76I5EPFofoNAI+Bmmq4A=="],
 
