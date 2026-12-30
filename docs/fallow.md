@@ -7,13 +7,13 @@
 ```bash
 bun run fallow             # dead code, duplication and health together
 bun run fallow:dead-code   # unused files, exports and dependencies, unlisted dependencies, cycles
-bun run fallow:dupes       # clone groups
+bun run fallow:duplication # clone groups
 bun run fallow:health      # complexity and maintainability
 ```
 
-Extra flags go after `--`, for example `bun run fallow:dupes -- --mode semantic` or `bun run fallow:dead-code -- --trace-dependency oxlint`. `fallow explain <issue-type>` describes a finding.
+Extra flags go after `--`, for example `bun run fallow:duplication -- --mode semantic` or `bun run fallow:dead-code -- --trace-dependency oxlint`. `fallow explain <issue-type>` describes a finding.
 
-The commands exit with code 1 when they report a finding whose rule is set to `error`. Findings set to `warn` are printed without changing the exit code. `fallow dupes` exits 0 even when it reports clone groups, unless it gets `--fail-on-issues`. The cache in `.fallow/` ignores itself.
+The commands exit with code 1 when they report a finding whose rule is set to `error`. Findings set to `warn` are printed without changing the exit code. `fallow duplication` exits 0 even when it reports clone groups, unless it gets `--fail-on-findings`. The cache in `.fallow/` ignores itself.
 
 ## Configuration
 
@@ -70,8 +70,8 @@ An ESM import cycle can fail when module evaluation accesses an imported binding
 The default thresholds only see larger clones. Two runs look further, for occasional review rather than as a gate:
 
 ```bash
-bun run fallow:dupes -- --near --min-tokens 30 --min-lines 3
-bun run fallow:dupes -- --mode semantic
+bun run fallow:duplication -- --near --min-tokens 30 --min-lines 3
+bun run fallow:duplication -- --mode semantic
 ```
 
 - The near-miss run reaches shorter production helpers and some of the small AST builders that fall below the default thresholds. A helper group in rule-local `testing/` folders usually means a builder belongs in `@gabroberge/oxlint-testing` or `packages/vitest/src/testing/`.
@@ -93,14 +93,14 @@ These findings are not debt:
 
 The CI workflow runs each analysis as its own job, alongside `packages`, once `oxfmt` succeeds. The three jobs do not depend on each other, so each one reports its findings even when another fails. All three block the workflow.
 
-| Job                | Command                                                            |
-| ------------------ | ------------------------------------------------------------------ |
-| `fallow-dead-code` | `bun run fallow:dead-code`                                         |
-| `fallow-dupes`     | `bun run fallow:dupes -- --fail-on-issues`                         |
-| `fallow-health`    | `bun run fallow:health -- --coverage coverage/coverage-final.json` |
+| Job                  | Command                                                            |
+| -------------------- | ------------------------------------------------------------------ |
+| `fallow-dead-code`   | `bun run fallow:dead-code`                                         |
+| `fallow-duplication` | `bun run fallow:duplication -- --fail-on-findings`                 |
+| `fallow-health`      | `bun run fallow:health -- --coverage coverage/coverage-final.json` |
 
 - `fallow dead-code` fails on any finding whose rule is `error`. Unused dev dependencies stay `warn` by default. It reads the sources directly and needs no build.
-- `fallow dupes` exits 0 when it finds clone groups, so the job passes `--fail-on-issues`. The default thresholds apply, and any clone group fails the job.
+- `fallow duplication` exits 0 when it finds clone groups, so the job passes `--fail-on-findings`. The default thresholds apply, and any clone group fails the job.
 - `fallow health` fails on any function above the cyclomatic, cognitive or CRAP thresholds, after the overrides in `.fallowrc.jsonc`. Functions longer than `maxUnitSize` are listed as large functions without failing the job, and the file length check is off by default. CRAP scores use measured coverage: the `test` job runs the tests once, through `test:coverage`, merges the package reports and uploads the result as an artifact that this job downloads. It therefore runs after `test`, and not when that job fails. See [Coverage](#coverage). It fetches the full Git history for hotspots and refactoring targets.
 
 The deeper duplication audits and the opt-in rules (`test-only-exports`, `private-type-leaks`) stay out of CI.

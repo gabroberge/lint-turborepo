@@ -168,7 +168,7 @@ jobs:
             - name: Fallow dead code
               run: bun run fallow:dead-code
 
-    fallow-dupes:
+    fallow-duplication:
         needs: oxfmt
         runs-on: ubuntu-latest
         steps:
@@ -176,9 +176,9 @@ jobs:
 
             - uses: ./.github/actions/setup-bun-with-cache
 
-            # fallow dupes exits 0 on clone groups unless asked to fail.
+            # fallow duplication exits 0 on clone groups unless asked to fail.
             - name: Fallow duplication
-              run: bun run fallow:dupes -- --fail-on-issues
+              run: bun run fallow:duplication -- --fail-on-findings
 
     # Reads the coverage that the test job measured, so it waits for that job only.
     fallow-health:
@@ -213,7 +213,7 @@ jobs:
             - typecheck
             - test
             - fallow-dead-code
-            - fallow-dupes
+            - fallow-duplication
             - fallow-health
         runs-on: ubuntu-latest
         steps:
