@@ -12,17 +12,27 @@ die() {
 	exit 1
 }
 
+registry="$(npm config get registry)"
+registry="${registry%/}"
+
 is_published() {
-	local name="$1" version="$2" versions
+	local name="$1" version="$2" status
 
-	if versions="$(npm view "$name" versions --json 2>/dev/null)"; then
-		jq -e --arg version "$version" '[.] | flatten | index($version) != null' <<<"$versions" >/dev/null
-		return
-	fi
+	# The document of one version is there as soon as it is published. The document listing every
+	# version of a package can stay missing for a while after its first publication.
+	status="$(curl --silent --output /dev/null --write-out '%{http_code}' "$registry/$name/$version")" || die "cannot reach the registry for $name@$version"
 
-	jq -e '.error.code == "E404"' <<<"$versions" >/dev/null 2>&1 || die "cannot read the versions of $name from the registry"
-
-	return 1
+	case "$status" in
+	200)
+		return 0
+		;;
+	404)
+		return 1
+		;;
+	*)
+		die "cannot tell whether $name@$version is published (HTTP $status)"
+		;;
+	esac
 }
 
 # The build is the only heavy step. On a machine with Pueue it goes through the queue, unless this
